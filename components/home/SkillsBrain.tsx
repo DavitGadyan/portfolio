@@ -32,7 +32,7 @@ export function SkillsBrain({ nodes, locale, t }: { nodes: BrainNode[]; locale: 
   const icons = active?.skills ?? [];
   const dense = icons.length > 19; // twenty or more marks: alternate between an inner and an outer ring so they never touch
   return (
-    <div className="brain" data-open={open ?? undefined} data-many={icons.length > 11 ? '' : undefined} data-dense={dense ? '' : undefined} role="group" aria-label={t.label}>
+    <div id="stack" className="brain" data-open={open ?? undefined} data-many={icons.length > 11 ? '' : undefined} data-dense={dense ? '' : undefined} role="group" aria-label={t.label}>
       <span className="brain__ring" aria-hidden="true" />
       {nodes.map((n, i) => <span key={n.id} className="brain__spoke" data-active={open === n.id ? '' : undefined} aria-hidden="true" style={{ transform: `rotate(${((angle(i, N) * 180) / Math.PI).toFixed(2)}deg)`, '--i': i } as CSSProperties} />)}
       <span className="brain__orbit" aria-hidden="true"><span /></span>

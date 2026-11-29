@@ -1,6 +1,18 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('skills map', () => {
+  test('shareable home anchors /#stack (the graph) and /#portfolio land on their section, EN and ES', async ({ page }) => {
+    for (const [hash, cls] of [['stack', /\bbrain\b/], ['portfolio', /\bsection\b/]] as const) {
+      for (const path of [`/#${hash}`, `/es/#${hash}`]) {
+        await page.goto(path);
+        const el = page.locator(`#${hash}`);
+        await expect(el, path).toHaveCount(1);
+        await expect(el, path).toHaveClass(cls);
+        await expect(el, path).toBeInViewport();
+      }
+    }
+  });
+
   test('clicking a skill opens its tools; Escape and the close button collapse it', async ({ page }) => {
     const logoRequests: string[] = [];
     page.on('request', (r) => { if (r.url().includes('/logos/')) logoRequests.push(r.url()); });
