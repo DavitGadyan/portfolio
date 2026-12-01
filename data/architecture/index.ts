@@ -9,6 +9,7 @@ import { flow as cryptoBots } from './crypto-trading-bot-python';
 import { flow as jev } from './jev-alphatrading-decision-models';
 import { flow as nexuscall } from './nexuscall-ai-voice-call-center-crm';
 import { flow as mosaicbi } from './mosaic-bi-moe-rlhf-rlvr-ai-analytics';
+import { flow as shield } from './project-shield-ebpf-ai-security-agent';
 
 /** slug → hand-written flow; projects without one get the diagram built from their stack (lib/content/architecture.ts). */
 export const flows: Record<string, Flow> = {
@@ -16,6 +17,7 @@ export const flows: Record<string, Flow> = {
   'computer-vision-yolo26-demos': yolo26, 'crypto-trading-bot-python': cryptoBots, 'jev-alphatrading-decision-models': jev,
   'nexuscall-ai-voice-call-center-crm': nexuscall,
   'mosaic-bi-moe-rlhf-rlvr-ai-analytics': mosaicbi,
+  'project-shield-ebpf-ai-security-agent': shield,
 };
 
 export function flowSpec(slug: string, locale: Locale): ArchSpec | null {

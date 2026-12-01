@@ -1,0 +1,89 @@
+---
+title: "Project Shield: agente de IA que bloquea ataques en servidores Linux"
+coverAlt: "Portada de Project Shield, una ilustración generada: el título Project Shield, AI security agent for Linux servers, un pasillo oscuro de centro de datos donde un escudo hexagonal luminoso delante de un servidor abierto detiene rayos rojos de ataque, y un monitor sobre la mesa con un panel de seguridad que muestra un flujo de eventos, un árbol de procesos y una alerta BLOCKED (las cifras de esa pantalla son decorativas)"
+summary: "Una plataforma de protección en tiempo de ejecución para servidores Linux. 24 programas eBPF en Rust vigilan en el kernel cada inicio de programa, apertura de fichero, conexión de red y cambio de privilegios. Las reglas de detección generan alertas con sus evidencias y un agente de IA sobre Claude investiga cada una: lee las evidencias y el código de la aplicación, explica el ataque y propone el arreglo más acotado, y luego lo prueba contra ataques pasados y tráfico real. Una persona aprueba el arreglo, se firma con Ed25519, funciona primero en modo sombra y se activa sin reiniciar la aplicación. En las pruebas bloqueó 6 de 6 tipos de ataque sin falsos positivos, por unos 6 céntimos por investigación."
+description: "Protección de Linux en el kernel con eBPF y Rust, un investigador de IA sobre Claude que propone arreglos acotados y escudos firmados que se activan sin reiniciar."
+outcomes:
+  - "Los ataques se detienen mientras ocurren, no solo se reportan: tras la aprobación de una persona, se bloquean los 6 tipos de ataque del laboratorio (inyección de comandos, path traversal, RCE por deserialización, baliza de mando y control, escalada de privilegios con SUID y un dropper de malware), sin falsos positivos en el tráfico legítimo."
+  - "Sin parada para parchear: un arreglo se activa escribiendo una regla en un mapa del kernel que ya está conectado, así que la aplicación protegida conserva el mismo ID de proceso antes y después, y desactivar o volver atrás funciona igual."
+  - "Cada alerta llega con una investigación en lugar de una tarea pendiente: el agente de IA explica el ataque en lenguaje claro y propone un arreglo probado en 21 segundos de media (29 s en el peor caso), por 0,058 $ por investigación con Claude Sonnet 5.5, la mitad de los 0,116 $ que costaba con Opus."
+  - "La IA no puede desplegar nada por sí sola: solo propone. Antes de bloquear hacen falta la aprobación de otra persona, una firma Ed25519 y un informe en modo sombra, y es el servidor quien impone esas reglas, no solo la interfaz."
+  - "Dice que no cuando no existe un arreglo seguro: ante un fallo de corrupción de memoria que ninguna regla acotada podía frenar, el agente explicó por qué en lugar de inventar un arreglo."
+metrics:
+  - label: "Tipos de ataque bloqueados tras aprobar"
+    value: "6 / 6"
+  - label: "Falsos positivos en tráfico legítimo"
+    value: "0"
+  - label: "Reinicios de la app al activar un arreglo"
+    value: "0"
+  - label: "Coste de IA por investigación"
+    before: "0,116 $ (Opus)"
+    value: "0,058 $"
+---
+
+## El problema
+
+Los equipos de seguridad reciben alertas, pero alguien tiene que averiguar qué ha pasado y escribir un arreglo a mano, a menudo con el ataque todavía en curso. Parchear la aplicación supone un cambio de código, una revisión y un nuevo despliegue. Las reglas genéricas de cortafuegos o no ven el ataque o rompen el tráfico normal. Project Shield cierra ese ciclo en el propio servidor: ve el ataque en el kernel, un agente de IA lo investiga y propone un arreglo acotado, y una persona lo aprueba y lo despliega en segundos sin reiniciar nada.
+
+## El producto en uso
+
+<Video src="/videos/project-shield-demo.mp4" poster="/videos/project-shield-demo.webp" ratio="16 / 9" title="Recorrido por Project Shield" caption="Un ataque de inyección de comandos tiene éxito y se detecta en segundos, Claude investiga la alerta y propone un escudo probado con repetición, una persona lo aprueba y lo firma en modo sombra y después lo aplica: el ataque queda bloqueado, el servicio web conserva el mismo ID de proceso y las peticiones normales siguen funcionando." />
+
+## Qué construí
+
+**Visibilidad a nivel de kernel.** 24 programas eBPF escritos en Rust con Aya registran cada inicio, bifurcación y fin de programa, cada apertura, renombrado y borrado de fichero, cada conexión saliente y cada cambio de privilegios, en el host y en cada contenedor. Un daemon en Rust vacía los ring buffers, reconstruye los procesos padre e hijo, asigna cada evento a su contenedor y envía JSON normalizado al backend: unos 1.040 eventos por segundo sin perder ninguno.
+
+![Vista general de la consola de Project Shield: runtime en línea, 14 hooks eBPF, 754,5 eventos por segundo con 843.660 recibidos y 0 perdidos, 241 alertas abiertas, 1 escudo activo, el Guardian sobre Anthropic claude-sonnet-5-5, una lista de alertas abiertas como ejecución desde un directorio temporal con escritura y comandos de shell con metacaracteres de inyección, y el marcador del Attack Lab con la línea base legítima legit-ok y la inyección de comandos por /ping bloqueada](/images/portfolio/project-shield-overview.jpg)
+
+**Detección con evidencias.** Reglas deterministas, secuencias de eventos y una línea base de anomalías reconocen inyección de comandos, path traversal, deserialización insegura, balizas de mando y control, escalada de privilegios y droppers de malware. Los eventos idénticos se agrupan y cada alerta incluye su técnica MITRE, el proceso y los eventos que la respaldan.
+
+![Página de alertas de seguridad: 241 alertas con severidad e ID de regla, y el detalle de una alerta alta "Shell command with injection metacharacters spawned by a service": regla R001, MITRE T1059.004, servicio afectado vuln-app, el proceso de shell y su padre, una mitigación recomendada (un escudo exec o validar el parámetro vulnerable con un escudo app_input) y los eventos process_exec que la respaldan](/images/portfolio/project-shield-alert.jpg)
+
+![Página de eventos de ejecución filtrada al contenedor vuln-app: eventos process_exec, file_open, net_connect, priv_setuid y process_exit registrados desde el kernel mientras ping se ejecuta dentro del servicio](/images/portfolio/project-shield-events.jpg)
+
+**Un investigador de IA con un mandato acotado.** El Guardian es un agente LangGraph sobre Claude Sonnet 5.5. Lee la alerta, el árbol de procesos, los eventos recientes y el código fuente de la aplicación, redacta un informe en lenguaje claro (hipótesis, componente vulnerable, ruta de ejecución, limitaciones) y propone el escudo más acotado que detendría el ataque. Antes de que lo vea una persona, el escudo se valida y se repite contra los ataques registrados y el tráfico legítimo: tiene que bloquear al menos un caso malicioso y no coincidir con ninguno legítimo. El agente funciona como una cuenta de servicio con herramientas de solo lectura; puede proponer un escudo, pero nunca aprobarlo, firmarlo ni desplegarlo.
+
+![Página del Guardian Agent: una lista de investigaciones completadas sobre Anthropic claude-sonnet-5-5 y los pasos de una tarea (recoger contexto, analizar, generar especificación, validación estática, simulación por repetición superada con 3 de 3 casos maliciosos bloqueados y 0 falsos positivos, enviar), con un botón para revisar el escudo y el informe de la investigación con la ruta de ejecución](/images/portfolio/project-shield-guardian.jpg)
+
+**Despliegue seguro sin reinicio.** Un escudo es una plantilla eBPF revisada y comprobada por el verificador (exec, fichero, privilegios o red) configurada mediante un mapa de políticas, o una regla a nivel de aplicación que shield-sdk aplica dentro de la app. Cada uno sigue un ciclo de vida fijo: se crea, se valida, se prueba con repetición, lo aprueba un administrador que no es su autor, se firma con Ed25519, se despliega en modo sombra, donde solo informa de lo que bloquearía, y solo entonces se aplica. El daemon vuelve a verificar la firma, la caducidad, la lista de revocación y la compatibilidad con el kernel en cada carga, cambio de modo, vuelta atrás y reinicio. Activar, desactivar o volver atrás escribe una sola entrada en un mapa, así que el servicio protegido nunca se reinicia.
+
+![Página de gestión de escudos: escudos propuestos por guardian-agent, cada uno con su plantilla (app_input), destino, estado, modo, versión y hora de actualización; el activo, vuln-app-ping-host-injection, está en modo enforce y las versiones anteriores están desactivadas](/images/portfolio/project-shield-shields.jpg)
+
+**Un Attack Lab para demostrar el ciclo.** Servicios vulnerables a propósito funcionan en redes Docker aisladas sin acceso a internet, y un atacante programado lanza ataques reales cuando se pide. Cada escenario muestra todo el recorrido: ataque, detección, investigación, validación y repetición, modo sombra, aprobación y firma, aplicación y nuevo ataque.
+
+![Attack Lab: los escenarios (línea base de tráfico legítimo, inyección de comandos por /ping, deserialización hacia una baliza C2, deserialización insegura hacia RCE, ayudante SUID hacia root, dropper, registro sobredimensionado hacia un parser nativo) y la última ejecución de la inyección de comandos: bloqueada por el escudo con HTTP 403, 4 eventos de kernel y aplicación, 1 alerta y servicio reiniciado: no, mismo ID de proceso](/images/portfolio/project-shield-attack-lab.jpg)
+
+**Evidencias fiables a posteriori.** Cada acción va a un registro de auditoría en el que cada entrada incluye el hash de la anterior, anclado con puntos de control firmados cada 10 minutos, de modo que se detectan ediciones, borrados y cambios de orden. Los despliegues y los puntos de control también pueden medirse en un PCR de TPM 2.0 y certificarse.
+
+![Página del registro de auditoría: "Chain intact: 1152 records, 91 signed checkpoints, 39 records after the last checkpoint", y las últimas entradas con actor, acción (auth.login, lab.run, shield.deploy, shield.sign, shield.approve, shield.simulate.shadow), recurso, resultado y hash](/images/portfolio/project-shield-audit.jpg)
+
+## Resultados
+
+Medidos en un servidor real con Ubuntu 24.04 y el kernel Linux 7.0.
+
+| Qué | Resultado |
+|---|---|
+| Tipos de ataque detectados | **6 / 6** (inyección de comandos, path traversal, RCE por deserialización, baliza C2, escalada de privilegios con SUID, dropper) |
+| Ataques bloqueados tras la aprobación | **6 / 6** |
+| Falsos positivos en tráfico legítimo | **0** |
+| Reinicios de la app al activar un arreglo | **0** (mismo ID de proceso antes y después) |
+| Tiempo de investigación de la IA | **21 s** de media, 29 s en el peor caso |
+| Coste de IA por investigación | **0,058 $** con Claude Sonnet 5.5 (0,116 $ con Opus 5.5) |
+| Rechazó arreglar con razón | **1 / 1**: un fallo de corrupción de memoria que ninguna regla segura podía frenar |
+| Tests de extremo a extremo (ataques reales, kernel real) | **10 / 10** superados |
+| Tests unitarios y de integración | 20 de backend + 20 de Rust, todos superados |
+| Verificador del kernel | **24 / 24** programas eBPF aceptados |
+| Latencia de la API | de 1 a 3 ms de mediana |
+
+## Problemas resueltos por el camino
+
+- **El kernel 7.0 rompió la captura de argumentos.** Los monitores de líneas de comandos y rutas dejaron de dispararse en la mayoría de llamadas (2 de 228 inicios de programa registrados). Lo rastreé con bpftrace y moví esas sondas al hook de syscalls en bruto filtrado por número de syscall; las líneas de comandos vuelven a capturarse y el daemon elige el hook automáticamente.
+- **El seguimiento de bifurcaciones se rompió.** El kernel 7.0 movió un campo del registro de fork. El desplazamiento se lee ahora al arrancar desde el propio fichero de formato del kernel en lugar de estar fijado en el código, ya que los programas no usan BTF.
+- **Un punto ciego en la detección.** Rutas como `/srv/public/../../etc/shadow` se colaban por el filtro de ficheros. Las rutas con traversal se reportan ahora siempre.
+- **Nombres de contenedor erróneos.** Los procesos auxiliares de Docker hacían que los contenedores aparecieran con el nombre del host. Los nombres salen ahora del proceso principal de cada contenedor.
+- **La IA se inventaba arreglos.** Cuando su propia investigación concluía que no había un arreglo seguro, el paso siguiente seguía obligado a producir uno. Ahora respeta ese veredicto.
+- **Coste.** Pasar el agente de Opus a Sonnet con esfuerzo medio redujo a la mitad el coste por investigación sin perder nada en los tests, y el registro de tokens por llamada hace que el coste se mida, no se estime.
+
+## Límites, dichos con claridad
+
+En este kernel la aplicación consiste en detener el proceso infractor antes de que la acción se complete, o en rechazar la conexión de red; todavía no hay una variante con BPF-LSM. No están construidos los escudos de red IPv6 ni la gestión de varios hosts. En el entorno de desarrollo el TPM es software (swtpm), así que sus evidencias se etiquetan como tales y no son una raíz de confianza de hardware. Si el daemon se detiene, la monitorización y la aplicación se detienen con él (una elección deliberada de fallo abierto), y los escudos activos se restauran y se vuelven a verificar al reiniciar. Las capturas y el vídeo proceden de los servicios vulnerables a propósito del Attack Lab, con algunos detalles difuminados.

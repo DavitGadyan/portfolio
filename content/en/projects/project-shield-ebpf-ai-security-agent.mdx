@@ -1,0 +1,124 @@
+---
+title: "Project Shield: AI Agent That Blocks Attacks on Linux Servers Live"
+date: 2026-12-01
+lastmod: 2026-12-01
+cover: /images/portfolio/project-shield-cover.jpg
+coverAlt: "Project Shield cover, a generated illustration: the title Project Shield, AI security agent for Linux servers, a dark data center aisle where a glowing hexagonal shield in front of an open server stops red attack beams, and a desk monitor with a security dashboard showing an event stream, a process tree and a BLOCKED alert (the figures on that screen are decorative)"
+summary: "A runtime protection platform for Linux servers. 24 eBPF programs in Rust watch every program start, file open, network connection and privilege change in the kernel. Detection rules raise alerts with their evidence, and an AI agent on Claude investigates each one: it reads the evidence and the app's code, explains the attack and proposes the narrowest fix, then replays it against past attacks and real traffic. A person approves the fix, it is signed with Ed25519, runs in shadow mode first and goes live without restarting the app. In testing it blocked 6 of 6 attack types with zero false positives, for about 6 cents per investigation."
+description: "Kernel-level Linux protection with eBPF and Rust, an AI investigator on Claude that proposes narrow fixes, and signed, human-approved shields that go live without a restart."
+categories:
+  - security-compliance
+  - ai-agents
+  - cloud-devops-llmops
+stack:
+  frontend:
+    - React, TypeScript (security console + Attack Lab)
+    - WebSocket live event stream
+  backend:
+    - FastAPI (REST + WebSocket, RBAC with JWT)
+    - Detection engine (YAML rules, sequences, anomaly baseline)
+    - shield-sdk for application-level shields (Python)
+  ai:
+    - Anthropic Claude Sonnet 5.5 (Guardian agent)
+    - LangGraph workflow with a read-only tool layer
+    - Replay simulation before any human review
+  data:
+    - PostgreSQL (events, alerts, shields, audit)
+    - Redis live channel
+    - Hash-chained audit log with signed checkpoints
+  infra:
+    - Rust + Aya eBPF runtime daemon (24 programs)
+    - Docker Compose, isolated Attack Lab networks
+    - Prometheus, Grafana
+  security:
+    - Ed25519-signed platform and shield bundles
+    - Shadow mode, then enforce, after human approval
+    - TPM 2.0 attestation (swtpm in development)
+links:
+  github: https://github.com/DavitGadyan/shield.ai
+outcomes:
+  - "Attacks are stopped while they happen, not only reported: after a person approves the fix, all 6 attack types in the lab are blocked (command injection, path traversal, deserialization RCE, command-and-control beacon, SUID privilege escalation and a malware dropper), with zero false positives on legitimate traffic."
+  - "No downtime to patch: a fix goes live by writing one rule into a kernel map that is already attached, so the protected app keeps the same process ID before and after, and disable or rollback works the same way."
+  - "Each alert comes with an investigation instead of a to-do: the AI agent explains the attack in plain English and proposes a tested fix in 21 seconds on average (29 s worst case), for $0.058 per investigation on Claude Sonnet 5.5, half the $0.116 it cost on Opus."
+  - "The AI cannot deploy anything by itself: it can only propose. Approval by a different person, an Ed25519 signature and a shadow-mode report are required before enforcement, and the server enforces those rules, not just the UI."
+  - "It says no when no safe fix exists: for a memory-corruption bug that no narrow rule could stop, the agent explained why instead of inventing a fix."
+metrics:
+  - label: "Attack types blocked after approval"
+    value: "6 / 6"
+  - label: "False positives on legitimate traffic"
+    value: "0"
+  - label: "App restarts when a fix goes live"
+    value: "0"
+  - label: "AI cost per investigation"
+    before: "$0.116 (Opus)"
+    value: "$0.058"
+featured: true
+order: 23
+---
+
+## The problem
+
+Security teams get alerts, but someone still has to work out what happened and write a fix by hand, often while the attack is still running. Patching the app means a code change, a review and a redeploy. Generic firewall rules either miss the attack or break normal traffic. Project Shield closes that loop on the server itself: it sees the attack in the kernel, has an AI agent investigate it and propose a narrow fix, and lets a person approve and deploy that fix in seconds without restarting anything.
+
+## The product in use
+
+<Video src="/videos/project-shield-demo.mp4" poster="/videos/project-shield-demo.webp" ratio="16 / 9" title="Project Shield walkthrough" caption="A command-injection attack succeeds and is detected within seconds, Claude investigates the alert and proposes a replay-tested shield, a person approves and signs it in shadow mode, then enforces it: the attack is blocked, the web service keeps the same process ID and normal requests still succeed." />
+
+## What I built
+
+**Kernel-level visibility.** 24 eBPF programs written in Rust with Aya record every program start, fork and exit, file open, rename and delete, outbound connection and privilege change, on the host and in each container. A Rust daemon drains the ring buffers, rebuilds parent and child processes, attributes each event to its container and streams normalised JSON to the backend: about 1,040 events per second with zero events dropped.
+
+![Overview of the Project Shield console: runtime online, 14 eBPF hooks, 754.5 events per second with 843,660 received and 0 dropped, 241 open alerts, 1 active shield, the Guardian on Anthropic claude-sonnet-5-5, a list of open alerts such as execution from a writable temp directory and shell commands with injection metacharacters, and the Attack Lab scoreboard with the legitimate baseline legit-ok and command injection via /ping blocked](/images/portfolio/project-shield-overview.jpg)
+
+**Detection with evidence.** Deterministic rules, event sequences and an anomaly baseline recognise command injection, path traversal, insecure deserialization, command-and-control beacons, privilege escalation and malware droppers. Identical events are merged, and every alert carries its MITRE technique, the process and the supporting events.
+
+![Security Alerts page: 241 alerts with severity and rule IDs, and the detail of a high alert "Shell command with injection metacharacters spawned by a service": rule R001, MITRE T1059.004, affected service vuln-app, the shell process and its parent, a recommended mitigation (an exec shield or validating the vulnerable parameter with an app_input shield) and the supporting process_exec events](/images/portfolio/project-shield-alert.jpg)
+
+![Runtime Events page filtered to the vuln-app container: process_exec, file_open, net_connect, priv_setuid and process_exit events recorded from the kernel as ping runs inside the service](/images/portfolio/project-shield-events.jpg)
+
+**An AI investigator with a narrow mandate.** The Guardian is a LangGraph agent on Claude Sonnet 5.5. It reads the alert, the process tree, recent events and the application's source code, writes a plain-English report (hypothesis, vulnerable component, execution path, limitations) and proposes the narrowest shield that would stop the attack. Before any person sees it, the shield is validated and replayed against the recorded attacks and the legitimate traffic: it must block at least one malicious case and match zero legitimate ones. The agent runs as a service principal with read-only tools; it can submit a shield but never approve, sign or deploy one.
+
+![Guardian Agent page: a list of completed investigations on Anthropic claude-sonnet-5-5 and one task's steps (collect context, analyze, generate spec, static validation, replay simulation passed with 3 of 3 malicious cases blocked and 0 false positives, submit), with a Review shield button and the investigation report showing the execution path](/images/portfolio/project-shield-guardian.jpg)
+
+**Safe rollout without a restart.** A shield is a vetted, verifier-checked eBPF template (exec, file, privilege or network) configured through a policy map, or an application-level rule enforced by shield-sdk inside the app. Each one moves through a fixed lifecycle: created, validated, replay-tested, approved by an admin who is not its creator, signed with Ed25519, deployed in shadow mode, where it only reports what it would block, and only then enforced. The daemon re-verifies the signature, expiry, revocation list and kernel compatibility on every load, mode change, rollback and restart. Activating, disabling or rolling back writes a single map entry, so the protected service never restarts.
+
+![Shield Management page: shields proposed by guardian-agent, each with its template (app_input), target, status, mode, version and update time; the active one, vuln-app-ping-host-injection, is in enforce mode and the earlier versions are disabled](/images/portfolio/project-shield-shields.jpg)
+
+**An Attack Lab to prove the loop.** Deliberately vulnerable services run on isolated Docker networks with no internet access, and a scripted attacker launches real attacks on demand. Each scenario shows the whole path: attack, detect, investigate, validate and replay, shadow, approve and sign, enforce, re-attack.
+
+![Attack Lab: the scenarios (legitimate traffic baseline, command injection via /ping, deserialization to C2 beacon, insecure deserialization to RCE, SUID helper to root, dropper, oversized record to a native parser) and the last run of the command injection: blocked by shield with HTTP 403, 4 kernel and app events, 1 alert, and service restarted: no, same process ID](/images/portfolio/project-shield-attack-lab.jpg)
+
+**Evidence you can trust later.** Every action goes into an audit log in which each record hashes the previous one, anchored by signed checkpoints every 10 minutes, so edits, deletions and reordering are detected. Deployments and checkpoints can also be measured into a TPM 2.0 PCR and quoted.
+
+![Audit Log page: "Chain intact: 1152 records, 91 signed checkpoints, 39 records after the last checkpoint", and the latest records with actor, action (auth.login, lab.run, shield.deploy, shield.sign, shield.approve, shield.simulate.shadow), resource, result and hash](/images/portfolio/project-shield-audit.jpg)
+
+## Results
+
+Measured on a real Ubuntu 24.04 server running Linux kernel 7.0.
+
+| What | Result |
+|---|---|
+| Attack types detected | **6 / 6** (command injection, path traversal, deserialization RCE, C2 beacon, SUID privilege escalation, dropper) |
+| Attacks blocked after approval | **6 / 6** |
+| False positives on legitimate traffic | **0** |
+| App restarts when a fix goes live | **0** (same process ID before and after) |
+| AI investigation time | **21 s** average, 29 s worst case |
+| AI cost per investigation | **$0.058** on Claude Sonnet 5.5 ($0.116 on Opus 5.5) |
+| Correctly declined to fix | **1 / 1**: a memory-corruption bug no safe rule could stop |
+| End-to-end tests (real attacks, real kernel) | **10 / 10** passing |
+| Unit and integration tests | 20 backend + 20 Rust, all passing |
+| Kernel verifier | **24 / 24** eBPF programs accepted |
+| API latency | 1 to 3 ms median |
+
+## Problems solved along the way
+
+- **Kernel 7.0 broke argument capture.** Monitors for command lines and file paths stopped firing on most calls (2 of 228 program starts recorded). I traced it with bpftrace and moved those probes to the raw syscall hook filtered by syscall number; command lines are captured again, and the daemon picks the hook automatically.
+- **Fork tracking broke.** Kernel 7.0 moved a field in the fork record. The offset is now read from the kernel's own format file at startup instead of being hard-coded, since the programs use no BTF.
+- **A detection blind spot.** Paths like `/srv/public/../../etc/shadow` slipped past the file filter. Traversal paths are now always reported.
+- **Wrong container names.** Docker's helper processes made containers appear under the host's name. Names now come from each container's own main process.
+- **The AI was inventing fixes.** When its own investigation concluded that no safe fix existed, the next step was still forced to produce one. It now respects that verdict.
+- **Cost.** Moving the agent from Opus to Sonnet at medium effort halved the cost per investigation with no loss on the test suite, and per-call token logging means the cost is measured, not estimated.
+
+## Limits, stated plainly
+
+Enforcement on this kernel works by stopping the offending process before the action completes, or by refusing the network connection; a BPF-LSM variant is not implemented yet. IPv6 network shields and multi-host management are not built. In the development stack the TPM is software (swtpm), so its evidence is labelled as such and is not a hardware root of trust. If the daemon stops, monitoring and enforcement stop with it (a deliberate fail-open choice), and active shields are restored and re-verified on restart. The screenshots and video come from the Attack Lab's deliberately vulnerable services, with some details blurred.
