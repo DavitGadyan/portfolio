@@ -53,9 +53,9 @@ export const capabilityStages: GraphStage[] = [
 export const capabilityFrontier: GraphStage & { fresh: true } = {
   id: 'frontier', order: 0, categoryIds: ['ai-agents', 'security-compliance', 'cloud-devops-llmops'], fresh: true,
   title: { en: 'Frontier AI Engineering', es: 'Ingeniería de IA de frontera' }, short: { en: 'Frontier AI', es: 'IA frontera' },
-  line: { en: 'Agent harness, loop and improvement-loop engineering, MCP and A2A, RLHF and RLVR, Mixture-of-Experts models, OWASP Top 10 for LLM and GenAI, AI gateways, and inference optimization on GPUs with tensor and data parallelism and quantization.',
-          es: 'Ingeniería de harness, de bucles y de bucles de mejora para agentes, MCP y A2A, RLHF y RLVR, modelos Mixture of Experts, OWASP Top 10 para LLM y GenAI, gateways de IA y optimización de inferencia en GPU con paralelismo de tensores y de datos y cuantización.' },
-  skills: ['harness', 'loopeng', 'improveloop', 'mcp', 'a2a', 'jev', 'decision1', 'rlhf', 'rlvr', 'moe', 'owaspgenai', 'aigateway', 'inferopt', 'gpu', 'tp', 'dp', 'quant', 'vllm', 'sglang'],
+  line: { en: 'Agent harness, loop and improvement-loop engineering, AI code factories that turn tickets into reviewed pull requests, MCP and A2A, RLHF and RLVR, Mixture-of-Experts models, OWASP Top 10 for LLM and GenAI, AI gateways, and inference optimization on GPUs with tensor and data parallelism and quantization.',
+          es: 'Ingeniería de harness, de bucles y de bucles de mejora para agentes, fábricas de código con IA que convierten tickets en pull requests revisadas, MCP y A2A, RLHF y RLVR, modelos Mixture of Experts, OWASP Top 10 para LLM y GenAI, gateways de IA y optimización de inferencia en GPU con paralelismo de tensores y de datos y cuantización.' },
+  skills: ['harness', 'loopeng', 'improveloop', 'codefactory', 'mcp', 'a2a', 'jev', 'decision1', 'rlhf', 'rlvr', 'moe', 'owaspgenai', 'aigateway', 'inferopt', 'gpu', 'tp', 'dp', 'quant', 'vllm', 'sglang'],
 };
 
 /** Branch node: not part of the 1→7 chain, linked to AI and Data in the graph. */

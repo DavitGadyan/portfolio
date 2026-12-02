@@ -86,7 +86,7 @@ test.describe('skills map', () => {
     await expect(frontier).toHaveAttribute('data-fresh', '');
     await expect(frontier.locator('.brain__new')).toHaveText(/New|Nuevo/);
     await frontier.click({ force: true });
-    await expect(icons).toHaveCount(19);
+    await expect(icons).toHaveCount(20);
     for (const l of ['Harness Engineering', 'Loop Engineering', 'A2A (Agent2Agent)', 'MCP', 'OWASP Top 10 for LLM & GenAI', 'AI Gateway', 'Inference Optimization', 'Tensor Parallelism (TP)', 'Data Parallelism (DP)', 'Quantization (FP8, INT4, AWQ, GPTQ, NVFP4)', 'Mixture of Experts (MoE)', 'Improvement Loop']) await expect(b.locator(`.brain__icon[aria-label="${l}"]`)).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(icons).toHaveCount(0);

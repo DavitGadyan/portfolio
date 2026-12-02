@@ -106,6 +106,6 @@ const tile = (inner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48
 const glyph = async (name) => `<g transform="translate(10 10) scale(1.1667)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${await lucide(name)}</g>`;
 const label = (t) => `<text x="24" y="24" dy=".35em" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="${t.length > 3 ? 13 : 17}" letter-spacing=".5" fill="#fff">${t}</text>`;
 const tiles = { 'harness-eng': await glyph('blocks'), 'loop-eng': await glyph('refresh-cw'), 'ai-gateway': await glyph('shield-check'), 'inference-opt': await glyph('gauge'),
-  tp: label('TP'), dp: label('DP'), quant: label('INT4'), moe: label('MoE'), rlhf: label('RLHF'), rlvr: label('RLVR'), 'improve-loop': await glyph('trending-up') };
+  tp: label('TP'), dp: label('DP'), quant: label('INT4'), moe: label('MoE'), rlhf: label('RLHF'), rlvr: label('RLVR'), 'improve-loop': await glyph('trending-up'), 'code-factory': await glyph('factory') };
 for (const [name, inner] of Object.entries(tiles)) fs.writeFileSync(path.join(DST, name + '.svg'), tile(inner));
 console.log(`${Object.keys(tiles).length} concept tiles`);
