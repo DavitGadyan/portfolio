@@ -32,6 +32,8 @@ Construí AI Code Factory como un piloto funcional sobre su stack de Azure. La d
 
 Entra un ticket y sale una pull request probada, o vuelve una pregunta concreta al autor. Los Service Hooks de Azure DevOps publican los eventos de tickets y pull requests directamente en Azure Service Bus (4 temas, suscripciones con filtros SQL y una cola de mensajes fallidos), así que no hay código de webhooks propio que proteger. Cada ticket pasa por el AI Gateway antes de que lo vea ningún agente, cada llamada al modelo vuelve a pasar por él y cada acción pasa por el Tool Gateway. Dos agentes LangGraph independientes hacen el trabajo y solo se comunican mediante eventos de Service Bus.
 
+El diseño de la arquitectura (architecture design) separa la seguridad del texto de los permisos de acción: el AI Gateway decide qué texto puede llegar a un modelo, el Tool Gateway decide qué puede hacer un agente, y cada uno tiene su propia identidad y sus propios registros.
+
 ## Qué construí
 
 **Un AI Gateway delante de los agentes.** Azure API Management ejecuta dos cadenas de políticas. A la entrada, cada ticket y cada respuesta se revisan antes de que se ejecute código de ningún agente: identidad e IP, un límite de peticiones por usuario y ticket, inyección de prompts con Azure AI Content Safety Prompt Shields y enmascarado de datos personales y secretos. A la salida, cada llamada al modelo de cualquiera de los dos agentes se revisa otra vez: una lista de modelos permitidos, un presupuesto de tokens por ticket, un filtro de salida para secretos y rutas protegidas y un registro de auditoría con tokens, latencia y cada decisión. El texto del repositorio se trata como entrada nueva no confiable, así que un README envenenado se detecta igual que un ticket envenenado.
