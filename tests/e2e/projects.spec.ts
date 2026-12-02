@@ -4,9 +4,9 @@ test.describe('project showcase', () => {
   test('portfolio index lists the six showcase projects first, in the hand-set order (two rows of three on desktop)', async ({ page }) => {
     await page.goto('/portfolio/');
     const titles = page.getByTestId('project-card').locator('h2');
-    const order = [/Virgil\.ai/, /Audit Pro/, /ImprovTalk/, /YOLO26\/27/, /Crypto Trading Bots/, /Jev AlphaTrading/];
+    const order = [/Virgil\.ai/, /Audit Pro/, /ImprovTalk/, /YOLO26\/27/, /Crypto Trading Bots/, /AI Code Factory/];
     for (const [i, re] of order.entries()) await expect(titles.nth(i)).toHaveText(re);
-    for (const [i, re] of [/Azure AI Automation/, /HubAIOps/, /Salesforce/, /Receptra/, /Snowflake/, /Real Estate/, /AI Trading Assistant/, /Lakehouse AI Studio/, /SmartSearch/, /AI Jobs MCP/, /Private AI Gateway/, /CareLens/, /AI Marketing/].entries()) await expect(titles.nth(6 + i)).toHaveText(re); // the second tier: Azure, HubAIOps, Salesforce; Receptra, Snowflake, Real Estate; AI Trading Assistant, Lakehouse AI Studio, SmartSearch; AI Jobs MCP, Private AI Gateway, CareLens; then AI Marketing
+    for (const [i, re] of [/Jev AlphaTrading/, /Azure AI Automation/, /HubAIOps/, /Salesforce/, /Receptra/, /Snowflake/, /Real Estate/, /AI Trading Assistant/, /Lakehouse AI Studio/, /SmartSearch/, /AI Jobs MCP/, /Private AI Gateway/, /CareLens/, /AI Marketing/].entries()) await expect(titles.nth(6 + i)).toHaveText(re); // the second tier: Jev, Azure, HubAIOps; Salesforce, Receptra, Snowflake; Real Estate, AI Trading Assistant, Lakehouse AI Studio; SmartSearch, AI Jobs MCP, Private AI Gateway; CareLens, AI Marketing
   });
 
   test('the YOLO26 page embeds three self-hosted demos that load no video bytes until played', async ({ page }) => {

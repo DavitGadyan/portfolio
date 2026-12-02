@@ -10,6 +10,7 @@ import { flow as jev } from './jev-alphatrading-decision-models';
 import { flow as nexuscall } from './nexuscall-ai-voice-call-center-crm';
 import { flow as mosaicbi } from './mosaic-bi-moe-rlhf-rlvr-ai-analytics';
 import { flow as shield } from './project-shield-ebpf-ai-security-agent';
+import { flow as codeFactory } from './ai-code-factory-azure-boards-to-pull-request';
 
 /** slug → hand-written flow; projects without one get the diagram built from their stack (lib/content/architecture.ts). */
 export const flows: Record<string, Flow> = {
@@ -18,6 +19,7 @@ export const flows: Record<string, Flow> = {
   'nexuscall-ai-voice-call-center-crm': nexuscall,
   'mosaic-bi-moe-rlhf-rlvr-ai-analytics': mosaicbi,
   'project-shield-ebpf-ai-security-agent': shield,
+  'ai-code-factory-azure-boards-to-pull-request': codeFactory,
 };
 
 export function flowSpec(slug: string, locale: Locale): ArchSpec | null {
