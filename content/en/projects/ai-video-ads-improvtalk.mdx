@@ -4,7 +4,7 @@ date: 2026-09-07
 lastmod: 2026-12-02
 cover: /images/portfolio/improvtalk-app-cover.jpg
 coverAlt: "ImprovTalk on two phones: the welcome screen with a couple talking on a beach and the home screen with Simulate, Practice, Learn and Solo Drills"
-summary: "ImprovTalk is a voice-first mobile app for building charisma, communication and rapport. You pick a real-world scene, hold one button and talk out loud to a live AI persona, then get a Charisma Score with line-level feedback on what you said and how you sounded. I designed and built it end to end: the design system and UX, the React Native front end, the FastAPI back end, real-time voice, on-device inference with a quantized open model, the three-plan paywall, and the generative AI video ads that market it."
+summary: "ImprovTalk is a voice-first mobile app for building charisma, communication and rapport. You pick a real-world scene, hold one button and talk out loud to a live AI persona, then get a Charisma Score with line-level feedback on what you said and how you sounded. I designed and built it end to end: the design system and UX, the React Native front end, the FastAPI back end, real-time voice, opt-in on-device speech with quantized open models, the three-plan paywall, and the generative AI video ads that market it."
 description: "ImprovTalk, a voice-first React Native app: talk out loud to a live AI persona and get a Charisma Score measured from your voice. Design system, FastAPI, paywall and AI video ads."
 categories:
   - fullstack-uiux
@@ -30,9 +30,9 @@ stack:
     - Charisma Score
     - Voice delivery analysis
     - Claude and Higgsfield API for video ads
-    - Qwen-family model, INT4, on device
-    - ONNX Runtime GenAI
-    - Open-model evaluation incl. Qwen 14B
+    - On-device STT, TTS, denoise (sherpa-onnx)
+    - ONNX Runtime, INT8 quantization
+    - Whisper, Moonshine, Piper, DTLN benchmarks
   data:
     - 128 scenarios, 104 techniques, 2,766 topics
     - English, Spanish and Russian
@@ -52,7 +52,7 @@ outcomes:
   - "Practice happens out loud and unscripted: hold one button, talk to a live AI persona in real time, and get a Charisma Score with pace, pauses, intonation and fillers measured from your own voice."
   - "The drifting visual language is now one token palette on iOS and Android; CI fails the build on any colour literal outside the token file, and the brand gradient moved from every button to Hold-to-speak and the intro only."
   - "Video ads for Instagram, Meta, TikTok and YouTube come from one brief through a Claude-driven Higgsfield pipeline instead of being produced by hand."
-  - "Coach hints, the free-tier persona, conversation analysis and speech now run on the phone on a 4-bit Qwen-family model through ONNX Runtime GenAI: after optimization, latency is 24% lower and inference cost 75% lower."
+  - "Speech recognition, voice and noise suppression can now run on the phone as an opt-in, through sherpa-onnx with cloud fallback; on a laptop CPU, INT8 cut Whisper-base.en's size by 45% and its compute by 31% for 0.3 points of word error rate."
 metrics:
   - label: "Session path"
     before: "5 features"
@@ -66,10 +66,11 @@ metrics:
   - label: "Video ad production"
     before: "by hand"
     value: "generated"
-  - label: "Latency after on-device optimization"
-    value: "−24%"
-  - label: "Inference cost"
-    value: "−75%"
+  - label: "Whisper-base.en real-time factor, INT8"
+    before: "0.19"
+    value: "0.13"
+  - label: "Word error rate cost of INT8"
+    value: "+0.3 pt"
 featured: true
 order: 3
 ---
@@ -149,15 +150,16 @@ World Attractions starts on a world map with a country-and-city search, zooms in
 
 React Native with Expo on the New Architecture for iOS and Android; FastAPI with Postgres and Redis behind it; OpenAI real-time voice over WebRTC for the live persona; a Playwright-based profile reader for Custom Practice; Apple In-App Purchase and Stripe for the plans; Prometheus and Grafana for monitoring. Voice recordings are used only to score sessions, and the app does not access contacts, photos or location and shows no ads.
 
-## On-device inference: a quantized open model on the phone
+## On-device speech: open models benchmarked, then added as an opt-in
 
-The app's agents first ran on hosted models from OpenAI and Claude. To keep more of each conversation on the user's phone and to cut the cost of every session, I moved part of the work to an open model running on the device.
+The app's voice features ran on hosted APIs. To keep more audio on the user's phone and to cut the cost of each session, I built a benchmark harness that compares open speech models with the hosted path, and then added on-device speech to the app.
 
-- **Model selection.** I evaluated open models, including Qwen 14B, against the hosted agents and chose a Qwen-family model for the device.
-- **Quantization and runtime.** The weights are quantized to 4-bit integers (INT4), and the model runs inside the app through ONNX Runtime GenAI.
-- **What runs on the device.** Coach hints, the free-tier persona, conversation analysis, and speech-to-text and text-to-speech. The live persona on the paid plans stays on OpenAI real-time voice.
-- **Prompt length decided the split.** I analysed every workload before moving it. On a phone, most of the time goes into reading the prompt (prefill) before the first word, an estimated 40–100 s for a 20,000-token prompt, so prompt length, not parameter count, decided what moved: the multi-agent simulator, with its long shared prompt, stays in the cloud.
-- **Result: 24% lower latency and 75% lower inference cost** after optimization, and the features that run on the device keep their audio and text on the phone.
+- **What was measured.** Speech recognition (Whisper tiny, base and small, Moonshine, a streaming Zipformer), text-to-speech (Piper, Kitten, Kokoro) and noise suppression (GTCRN, DTLN) through ONNX Runtime and sherpa-onnx. Test sets: LibriSpeech, with café and street noise mixed in at 0 to 10 dB SNR, and FLEURS for Spanish and Russian. Small open LLMs (Qwen3, Llama 3.2, Gemma 3, Phi-4-mini) were tested through llama.cpp on the app's real Charisma rubric prompt.
+- **Quantization.** INT8 weights cut Whisper-base.en's size by 45% and its compute by 31% (real-time factor 0.19 → 0.13) for 0.3 points of word error rate (4.8% → 5.1% on LibriSpeech test-clean). Multilingual Whisper-base in INT8 reaches 12.4% WER on Spanish. INT8 made the TTS voices 2.5 to 5 times slower on an x86 CPU, so the voices stay in FP32 and FP16.
+- **Real-time noise suppression.** DTLN runs frame by frame at 1.7 ms (p95) per 8 ms hop in a first run, and a static INT8 calibration of it is prepared for the Qualcomm NPU.
+- **What is in the app.** An opt-in setting for on-device dictation, voice and noise suppression through sherpa-onnx (CPU, XNNPACK, NNAPI, QNN and Core ML providers): Moonshine-tiny for English, Whisper-base for Spanish and Russian, and Piper for the English voice. Models download on demand and are checked against SHA-256 checksums, a server manifest can switch models without a release, any failure falls back to the server or the system voice, and the results go to Prometheus. It is not in a store release yet.
+- **Why the LLM stays in the cloud.** A 4-bit 0.6B model scored the rubric 16 points away from Claude Haiku, and it read the prompt at 41 to 127 tokens per second, so a long prompt waits minutes before the first word. On a device, prompt length, not parameter count, dominates latency. Reusing the cached prompt prefix cut the time to the first token about 13 times, but not enough to move the scoring.
+- **Where the numbers come from.** Every number above was measured on an x86 laptop CPU. Phone and Snapdragon NPU measurements are next.
 
 ## Marketing: generative AI video ads
 

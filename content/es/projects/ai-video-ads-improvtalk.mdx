@@ -1,14 +1,14 @@
 ---
 title: "ImprovTalk: coach de IA en React Native para carisma y rapport"
 coverAlt: "ImprovTalk en dos teléfonos: la pantalla de bienvenida con una pareja conversando en la playa y la pantalla de inicio con Simulate, Practice, Learn y Solo Drills"
-summary: "ImprovTalk es una app móvil voice-first para desarrollar carisma, comunicación y rapport. Eliges una escena real, mantienes pulsado un botón y hablas en voz alta con un personaje de IA en directo; al terminar recibes un Charisma Score con feedback línea a línea sobre lo que dijiste y cómo sonaste. La diseñé y construí de principio a fin: sistema de diseño y UX, front end en React Native, back end en FastAPI, voz en tiempo real, inferencia en el dispositivo con un modelo abierto cuantizado, el paywall de tres planes y los anuncios en vídeo con IA generativa que la promocionan."
+summary: "ImprovTalk es una app móvil voice-first para desarrollar carisma, comunicación y rapport. Eliges una escena real, mantienes pulsado un botón y hablas en voz alta con un personaje de IA en directo; al terminar recibes un Charisma Score con feedback línea a línea sobre lo que dijiste y cómo sonaste. La diseñé y construí de principio a fin: sistema de diseño y UX, front end en React Native, back end en FastAPI, voz en tiempo real, voz opcional en el dispositivo con modelos abiertos cuantizados, el paywall de tres planes y los anuncios en vídeo con IA generativa que la promocionan."
 description: "ImprovTalk, app voice-first en React Native: habla con un personaje de IA en directo y recibe un Charisma Score medido en tu voz. Sistema de diseño, FastAPI, paywall y anuncios con IA."
 outcomes:
   - "Practice, Simulate, Learn, History y Custom Practice comparten ahora un único camino de sesión (configuración, llamada de voz en directo, puntuación, historial) en lugar de cinco funciones inconexas."
   - "Se practica en voz alta y sin guion: mantienes pulsado un botón, hablas con un personaje de IA en tiempo real y recibes un Charisma Score con ritmo, pausas, entonación y muletillas medidos desde tu propia voz."
   - "El lenguaje visual que se había desviado es ahora una sola paleta de tokens en iOS y Android; la CI hace fallar el build ante cualquier color literal fuera del archivo de tokens, y el degradado de marca pasó de cada botón a Hold-to-speak y la intro solamente."
   - "Los anuncios en vídeo para Instagram, Meta, TikTok y YouTube salen de un solo brief a través de un pipeline de Higgsfield dirigido por Claude, en lugar de producirse a mano."
-  - "Las pistas del coach, el personaje del plan gratuito, el análisis de la conversación y la voz se ejecutan ahora en el teléfono con un modelo de la familia Qwen en 4 bits sobre ONNX Runtime GenAI: tras la optimización, la latencia es un 24 % menor y el coste de inferencia un 75 % menor."
+  - "El reconocimiento de voz, la voz y la supresión de ruido pueden ejecutarse ahora en el teléfono como opción, con sherpa-onnx y vuelta a la nube; en la CPU de un portátil, el INT8 redujo el tamaño de Whisper-base.en un 45 % y su cómputo un 31 % por 0,3 puntos de tasa de error por palabra."
 metrics:
   - label: "Camino de la sesión"
     before: "5 funciones"
@@ -22,10 +22,11 @@ metrics:
   - label: "Producción de anuncios en vídeo"
     before: "a mano"
     value: "generados"
-  - label: "Latencia tras optimizar en el dispositivo"
-    value: "−24 %"
-  - label: "Coste de inferencia"
-    value: "−75 %"
+  - label: "Factor de tiempo real, Whisper-base.en INT8"
+    before: "0,19"
+    value: "0,13"
+  - label: "Coste del INT8 en tasa de error"
+    value: "+0,3 pt"
 ---
 
 ## El problema
@@ -103,15 +104,16 @@ World Attractions empieza en un mapa del mundo con un buscador de país y ciudad
 
 React Native con Expo sobre la New Architecture para iOS y Android; FastAPI con Postgres y Redis detrás; OpenAI real-time voice sobre WebRTC para el personaje en directo; un lector de perfiles basado en Playwright para Custom Practice; Apple In-App Purchase y Stripe para los planes; Prometheus y Grafana para la monitorización. Las grabaciones de voz se usan solo para puntuar las sesiones, y la app no accede a contactos, fotos ni ubicación y no muestra anuncios.
 
-## Inferencia en el dispositivo: un modelo abierto cuantizado en el teléfono
+## Voz en el dispositivo: modelos abiertos medidos y añadidos como opción
 
-Los agentes de la app funcionaban al principio con modelos alojados de OpenAI y Claude. Para que una parte mayor de cada conversación se quede en el teléfono del usuario y para reducir el coste de cada sesión, pasé parte del trabajo a un modelo abierto que se ejecuta en el dispositivo.
+Las funciones de voz de la app funcionaban con APIs alojadas. Para que más audio se quede en el teléfono del usuario y para reducir el coste de cada sesión, construí un banco de pruebas que compara modelos abiertos de voz con el camino alojado, y después añadí la voz en el dispositivo a la app.
 
-- **Selección del modelo.** Evalué modelos abiertos, entre ellos Qwen 14B, frente a los agentes alojados y elegí un modelo de la familia Qwen para el dispositivo.
-- **Cuantización y runtime.** Los pesos están cuantizados a enteros de 4 bits (INT4) y el modelo se ejecuta dentro de la app con ONNX Runtime GenAI.
-- **Qué se ejecuta en el dispositivo.** Las pistas del coach, el personaje del plan gratuito, el análisis de la conversación, y la voz a texto y el texto a voz. El personaje en directo de los planes de pago sigue en OpenAI real-time voice.
-- **La longitud del prompt decidió el reparto.** Analicé cada carga de trabajo antes de moverla. En un teléfono, la mayor parte del tiempo se va en leer el prompt (prefill) antes de la primera palabra, unos 40 a 100 s estimados para un prompt de 20.000 tokens, así que lo que decidió qué se movía fue la longitud del prompt, no el número de parámetros: el simulador multiagente, con su largo prompt compartido, sigue en la nube.
-- **Resultado: un 24 % menos de latencia y un 75 % menos de coste de inferencia** tras la optimización, y las funciones que se ejecutan en el dispositivo mantienen su audio y su texto en el teléfono.
+- **Qué se midió.** Reconocimiento de voz (Whisper tiny, base y small, Moonshine, un Zipformer en streaming), texto a voz (Piper, Kitten, Kokoro) y supresión de ruido (GTCRN, DTLN) con ONNX Runtime y sherpa-onnx. Conjuntos de prueba: LibriSpeech, con ruido de cafetería y de calle mezclado entre 0 y 10 dB de SNR, y FLEURS para español y ruso. Se probaron LLM abiertos pequeños (Qwen3, Llama 3.2, Gemma 3, Phi-4-mini) con llama.cpp sobre el prompt real de la rúbrica de Charisma.
+- **Cuantización.** Los pesos en INT8 redujeron el tamaño de Whisper-base.en un 45 % y su cómputo un 31 % (factor de tiempo real 0,19 → 0,13) a cambio de 0,3 puntos de tasa de error por palabra (4,8 % → 5,1 % en LibriSpeech test-clean). Whisper-base multilingüe en INT8 llega a un 12,4 % de WER en español. El INT8 hizo las voces TTS entre 2,5 y 5 veces más lentas en una CPU x86, así que las voces siguen en FP32 y FP16.
+- **Supresión de ruido en tiempo real.** DTLN funciona trama a trama en 1,7 ms (p95) por salto de 8 ms en una primera prueba, y tiene preparada una calibración INT8 estática para la NPU de Qualcomm.
+- **Qué hay en la app.** Una opción para dictado, voz y supresión de ruido en el dispositivo con sherpa-onnx (proveedores CPU, XNNPACK, NNAPI, QNN y Core ML): Moonshine-tiny para inglés, Whisper-base para español y ruso, y Piper para la voz en inglés. Los modelos se descargan bajo demanda y se comprueban con sumas SHA-256, un manifiesto del servidor puede cambiar de modelo sin publicar una versión, cualquier fallo vuelve al servidor o a la voz del sistema, y los resultados van a Prometheus. Todavía no está en una versión de la tienda.
+- **Por qué el LLM sigue en la nube.** Un modelo de 0,6B en 4 bits puntuó la rúbrica a 16 puntos de Claude Haiku y leyó el prompt a entre 41 y 127 tokens por segundo, así que un prompt largo espera minutos antes de la primera palabra. En un dispositivo, la longitud del prompt, no el número de parámetros, domina la latencia. Reutilizar el prefijo del prompt en caché redujo unas 13 veces el tiempo hasta el primer token, pero no lo suficiente para mover la puntuación.
+- **De dónde salen los números.** Todos los números de arriba se midieron en la CPU x86 de un portátil. Las mediciones en teléfono y en la NPU de Snapdragon son el siguiente paso.
 
 ## Marketing: anuncios en vídeo con IA generativa
 
