@@ -4,9 +4,9 @@ test.describe('project showcase', () => {
   test('portfolio index lists the six showcase projects first, in the hand-set order (two rows of three on desktop)', async ({ page }) => {
     await page.goto('/portfolio/');
     const titles = page.getByTestId('project-card').locator('h2');
-    const order = [/Virgil\.ai/, /Audit Pro/, /ImprovTalk/, /YOLO26\/27/, /Mini Omniverse/, /LexDistill/];
+    const order = [/Virgil\.ai/, /Audit Pro/, /ImprovTalk/, /YOLO26\/27/, /LexDistill/, /AI Code Factory/];
     for (const [i, re] of order.entries()) await expect(titles.nth(i)).toHaveText(re);
-    for (const [i, re] of [/AI Code Factory/, /Jev AlphaTrading/, /Azure AI Automation/, /HubAIOps/, /Salesforce/, /Receptra/, /Snowflake/, /Real Estate/, /AI Trading Assistant/, /Lakehouse AI Studio/, /SmartSearch/, /AI Jobs MCP/, /Private AI Gateway/, /CareLens/, /AI Marketing/].entries()) await expect(titles.nth(6 + i)).toHaveText(re); // the second tier: AI Code Factory, Jev, Azure, HubAIOps; Salesforce, Receptra, Snowflake; Real Estate, AI Trading Assistant, Lakehouse AI Studio; SmartSearch, AI Jobs MCP, Private AI Gateway; CareLens, AI Marketing
+    for (const [i, re] of [/Mini Omniverse/, /Jev AlphaTrading/, /Azure AI Automation/, /HubAIOps/, /Salesforce/, /Receptra/, /Snowflake/, /Real Estate/, /AI Trading Assistant/, /Lakehouse AI Studio/, /SmartSearch/, /AI Jobs MCP/, /Private AI Gateway/, /CareLens/, /AI Marketing/].entries()) await expect(titles.nth(6 + i)).toHaveText(re); // the second tier: Mini Omniverse (under YOLO26), Jev, Azure, HubAIOps; Salesforce, Receptra, Snowflake; Real Estate, AI Trading Assistant, Lakehouse AI Studio; SmartSearch, AI Jobs MCP, Private AI Gateway; CareLens, AI Marketing
   });
 
   test('portfolio search finds words inside the case studies, shows an excerpt and restores the grid when cleared', async ({ page }) => {

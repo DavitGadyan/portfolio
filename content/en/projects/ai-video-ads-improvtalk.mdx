@@ -69,8 +69,8 @@ metrics:
   - label: "Whisper-base.en real-time factor, INT8"
     before: "0.19"
     value: "0.13"
-  - label: "Word error rate cost of INT8"
-    value: "+0.3 pt"
+  - label: "Lowest speech-to-text WER, INT8"
+    value: "2.7%"
 featured: true
 order: 3
 ---
@@ -154,12 +154,51 @@ React Native with Expo on the New Architecture for iOS and Android; FastAPI with
 
 The app's voice features ran on hosted APIs. To keep more audio on the user's phone and to cut the cost of each session, I built a benchmark harness that compares open speech models with the hosted path, and then added on-device speech to the app.
 
-- **What was measured.** Speech recognition (Whisper tiny, base and small, Moonshine, a streaming Zipformer), text-to-speech (Piper, Kitten, Kokoro) and noise suppression (GTCRN, DTLN) through ONNX Runtime and sherpa-onnx. Test sets: LibriSpeech, with café and street noise mixed in at 0 to 10 dB SNR, and FLEURS for Spanish and Russian. Small open LLMs (Qwen3, Llama 3.2, Gemma 3, Phi-4-mini) were tested through llama.cpp on the app's real Charisma rubric prompt.
-- **Quantization.** INT8 weights cut Whisper-base.en's size by 45% and its compute by 31% (real-time factor 0.19 → 0.13) for 0.3 points of word error rate (4.8% → 5.1% on LibriSpeech test-clean). Multilingual Whisper-base in INT8 reaches 12.4% WER on Spanish. INT8 made the TTS voices 2.5 to 5 times slower on an x86 CPU, so the voices stay in FP32 and FP16.
+- **What was measured.** Speech recognition (Whisper tiny, base and small, Moonshine, Parakeet, a streaming Zipformer), text-to-speech (Piper, Kitten, Kokoro) and noise suppression (GTCRN, DTLN) through ONNX Runtime and sherpa-onnx. Test sets: LibriSpeech, with café and street noise mixed in at 0 to 10 dB SNR, and FLEURS for Spanish and Russian. Small open LLMs (Qwen3, Llama 3.2, Gemma 3, Phi-4-mini) were tested through llama.cpp on the app's real Charisma rubric prompt.
+- **Quantization.** INT8 weights cut Whisper-base.en's size by 45% and its compute by 31% (real-time factor 0.19 → 0.13) for 0.3 points of word error rate (4.8% → 5.1% on LibriSpeech test-clean). Multilingual Whisper-base in INT8 reaches 12.4% WER on Spanish. INT8 made the TTS voices 2.5 to 5 times slower on an x86 CPU, so the voices stay in FP32 and FP16. INT8 also cut Whisper-tiny.en's peak memory by 61% (527 → 207 MB).
+- **Accuracy.** On LibriSpeech test-clean, Parakeet TDT 0.6B v3 in INT8 had the lowest word error rate, 2.7%, and 3.8% on Spanish and 8.2% on Russian. The streaming Zipformer reached 3.4% with a 68 MB model in 74 MB of memory, the smallest footprint at that accuracy. At 0 dB of café or street noise, every model's error rate rose 2.8 to 4.5 times. For the voices, 60 real app lines read back by a speech recognizer came out at 6.4% word error rate for Kitten and 7.7% for Piper Amy, the two voices the app offers.
 - **Real-time noise suppression.** DTLN runs frame by frame at 1.7 ms (p95) per 8 ms hop in a first run, and a static INT8 calibration of it is prepared for the Qualcomm NPU.
 - **What is in the app.** An opt-in setting for on-device dictation, voice and noise suppression through sherpa-onnx (CPU, XNNPACK, NNAPI, QNN and Core ML providers): Moonshine-tiny for English, Whisper-base for Spanish and Russian, and Piper for the English voice. Models download on demand and are checked against SHA-256 checksums, a server manifest can switch models without a release, any failure falls back to the server or the system voice, and the results go to Prometheus. It is not in a store release yet.
 - **Why the LLM stays in the cloud.** A 4-bit 0.6B model scored the rubric 16 points away from Claude Haiku, and it read the prompt at 41 to 127 tokens per second, so a long prompt waits minutes before the first word. On a device, prompt length, not parameter count, dominates latency. Reusing the cached prompt prefix cut the time to the first token about 13 times, but not enough to move the scoring.
-- **Where the numbers come from.** Every number above was measured on an x86 laptop CPU. Phone and Snapdragon NPU measurements are next.
+- **Where the numbers come from.** Every number above was measured on an x86 laptop CPU, and speeds are quoted only for the Whisper models, whose runs were not slowed by other load. Phone and Snapdragon NPU measurements are next.
+
+### Measured results
+
+All runs on an x86 laptop CPU (Intel i5, 4 threads) with sherpa-onnx and ONNX Runtime. Word error rate (WER, %) on 100 LibriSpeech test-clean utterances, with café and street noise mixed in at 10, 5 and 0 dB, and on 50 FLEURS utterances each for Spanish and Russian. Speed is the real-time factor (RTF, compute time ÷ audio time) and the median latency, given only for runs on an unloaded machine.
+
+| Speech-to-text model | Precision | Clean | 10 dB | 5 dB | 0 dB | Spanish | Russian | Size | Speed |
+|---|---|---|---|---|---|---|---|---|---|
+| Parakeet TDT 0.6B v3 | INT8 | 2.7 | 3.3 | 4.4 | 9.9 | 3.8 | 8.2 | 640 MB | – |
+| Zipformer, streaming | INT8 | 3.4 | 3.6 | 5.3 | 12.6 | – | – | 68 MB | – |
+| Whisper small | INT8 | 4.0 | 4.3 | 5.6 | 9.9 | 6.0 | 11.9 | 358 MB | RTF 0.43, 2.5 s |
+| Moonshine base | INT8 | 4.1 | 4.6 | 7.0 | 15.0 | – | – | 274 MB | – |
+| Whisper base.en | FP32 | 4.8 | 6.4 | 8.2 | 15.8 | – | – | 279 MB | RTF 0.19, 1.06 s |
+| Moonshine tiny | INT8 | 5.0 | 6.6 | 10.4 | 22.7 | – | – | 118 MB | – |
+| Whisper base.en | INT8 | 5.1 | 6.8 | 8.3 | 16.3 | – | – | 153 MB | RTF 0.13, 0.69 s |
+| Whisper tiny.en | FP32 | 6.1 | 7.8 | 10.5 | 20.9 | – | – | 146 MB | RTF 0.14, 0.79 s |
+| Whisper base (multilingual) | INT8 | 6.3 | 7.6 | 11.3 | 18.3 | 12.4 | 23.1 | 153 MB | RTF 0.13 |
+| Whisper tiny.en | INT8 | 6.3 | 8.1 | 10.3 | 21.3 | – | – | 99 MB | RTF 0.11, 0.53 s |
+
+| Voice (text-to-speech) | WER when read back, 60 app lines |
+|---|---|
+| Kitten nano | 6.4 |
+| Piper lessac, FP32 | 6.9 |
+| Piper amy | 7.7 |
+| Kokoro 82M, FP32 | 8.3 |
+| Piper lessac, INT8 | 9.7 |
+| Matcha | 17.3 |
+
+The voices scored 3.19 to 3.40 on DNSMOS overall quality.
+
+| Noise suppression, first run (3 clips at 5 dB) | PESQ-wb | SI-SDR | STOI | DNSMOS | RTF |
+|---|---|---|---|---|---|
+| No processing | 1.62 | 5.0 dB | 0.883 | 2.48 | – |
+| GTCRN | 2.08 | 11.6 dB | 0.901 | 2.73 | 0.15 |
+| DTLN | 2.04 | 12.5 dB | 0.918 | 2.78 | 0.12 |
+| DPDFNet2 | 2.12 | 14.2 dB | 0.951 | 3.25 | 0.37 |
+
+On identical DTLN weights, LiteRT and ONNX Runtime gave the same quality in FP32 (PESQ 2.039, SI-SDR 12.46 dB); LiteRT INT8 cost 3.4% of PESQ. The 50-clip noise run, the language-model sweep and phone and Snapdragon NPU runs are still to come.
+
 
 ## Marketing: generative AI video ads
 

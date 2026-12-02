@@ -25,8 +25,8 @@ metrics:
   - label: "Factor de tiempo real, Whisper-base.en INT8"
     before: "0,19"
     value: "0,13"
-  - label: "Coste del INT8 en tasa de error"
-    value: "+0,3 pt"
+  - label: "Menor WER de voz a texto, INT8"
+    value: "2,7 %"
 ---
 
 ## El problema
@@ -108,12 +108,51 @@ React Native con Expo sobre la New Architecture para iOS y Android; FastAPI con 
 
 Las funciones de voz de la app funcionaban con APIs alojadas. Para que más audio se quede en el teléfono del usuario y para reducir el coste de cada sesión, construí un banco de pruebas que compara modelos abiertos de voz con el camino alojado, y después añadí la voz en el dispositivo a la app.
 
-- **Qué se midió.** Reconocimiento de voz (Whisper tiny, base y small, Moonshine, un Zipformer en streaming), texto a voz (Piper, Kitten, Kokoro) y supresión de ruido (GTCRN, DTLN) con ONNX Runtime y sherpa-onnx. Conjuntos de prueba: LibriSpeech, con ruido de cafetería y de calle mezclado entre 0 y 10 dB de SNR, y FLEURS para español y ruso. Se probaron LLM abiertos pequeños (Qwen3, Llama 3.2, Gemma 3, Phi-4-mini) con llama.cpp sobre el prompt real de la rúbrica de Charisma.
-- **Cuantización.** Los pesos en INT8 redujeron el tamaño de Whisper-base.en un 45 % y su cómputo un 31 % (factor de tiempo real 0,19 → 0,13) a cambio de 0,3 puntos de tasa de error por palabra (4,8 % → 5,1 % en LibriSpeech test-clean). Whisper-base multilingüe en INT8 llega a un 12,4 % de WER en español. El INT8 hizo las voces TTS entre 2,5 y 5 veces más lentas en una CPU x86, así que las voces siguen en FP32 y FP16.
+- **Qué se midió.** Reconocimiento de voz (Whisper tiny, base y small, Moonshine, Parakeet, un Zipformer en streaming), texto a voz (Piper, Kitten, Kokoro) y supresión de ruido (GTCRN, DTLN) con ONNX Runtime y sherpa-onnx. Conjuntos de prueba: LibriSpeech, con ruido de cafetería y de calle mezclado entre 0 y 10 dB de SNR, y FLEURS para español y ruso. Se probaron LLM abiertos pequeños (Qwen3, Llama 3.2, Gemma 3, Phi-4-mini) con llama.cpp sobre el prompt real de la rúbrica de Charisma.
+- **Cuantización.** Los pesos en INT8 redujeron el tamaño de Whisper-base.en un 45 % y su cómputo un 31 % (factor de tiempo real 0,19 → 0,13) a cambio de 0,3 puntos de tasa de error por palabra (4,8 % → 5,1 % en LibriSpeech test-clean). Whisper-base multilingüe en INT8 llega a un 12,4 % de WER en español. El INT8 hizo las voces TTS entre 2,5 y 5 veces más lentas en una CPU x86, así que las voces siguen en FP32 y FP16. El INT8 también redujo un 61 % la memoria máxima de Whisper-tiny.en (527 → 207 MB).
+- **Precisión.** En LibriSpeech test-clean, Parakeet TDT 0.6B v3 en INT8 tuvo la menor tasa de error por palabra, un 2,7 %, y un 3,8 % en español y un 8,2 % en ruso. El Zipformer en streaming llegó al 3,4 % con un modelo de 68 MB en 74 MB de memoria, el menor consumo con esa precisión. Con 0 dB de ruido de cafetería o de calle, el error de todos los modelos subió entre 2,8 y 4,5 veces. En las voces, 60 frases reales de la app, transcritas de nuevo por un reconocedor de voz, dieron un 6,4 % de error por palabra con Kitten y un 7,7 % con Piper Amy, las dos voces que ofrece la app.
 - **Supresión de ruido en tiempo real.** DTLN funciona trama a trama en 1,7 ms (p95) por salto de 8 ms en una primera prueba, y tiene preparada una calibración INT8 estática para la NPU de Qualcomm.
 - **Qué hay en la app.** Una opción para dictado, voz y supresión de ruido en el dispositivo con sherpa-onnx (proveedores CPU, XNNPACK, NNAPI, QNN y Core ML): Moonshine-tiny para inglés, Whisper-base para español y ruso, y Piper para la voz en inglés. Los modelos se descargan bajo demanda y se comprueban con sumas SHA-256, un manifiesto del servidor puede cambiar de modelo sin publicar una versión, cualquier fallo vuelve al servidor o a la voz del sistema, y los resultados van a Prometheus. Todavía no está en una versión de la tienda.
 - **Por qué el LLM sigue en la nube.** Un modelo de 0,6B en 4 bits puntuó la rúbrica a 16 puntos de Claude Haiku y leyó el prompt a entre 41 y 127 tokens por segundo, así que un prompt largo espera minutos antes de la primera palabra. En un dispositivo, la longitud del prompt, no el número de parámetros, domina la latencia. Reutilizar el prefijo del prompt en caché redujo unas 13 veces el tiempo hasta el primer token, pero no lo suficiente para mover la puntuación.
-- **De dónde salen los números.** Todos los números de arriba se midieron en la CPU x86 de un portátil. Las mediciones en teléfono y en la NPU de Snapdragon son el siguiente paso.
+- **De dónde salen los números.** Todos los números de arriba se midieron en la CPU x86 de un portátil, y solo se citan velocidades de los modelos Whisper, cuyas ejecuciones no se vieron frenadas por otra carga. Las mediciones en teléfono y en la NPU de Snapdragon son el siguiente paso.
+
+### Resultados medidos
+
+Todas las ejecuciones en la CPU x86 de un portátil (Intel i5, 4 hilos) con sherpa-onnx y ONNX Runtime. Tasa de error por palabra (WER, %) en 100 frases de LibriSpeech test-clean, con ruido de cafetería y de calle mezclado a 10, 5 y 0 dB, y en 50 frases de FLEURS para español y para ruso. La velocidad es el factor de tiempo real (RTF, tiempo de cálculo ÷ duración del audio) y la latencia mediana, solo para ejecuciones en una máquina sin carga.
+
+| Modelo de voz a texto | Precisión | Limpio | 10 dB | 5 dB | 0 dB | Español | Ruso | Tamaño | Velocidad |
+|---|---|---|---|---|---|---|---|---|---|
+| Parakeet TDT 0.6B v3 | INT8 | 2,7 | 3,3 | 4,4 | 9,9 | 3,8 | 8,2 | 640 MB | – |
+| Zipformer en streaming | INT8 | 3,4 | 3,6 | 5,3 | 12,6 | – | – | 68 MB | – |
+| Whisper small | INT8 | 4,0 | 4,3 | 5,6 | 9,9 | 6,0 | 11,9 | 358 MB | RTF 0,43, 2,5 s |
+| Moonshine base | INT8 | 4,1 | 4,6 | 7,0 | 15,0 | – | – | 274 MB | – |
+| Whisper base.en | FP32 | 4,8 | 6,4 | 8,2 | 15,8 | – | – | 279 MB | RTF 0,19, 1,06 s |
+| Moonshine tiny | INT8 | 5,0 | 6,6 | 10,4 | 22,7 | – | – | 118 MB | – |
+| Whisper base.en | INT8 | 5,1 | 6,8 | 8,3 | 16,3 | – | – | 153 MB | RTF 0,13, 0,69 s |
+| Whisper tiny.en | FP32 | 6,1 | 7,8 | 10,5 | 20,9 | – | – | 146 MB | RTF 0,14, 0,79 s |
+| Whisper base (multilingüe) | INT8 | 6,3 | 7,6 | 11,3 | 18,3 | 12,4 | 23,1 | 153 MB | RTF 0,13 |
+| Whisper tiny.en | INT8 | 6,3 | 8,1 | 10,3 | 21,3 | – | – | 99 MB | RTF 0,11, 0,53 s |
+
+| Voz (texto a voz) | WER al volver a transcribir, 60 frases de la app |
+|---|---|
+| Kitten nano | 6,4 |
+| Piper lessac, FP32 | 6,9 |
+| Piper amy | 7,7 |
+| Kokoro 82M, FP32 | 8,3 |
+| Piper lessac, INT8 | 9,7 |
+| Matcha | 17,3 |
+
+Las voces puntuaron entre 3,19 y 3,40 en la calidad global de DNSMOS.
+
+| Supresión de ruido, primera prueba (3 clips a 5 dB) | PESQ-wb | SI-SDR | STOI | DNSMOS | RTF |
+|---|---|---|---|---|---|
+| Sin procesar | 1,62 | 5,0 dB | 0,883 | 2,48 | – |
+| GTCRN | 2,08 | 11,6 dB | 0,901 | 2,73 | 0,15 |
+| DTLN | 2,04 | 12,5 dB | 0,918 | 2,78 | 0,12 |
+| DPDFNet2 | 2,12 | 14,2 dB | 0,951 | 3,25 | 0,37 |
+
+Con los mismos pesos de DTLN, LiteRT y ONNX Runtime dieron la misma calidad en FP32 (PESQ 2,039, SI-SDR 12,46 dB); LiteRT en INT8 perdió un 3,4 % de PESQ. Quedan pendientes la prueba de ruido con 50 clips, el barrido del modelo de lenguaje y las mediciones en teléfono y en la NPU de Snapdragon.
+
 
 ## Marketing: anuncios en vídeo con IA generativa
 
