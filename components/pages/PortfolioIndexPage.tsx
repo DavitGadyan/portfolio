@@ -27,11 +27,10 @@ export function PortfolioIndexPage({ locale }: { locale: Locale }) {
           <Breadcrumbs items={[{ label: m.nav.home, href: homePath(locale) }, { label: m.nav.portfolio }]} />
           <div className="mx-auto mt-8 max-w-3xl text-center">
             <SectionTitle as="h1" align="center">{m.sections.portfolio}</SectionTitle>
-            <p className="mt-6 text-[1.02rem] leading-relaxed">{m.portfolio.intro}</p>
-            <p className="mt-2 text-sm text-ink-400">{fmt(m.portfolio.count, { n: projects.length })}</p>
+            <p className="mt-4 text-sm text-ink-400">{fmt(m.portfolio.count, { n: projects.length })}</p>
           </div>
           <div className="mt-12">
-            <PortfolioGrid locale={locale} projects={projects} filter counts={countByCategory(locale)} headingLevel="h2" />
+            <PortfolioGrid locale={locale} projects={projects} filter search counts={countByCategory(locale)} headingLevel="h2" />
           </div>
         </div>
       </section>

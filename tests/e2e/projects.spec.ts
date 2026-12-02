@@ -9,6 +9,33 @@ test.describe('project showcase', () => {
     for (const [i, re] of [/Jev AlphaTrading/, /Azure AI Automation/, /HubAIOps/, /Salesforce/, /Receptra/, /Snowflake/, /Real Estate/, /AI Trading Assistant/, /Lakehouse AI Studio/, /SmartSearch/, /AI Jobs MCP/, /Private AI Gateway/, /CareLens/, /AI Marketing/].entries()) await expect(titles.nth(6 + i)).toHaveText(re); // the second tier: Jev, Azure, HubAIOps; Salesforce, Receptra, Snowflake; Real Estate, AI Trading Assistant, Lakehouse AI Studio; SmartSearch, AI Jobs MCP, Private AI Gateway; CareLens, AI Marketing
   });
 
+  test('portfolio search finds words inside the case studies, shows an excerpt and restores the grid when cleared', async ({ page }) => {
+    await page.goto('/portfolio/');
+    const cards = page.getByTestId('project-grid').locator('> [data-slug]');
+    const total = await cards.count();
+    const box = page.getByTestId('portfolio-search');
+    await box.fill('eBPF');
+    await expect(page.getByTestId('portfolio-search-status')).toHaveText(/1 project mentions “eBPF”/);
+    const visible = cards.filter({ visible: true });
+    await expect(visible).toHaveCount(1);
+    await expect(visible.locator('h2')).toHaveText(/Project Shield/);
+    await expect(visible.locator('.psnip mark').first()).toHaveText(/ebpf/i);
+    expect(page.url()).toContain('?q=eBPF');
+    await box.fill('zzqqxx');
+    await expect(page.getByTestId('portfolio-search-status')).toHaveText(/No project mentions/);
+    await expect(cards.filter({ visible: true })).toHaveCount(0);
+    await box.fill('');
+    await expect(cards.filter({ visible: true })).toHaveCount(total);
+    await expect(page.getByTestId('portfolio-search-status')).toHaveText('');
+  });
+
+  test('portfolio search ignores accents and reads ?q= on arrival (ES)', async ({ page }) => {
+    await page.goto('/es/portfolio/?q=aplicacion%20movil');
+    await expect(page.getByTestId('portfolio-search')).toHaveValue('aplicacion movil');
+    await expect(page.getByTestId('portfolio-search-status')).toHaveText(/menciona/);
+    await expect(page.getByTestId('project-grid').locator('> [data-slug]').filter({ visible: true }).first().locator('.psnip mark').first()).toHaveText(/aplicaci[oó]n|m[oó]vil/i);
+  });
+
   test('the YOLO26 page embeds three self-hosted demos that load no video bytes until played', async ({ page }) => {
     const media: string[] = [];
     page.on('request', (r) => { if (r.url().endsWith('.mp4')) media.push(r.url()); });

@@ -13,7 +13,6 @@ export function Portfolio({ locale }: { locale: Locale }) {
       <div className="container-dg">
         <Reveal className="mx-auto max-w-3xl text-center" stagger>
           <SectionTitle align="center">{m.sections.portfolio}</SectionTitle>
-          <p className="mt-6 text-[1.02rem] leading-relaxed">{m.portfolio.intro}</p>
         </Reveal>
         <div className="mt-12">
           <PortfolioGrid locale={locale} projects={projects} seeMore />

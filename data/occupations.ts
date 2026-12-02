@@ -7,6 +7,7 @@ export const occupations: Localized<string[]> = {
     'Machine Learning',
     'Deep Learning',
     'Generative AI',
+    'Forward Deployed Engineer',
     'Computer Vision',
     'Full Stack',
     'UX/UI Designer',
@@ -21,6 +22,7 @@ export const occupations: Localized<string[]> = {
     'Machine Learning',
     'Deep Learning',
     'IA generativa',
+    'Forward Deployed Engineer', // the role name stays in English in Spanish job posts too
     'Visión artificial',
     'Full Stack',
     'Diseñador UX/UI',

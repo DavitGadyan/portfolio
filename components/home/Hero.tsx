@@ -3,9 +3,8 @@ import { getMessages } from '@/lib/i18n/messages';
 import { occupations } from '@/data/occupations';
 import { site } from '@/data/site';
 import { Img } from '@/components/ui/Img';
-import { HeroSlides } from './HeroSlides';
 import { Typewriter } from './Typewriter';
-import slide1 from '@/assets/images/slider/black-white.png';
+import slide1 from '@/assets/images/slider/teamwork-1.jpg';
 
 // Entrance delays and ping offsets per trust chip; static strings so Tailwind can see the classes.
 const chipMotion = ['[--d:250ms] [--i:0]', '[--d:350ms] [--i:1]', '[--d:450ms] [--i:2]', '[--d:550ms] [--i:3]'];
@@ -16,8 +15,7 @@ export function Hero({ locale }: { locale: Locale }) {
   return (
     <section id="home" className="relative isolate flex min-h-dvh min-h-[600px] items-center overflow-hidden bg-ink-800 text-white">
       <div id="hero-sentinel" aria-hidden="true" className="absolute left-0 top-20 h-px w-px" />
-      <Img src={slide1} alt={m.hero.slideAlt} fill priority sizes="(max-width: 640px) 640px, 100vw" className="hero-slide object-cover object-[65%_center]" />
-      <HeroSlides />
+      <Img src={slide1} alt={m.hero.slideAlt} fill priority sizes="(max-width: 640px) 640px, 100vw" className="hero-slide hero-slide--team object-cover" />
       <div className="hero-overlay" aria-hidden="true" />
       <div className="container-dg relative z-10 py-28 md:py-36">
         <h1 className="hero-in hero-in--lcp m-0 text-[clamp(2.4rem,6.5vw,4.75rem)] font-semibold leading-[1.02] tracking-tight">{site.name}</h1>

@@ -6,7 +6,7 @@ import type { NavItem } from '@/lib/nav';
 import { Img } from '@/components/ui/Img';
 import { SocialLinks } from '@/components/ui/SocialIcons';
 import { LanguageSwitcher } from './LanguageSwitcher';
-import navBack from '@/assets/images/backgrounds/nav-back.jpg';
+import navBack from '@/assets/images/backgrounds/nav-teamwork.jpg';
 
 export interface NavStrings { menu: string; closeMenu: string; mainNav: string; switchLang: string }
 
@@ -49,7 +49,7 @@ export function FullscreenNav({ id, open, onClose, returnFocusTo, locale, nav, t
       onCancel={(e) => { e.preventDefault(); onClose(); }}
       onClick={(e) => { if (e.target === dlg.current) onClose(); }}
     >
-      <Img src={navBack} alt="" fill sizes="100vw" className="object-cover" loading="lazy" />
+      <Img src={navBack} alt="" fill sizes="100vw" className="fsnav__bg object-cover" loading="lazy" />
       <div className="fsnav__overlay" aria-hidden="true" />
       <button type="button" className="burger is-open fsnav__close" aria-label={t.closeMenu} onClick={onClose}>
         <span /><span /><span />

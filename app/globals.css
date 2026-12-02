@@ -240,7 +240,20 @@ body {
 
   /* Hero */
   .hero-slide { position: absolute; inset: 0; }
-  .hero-slide--alt { opacity: 0; animation: hero-fade 14s ease-in-out infinite; }
+  /* Teamwork photos: the whole picture first, then a slow zoom onto David (Ken Burns) that holds on its end frame.
+     Without motion they sit on that end frame. Origin/scale are per shape: wide screens vs portrait phones.
+     Hero: teamwork 1, 18 s zoom after a short pause (transform only, so LCP is the first paint). Menu: teamwork 2
+     starts on the full picture with the laptop and zooms for 7 s each time it opens. */
+  .hero-slide--team { transform-origin: 0% 50%; transform: scale(1.43); }
+  .fsnav__bg { object-position: 50% 100%; transform-origin: 0% 88%; transform: scale(1.76); }
+  @media (max-aspect-ratio: 1/1) {
+    .hero-slide--team { object-position: 30% center; transform-origin: 50% 40%; transform: scale(1.21); }
+    .fsnav__bg { object-position: 35% 100%; transform-origin: 0% 75%; transform: scale(1.2); }
+  }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .hero-slide--team { animation: kb-in 18s cubic-bezier(.3,.1,.4,1) .6s both; }
+    .fsnav[open] .fsnav__bg { animation: kb-in 7s cubic-bezier(.25,.1,.25,1) .15s both; }
+  }
   .hero-overlay { position: absolute; inset: 0; background: linear-gradient(rgba(20,20,22,.55), rgba(20,20,22,.7)); }
   .hero-dot { position: relative; }
   @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
@@ -365,6 +378,16 @@ body {
   .pwrap:has(#f-ai-marketing:checked) [data-testid="project-grid"] > [data-cat]:not([data-cat~="ai-marketing"]),
   .pwrap:has(#f-finance-quant:checked) [data-testid="project-grid"] > [data-cat]:not([data-cat~="finance-quant"]) { display: none; }
   .pwrap .pnote { display: none; }
+  .psearch { display: none; }
+  @media (scripting: enabled) { .psearch { display: block; } }
+  .psearch__box { display: flex; align-items: center; gap: 0.6rem; min-height: 3rem; padding: 0 1rem; border: 1px solid var(--color-ink-300); background: var(--color-paper-0); color: var(--color-ink-400); transition: border-color .2s; }
+  .psearch__box:focus-within { border-color: var(--color-ink-500); outline: 3px solid var(--color-focus); outline-offset: 2px; }
+  .psearch__box input:focus-visible { outline: none; } /* the box carries the focus ring */
+  .psearch__box input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--color-ink-700); font-size: 1rem; outline: none; }
+  .psearch__status { min-height: 1.25rem; margin: 0.6rem 0 0; text-align: center; font-size: 0.85rem; color: var(--color-ink-400); }
+  [data-testid="project-grid"] > [data-nomatch] { display: none !important; } /* !important: beats the capability filter and reveal rules */
+  .psnip { margin: 0.7rem 0.25rem 0; font-size: 0.85rem; line-height: 1.5; color: var(--color-ink-500); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .psnip mark { background: rgba(255, 214, 0, .45); color: inherit; padding: 0 1px; }
   .pwrap:has(#f-security-compliance:checked) .pnote { display: block; }
 
   .pcard { position: relative; display: block; overflow: hidden; border-radius: 1rem; background: var(--color-ink-700); box-shadow: 0 10px 30px -18px rgba(33,33,33,.35); transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s; }
@@ -1088,7 +1111,7 @@ body {
 @keyframes borbit { to { transform: rotate(360deg); } }
 @keyframes bconnect { from { scale: 0 1; } }
 @keyframes bicon { from { opacity: 0; translate: calc(-50% - var(--sx) * var(--rr)) calc(-50% - var(--sy) * var(--rr)); scale: .2; } }
-@keyframes hero-fade { 0%, 35% { opacity: 0; } 50%, 85% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes kb-in { from { transform: none; } } /* Ken Burns: from the full picture to the element's own end frame */
 @keyframes hero-up { from { opacity: .01; transform: translateY(22px); } }
 @keyframes hero-up-lcp { from { transform: translateY(22px); } }
 @keyframes hero-ping { 0% { transform: scale(1); opacity: .85; } 70%, 100% { transform: scale(2.8); opacity: 0; } }
@@ -1098,7 +1121,6 @@ body {
 @keyframes spin { to { transform: rotate(360deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-slide--alt { animation: none; }
   .tw__cursor { animation: none; }
   .hero-in, .hero-dot::after { animation: none; }
   .cc { animation: none; }

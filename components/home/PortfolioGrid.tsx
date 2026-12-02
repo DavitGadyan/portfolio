@@ -7,6 +7,8 @@ import { categories, categoryById } from '@/data/categories';
 import { Img } from '@/components/ui/Img';
 import { Reveal } from '@/components/ui/Reveal';
 import { FilterFromHash } from './FilterFromHash';
+import { PortfolioSearch } from './PortfolioSearch';
+import { withBasePath } from '@/lib/site';
 
 function fmtDate(d: string, locale: Locale) {
   return new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric' }).format(new Date(`${d}T00:00:00Z`));
@@ -30,13 +32,19 @@ export function ProjectCard({ p, locale, priority = false, headingLevel = 'h3' }
   );
 }
 
-export function PortfolioGrid({ locale, projects, filter = false, seeMore = false, counts, headingLevel = 'h3' }: { locale: Locale; projects: Project[]; filter?: boolean; seeMore?: boolean; counts?: Partial<Record<string, number>>; headingLevel?: 'h2' | 'h3' }) {
+export function PortfolioGrid({ locale, projects, filter = false, search = false, seeMore = false, counts, headingLevel = 'h3' }: { locale: Locale; projects: Project[]; filter?: boolean; search?: boolean; seeMore?: boolean; counts?: Partial<Record<string, number>>; headingLevel?: 'h2' | 'h3' }) {
   const m = getMessages(locale);
   const present = new Set(projects.flatMap((p) => p.categories));
   const eager = filter ? 3 : 0; // first row without the reveal transition
   const preload = filter ? 1 : 0; // only the first card is a realistic LCP candidate
   return (
     <div className="pwrap">
+      {search && (
+        <PortfolioSearch
+          indexUrl={withBasePath(`${pagePath(locale, '/portfolio/')}search.json`)}
+          strings={{ label: m.portfolio.searchLabel, placeholder: m.portfolio.searchPlaceholder, one: m.portfolio.searchOne, many: m.portfolio.searchMany, none: m.portfolio.searchNone }}
+        />
+      )}
       {filter && (
         <fieldset className="pfilter mb-10 border-0 p-0">
           <legend className="visually-hidden">{m.portfolio.filterLabel}</legend>
@@ -56,10 +64,14 @@ export function PortfolioGrid({ locale, projects, filter = false, seeMore = fals
         {projects.map((p, i) =>
           i < eager ? (
             // First row on the index page: no reveal transition and eager loading so the LCP card paints immediately.
-            <div key={p.slug} data-cat={p.categories.join(' ')}><ProjectCard p={p} locale={locale} headingLevel={headingLevel} priority={i < preload} /></div>
+            <div key={p.slug} data-cat={p.categories.join(' ')} data-slug={p.slug}>
+              <ProjectCard p={p} locale={locale} headingLevel={headingLevel} priority={i < preload} />
+              {search && <p className="psnip" data-snip hidden />}
+            </div>
           ) : (
-            <Reveal key={p.slug} delay={(i % 3) * 80} data-cat={p.categories.join(' ')}>
+            <Reveal key={p.slug} delay={(i % 3) * 80} data-cat={p.categories.join(' ')} data-slug={p.slug}>
               <ProjectCard p={p} locale={locale} headingLevel={headingLevel} />
+              {search && <p className="psnip" data-snip hidden />}
             </Reveal>
           ),
         )}

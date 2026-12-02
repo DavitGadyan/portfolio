@@ -83,7 +83,11 @@
     "button": "Book a 15-min call"
   },
   "portfolio": {
-    "intro": "These 54 projects show how David Gadyan covers the full stack as one engineer: AI agents and RAG, Next.js and FastAPI products, Postgres and vector databases, Docker and Kubernetes on AWS and GCP, HIPAA-aware security, and GA4-based marketing measurement. Filter by capability or start with the featured builds.",
+    "searchLabel": "Search the case studies",
+    "searchPlaceholder": "Search projects: a tool, an industry, a problem…",
+    "searchOne": "1 project mentions “{q}”",
+    "searchMany": "{n} projects mention “{q}”",
+    "searchNone": "No project mentions “{q}”. Try another word or clear the search.",
     "filterAll": "All",
     "filterLabel": "Filter projects by capability",
     "seeMore": "See all projects",
