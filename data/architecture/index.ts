@@ -11,6 +11,7 @@ import { flow as nexuscall } from './nexuscall-ai-voice-call-center-crm';
 import { flow as mosaicbi } from './mosaic-bi-moe-rlhf-rlvr-ai-analytics';
 import { flow as shield } from './project-shield-ebpf-ai-security-agent';
 import { flow as codeFactory } from './ai-code-factory-azure-boards-to-pull-request';
+import { flow as miniOmniverse } from './mini-omniverse-robot-simulation-learning';
 
 /** slug → hand-written flow; projects without one get the diagram built from their stack (lib/content/architecture.ts). */
 export const flows: Record<string, Flow> = {
@@ -20,6 +21,7 @@ export const flows: Record<string, Flow> = {
   'mosaic-bi-moe-rlhf-rlvr-ai-analytics': mosaicbi,
   'project-shield-ebpf-ai-security-agent': shield,
   'ai-code-factory-azure-boards-to-pull-request': codeFactory,
+  'mini-omniverse-robot-simulation-learning': miniOmniverse,
 };
 
 export function flowSpec(slug: string, locale: Locale): ArchSpec | null {

@@ -1,0 +1,97 @@
+---
+title: "Mini Omniverse: Robot Arm Simulation and Learning Platform"
+date: 2026-12-02
+lastmod: 2026-12-03
+cover: /images/portfolio/mini-omniverse-cover.jpg
+coverAlt: "Mini Omniverse on a desktop monitor: a Franka Panda robot arm above a table after placing an orange cube in the target zone, TASK SUCCEEDED, with all nine stage lamps lit"
+summary: "Mini Omniverse is a browser robotics lab inspired by NVIDIA Omniverse. You open a 3D lab with a Franka Panda arm, place cubes and obstacles and run pick and place under MuJoCo physics, watch live telemetry, review every run as a scored experiment, and train a reach policy while the arm tries each new version in the viewer. I built it end to end from my own specification: FastAPI and MuJoCo back end, Next.js and React Three Fiber front end, inverse kinematics, training and tests."
+description: "Browser robotics lab: a Franka Panda arm in MuJoCo, pick and place with inverse kinematics, scored experiments and a reach policy you watch learn. FastAPI, Next.js, Three.js."
+categories:
+  - data-science-ml
+  - fullstack-uiux
+  - computer-vision
+stack:
+  frontend:
+    - Next.js 16 (App Router), React 19
+    - TypeScript
+    - React Three Fiber / three.js
+    - Tailwind CSS v4, shadcn/ui
+  backend:
+    - Python 3.12
+    - FastAPI
+    - WebSocket telemetry
+    - One worker process per simulation
+  ai:
+    - MuJoCo 3.10 physics
+    - Franka Panda (MuJoCo Menagerie)
+    - Damped least-squares inverse kinematics
+    - Cross-entropy method policy search (NumPy)
+  data:
+    - SQLAlchemy 2, SQLite
+    - Run records with JSON and CSV export
+  infra:
+    - pytest (37 backend tests)
+    - Playwright scripted UI run
+  security: []
+outcomes:
+  - "Pick and place under real rigid-body physics: 24 of 24 runs succeeded on random cube and target positions at 3 speed settings, 0.1 to 7.9 mm from the target centre, with no collisions."
+  - "Every run is judged on 5 criteria and saved as an experiment with placement error, path length, time per stage, a log and joint traces, exportable as JSON or CSV."
+  - "A reach policy trained in the app went from 0% to 52% success on 50 targets it had never seen, and the mean distance left to the target fell from 47 cm to about 5 cm, in 40 generations."
+  - "Failures are reported, not hidden: an unreachable target and a wall in the path both end as failed runs with the reason."
+metrics:
+  - label: "Pick and place, random positions"
+    value: "24/24"
+  - label: "Placement error in those runs"
+    value: "0.1–7.9 mm"
+  - label: "Collisions in successful runs"
+    value: "0"
+  - label: "Reach success, 50 unseen targets"
+    before: "0%"
+    value: "52%"
+  - label: "Mean distance left to the target"
+    before: "47 cm"
+    value: "≈5 cm"
+  - label: "Automated backend tests"
+    value: "37"
+featured: true
+order: 5
+---
+
+## The problem
+
+Robot work is expensive to try on real hardware: a bad plan breaks a gripper or a part, and every test needs the arm, the cell and a person watching. Simulation platforms such as NVIDIA Omniverse and Isaac Sim solve this, but they need an NVIDIA GPU and a large install before the first run. I wanted the core loop in a browser on an ordinary laptop: set up a scene, run a task under real physics, see exactly what the robot did and why it passed or failed, and watch a policy learn.
+
+## What I built
+
+<Video src="/videos/mini-omniverse-demo.mp4" poster="/videos/mini-omniverse-demo.jpg" ratio="16 / 10" title="Mini Omniverse demo" caption="Creating a project, adding a cube, jogging the arm and changing speed, a pick and place to Task succeeded and its experiment record, recorded in the app and sped up 2 to 2.5 times. The last 17 seconds are captioned screenshots of the robot screen, live training, the learning curves and the history." />
+
+![Mini Omniverse workspace after a successful run: the Franka Panda arm above the table, the cube in the target zone, TASK SUCCEEDED and all nine stage lamps lit](/images/portfolio/mini-omniverse-workspace-succeeded.jpg)
+
+- **A 3D workspace.** A live WebGL view of the arm, driven by the physics engine at about 30 updates per second over a WebSocket. Start, stop and reset, simulation speed from 25% to 400%, a manual and auto switch, and jog keys for each of the 7 joints. The scene is built from the physics model's own geometry, so what you see is what is simulated.
+- **Pick and place.** The arm plans each move with damped least-squares inverse kinematics, grips the cube by friction, carries it and sets it down in the target zone. A row of 9 lamps shows each stage as it happens: moving to the object, descending, grasping, lifting, transporting, lowering, releasing, retreating and settling.
+
+![The arm lifting the cube, stage 4 of 9, with the first three stage lamps green and lifting in yellow](/images/portfolio/mini-omniverse-lifting.jpg)
+
+- **Scored experiments.** Each run is checked against 5 criteria: the gripper reached the cube, both fingers gripped it, it was carried without dropping, it came to rest in the target zone, and there was no disallowed collision. The record keeps placement error, tool path length, peak joint speed, control steps, time per stage, the log and the joint angles, and exports as JSON or CSV.
+
+![A saved experiment: 5 of 5 success criteria met, metrics, time per stage and the run log](/images/portfolio/mini-omniverse-experiment.jpg)
+
+- **Learning you can watch.** A training job searches for a reach policy with the cross-entropy method: it tries a population of small linear policies, keeps the ones that bring the tool closest and refits, generation after generation. While it trains, the viewer shows the arm trying target after target with the newest weights, beside live reward, success-rate and distance charts, and every version is kept.
+
+![Training screen: job settings, the live policy viewer and the reward, success-rate and distance-to-target charts](/images/portfolio/mini-omniverse-training.jpg)
+
+- **Robot configuration.** Joint sliders inside each joint's limits, a tool position readout, movement settings and sensor switches.
+
+## How it was delivered
+
+The back end is Python 3.12 with FastAPI and SQLAlchemy 2 on SQLite. MuJoCo 3.10 runs the physics with the Franka Panda model from Google DeepMind's MuJoCo Menagerie, and each simulation runs in its own worker process, so the API never waits on physics. The front end is Next.js 16 with React 19, TypeScript, React Three Fiber and Tailwind CSS. 37 backend tests cover planning, grasping, scoring and the failure cases, and a scripted browser run clicks through the whole app and checks each result.
+
+## Limits, stated plainly
+
+- The trainer is a cross-entropy method in NumPy, not deep reinforcement learning, and it learns to reach a point, not pick and place. Pick and place is planned, not learned.
+- The 52% result comes from one run with 40 generations, a population of 32 and 3 episodes per candidate, in 201.6 s on a heavily loaded 8-core Intel Mac. A run with smaller settings reached only 2%, so the result depends on the settings.
+- Isaac Sim is not integrated: it needs an NVIDIA GPU, and only an untested adapter exists.
+
+## Outcome
+
+A working robot lab in the browser: scenes, physics, a planned pick and place that succeeds on random positions, a scored record of every run, and a policy you can watch improve.

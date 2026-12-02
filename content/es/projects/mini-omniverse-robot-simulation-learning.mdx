@@ -1,0 +1,65 @@
+---
+title: "Mini Omniverse: simulación y aprendizaje para un brazo robótico"
+coverAlt: "Mini Omniverse en un monitor de escritorio: un brazo robótico Franka Panda sobre una mesa tras dejar un cubo naranja en la zona objetivo, TASK SUCCEEDED y las nueve luces de etapa encendidas"
+summary: "Mini Omniverse es un laboratorio de robótica en el navegador inspirado en NVIDIA Omniverse. Abres un laboratorio 3D con un brazo Franka Panda, colocas cubos y obstáculos y ejecutas pick and place con física de MuJoCo, sigues la telemetría en directo, revisas cada ejecución como un experimento puntuado y entrenas una política de alcance mientras el brazo prueba cada versión nueva en el visor. Lo construí de principio a fin a partir de mi propia especificación: back end con FastAPI y MuJoCo, front end con Next.js y React Three Fiber, cinemática inversa, entrenamiento y pruebas."
+description: "Laboratorio de robótica en el navegador: un brazo Franka Panda en MuJoCo, pick and place con cinemática inversa, experimentos puntuados y una política que aprende. FastAPI, Next.js."
+outcomes:
+  - "Pick and place con física real de sólidos rígidos: 24 de 24 ejecuciones correctas con posiciones aleatorias del cubo y del objetivo a 3 velocidades, entre 0,1 y 7,9 mm del centro del objetivo y sin colisiones."
+  - "Cada ejecución se juzga con 5 criterios y se guarda como experimento con el error de colocación, la longitud de la trayectoria, el tiempo por etapa, un registro y las trazas de las articulaciones, exportable en JSON o CSV."
+  - "Una política de alcance entrenada en la app pasó de un 0 % a un 52 % de éxito en 50 objetivos que nunca había visto, y la distancia media que quedaba hasta el objetivo bajó de 47 cm a unos 5 cm, en 40 generaciones."
+  - "Los fallos se informan, no se ocultan: un objetivo inalcanzable y una pared en el camino terminan como ejecuciones fallidas con su motivo."
+metrics:
+  - label: "Pick and place, posiciones aleatorias"
+    value: "24/24"
+  - label: "Error de colocación en esas ejecuciones"
+    value: "0,1–7,9 mm"
+  - label: "Colisiones en ejecuciones correctas"
+    value: "0"
+  - label: "Alcance, 50 objetivos nuevos"
+    before: "0 %"
+    value: "52 %"
+  - label: "Distancia media que queda al objetivo"
+    before: "47 cm"
+    value: "≈5 cm"
+  - label: "Pruebas automáticas del back end"
+    value: "37"
+---
+
+## El problema
+
+Probar trabajo robótico en hardware real es caro: un mal plan rompe una pinza o una pieza, y cada prueba necesita el brazo, la celda y una persona mirando. Plataformas de simulación como NVIDIA Omniverse e Isaac Sim lo resuelven, pero necesitan una GPU de NVIDIA y una instalación grande antes de la primera ejecución. Quería el ciclo básico en un navegador y en un portátil corriente: montar una escena, ejecutar una tarea con física real, ver exactamente qué hizo el robot y por qué acertó o falló, y ver cómo aprende una política.
+
+## Qué construí
+
+<Video src="/videos/mini-omniverse-demo.mp4" poster="/videos/mini-omniverse-demo.jpg" ratio="16 / 10" title="Demo de Mini Omniverse" caption="Crear un proyecto, añadir un cubo, mover el brazo y cambiar la velocidad, un pick and place hasta Task succeeded y su registro de experimento, grabado en la app y acelerado entre 2 y 2,5 veces. Los últimos 17 segundos son capturas con subtítulos de la pantalla del robot, el entrenamiento en directo, las curvas de aprendizaje y el historial." />
+
+![Espacio de trabajo de Mini Omniverse tras una ejecución correcta: el brazo Franka Panda sobre la mesa, el cubo en la zona objetivo, TASK SUCCEEDED y las nueve luces de etapa encendidas](/images/portfolio/mini-omniverse-workspace-succeeded.jpg)
+
+- **Un espacio de trabajo 3D.** Una vista WebGL en directo del brazo, movida por el motor de física a unas 30 actualizaciones por segundo mediante un WebSocket. Iniciar, parar y reiniciar, velocidad de simulación del 25 % al 400 %, un selector manual y automático, y teclas para mover cada una de las 7 articulaciones. La escena se construye con la propia geometría del modelo físico, así que lo que ves es lo que se simula.
+- **Pick and place.** El brazo planifica cada movimiento con cinemática inversa por mínimos cuadrados amortiguados, sujeta el cubo por fricción, lo lleva y lo deja en la zona objetivo. Una fila de 9 luces muestra cada etapa mientras ocurre: ir hacia el objeto, descender, agarrar, levantar, transportar, bajar, soltar, retirarse y asentarse.
+
+![El brazo levantando el cubo, etapa 4 de 9, con las tres primeras luces en verde y la de levantar en amarillo](/images/portfolio/mini-omniverse-lifting.jpg)
+
+- **Experimentos puntuados.** Cada ejecución se comprueba con 5 criterios: la pinza llegó al cubo, los dos dedos lo sujetaron, se transportó sin caerse, quedó en reposo en la zona objetivo y no hubo ninguna colisión no permitida. El registro guarda el error de colocación, la longitud de la trayectoria de la herramienta, la velocidad articular máxima, los pasos de control, el tiempo por etapa, el registro de eventos y los ángulos de las articulaciones, y se exporta en JSON o CSV.
+
+![Un experimento guardado: 5 de 5 criterios de éxito cumplidos, métricas, tiempo por etapa y el registro de la ejecución](/images/portfolio/mini-omniverse-experiment.jpg)
+
+- **Aprendizaje que se puede ver.** Un trabajo de entrenamiento busca una política de alcance con el método de entropía cruzada: prueba una población de pequeñas políticas lineales, se queda con las que acercan más la herramienta y vuelve a ajustar, generación tras generación. Mientras entrena, el visor muestra el brazo probando un objetivo tras otro con los pesos más recientes, junto a gráficos en directo de recompensa, tasa de éxito y distancia, y se guarda cada versión.
+
+![Pantalla de entrenamiento: ajustes del trabajo, el visor de la política en directo y los gráficos de recompensa, tasa de éxito y distancia al objetivo](/images/portfolio/mini-omniverse-training.jpg)
+
+- **Configuración del robot.** Controles deslizantes de cada articulación dentro de sus límites, la posición de la herramienta, ajustes de movimiento e interruptores de sensores.
+
+## Cómo se entregó
+
+El back end es Python 3.12 con FastAPI y SQLAlchemy 2 sobre SQLite. MuJoCo 3.10 calcula la física con el modelo Franka Panda de MuJoCo Menagerie, de Google DeepMind, y cada simulación se ejecuta en su propio proceso, así que la API nunca espera a la física. El front end es Next.js 16 con React 19, TypeScript, React Three Fiber y Tailwind CSS. 37 pruebas del back end cubren la planificación, el agarre, la puntuación y los casos de fallo, y una ejecución automatizada en el navegador recorre toda la app y comprueba cada resultado.
+
+## Límites, dichos claramente
+
+- El entrenador es un método de entropía cruzada en NumPy, no aprendizaje por refuerzo profundo, y aprende a alcanzar un punto, no a hacer pick and place. El pick and place se planifica, no se aprende.
+- El 52 % sale de una sola ejecución con 40 generaciones, una población de 32 y 3 episodios por candidato, en 201,6 s en un Mac Intel de 8 núcleos muy cargado. Una ejecución con ajustes más pequeños solo llegó al 2 %, así que el resultado depende de los ajustes.
+- Isaac Sim no está integrado: necesita una GPU de NVIDIA y solo existe un adaptador sin probar.
+
+## Resultado
+
+Un laboratorio robótico que funciona en el navegador: escenas, física, un pick and place planificado que acierta con posiciones aleatorias, un registro puntuado de cada ejecución y una política que se puede ver mejorar.
