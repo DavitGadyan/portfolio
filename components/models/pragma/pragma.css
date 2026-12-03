@@ -1,0 +1,65 @@
+/*
+ * Styles of the PRAGMA viewer. This sheet is imported by PragmaBackbone3D.tsx,
+ * which is loaded lazily, so none of it reaches the site-wide stylesheet:
+ * app/globals.css excludes this folder (@source not), and the utilities used
+ * by the viewer are generated here instead.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./";
+
+@layer components {
+  .pragma-root {
+    color: #e2e8f0;
+    color-scheme: dark;
+    line-height: 1.5;
+  }
+
+  /* Glass panels over the scene */
+  .pragma-glass {
+    background: rgba(12, 13, 18, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    /* the standard property only: with both spellings the CSS minifier keeps just the -webkit- one, which Chrome ignores */
+    backdrop-filter: blur(12px);
+  }
+
+  .pragma-root button { cursor: pointer; }
+  .pragma-root button:disabled { cursor: default; }
+  .pragma-root button:focus-visible,
+  .pragma-root [role="button"]:focus-visible {
+    outline: 2px solid #7dd3fc;
+    outline-offset: 2px;
+  }
+
+  /* Labels anchored to points in the 3D scene */
+  .pragma-label {
+    white-space: nowrap;
+    font-size: 11.5px;
+    line-height: 1.25;
+    text-shadow: 0 0 6px #04050a, 0 0 2px #04050a;
+    user-select: none;
+  }
+  .pragma-label-title { font-weight: 600; }
+  .pragma-label-sub {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 10.5px;
+    color: #94a3b8;
+  }
+
+  /* Hoverable parts of the 2D diagram */
+  .pragma-hot {
+    cursor: help;
+    transition: filter 120ms ease;
+  }
+  .pragma-hot:hover,
+  .pragma-hot:focus-visible {
+    filter: brightness(1.25) drop-shadow(0 0 6px rgba(255, 255, 255, 0.45));
+  }
+  .pragma-hot-click { cursor: pointer; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pragma-hot { transition: none; }
+  }
+}

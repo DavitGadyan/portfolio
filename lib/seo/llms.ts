@@ -3,6 +3,7 @@ import { materials } from '@/data/materials';
 import { fmtDuration, loomShareUrl, videos } from '@/data/videos';
 import { tracks } from '@/data/quizzes';
 import { mindmaps } from '@/data/mindmaps';
+import { models } from '@/data/models';
 import type { Locale } from '@/lib/i18n/config';
 import { getMessages } from '@/lib/i18n/messages';
 import { localizePath } from '@/lib/locale-path';
@@ -79,6 +80,20 @@ export function buildLlms(locale: Locale, full: boolean): string {
     };
     walk(undefined, 0);
     L.push('');
+  }
+  L.push(`### ${m.models.heading}`, '', `${m.models.intro} ${url('/materials/models/')}`, '');
+  for (const x of models) {
+    L.push(`#### [${x.title[locale]}](${url(`/materials/models/${x.id}/`)})`, '', x.description[locale], '');
+    for (const sec of x.sections) {
+      L.push(`**${sec.title[locale]}**${sec.intro ? ` ${sec.intro[locale]}` : ''}`, '');
+      for (const li of sec.list ?? []) L.push(`- ${li[locale]}`);
+      if (sec.table) {
+        L.push(`| ${sec.table.head[locale].join(' | ')} |`, `|${sec.table.head[locale].map(() => ' --- |').join('')}`);
+        for (const r of sec.table.rows) L.push(`| ${r.join(' | ')} |`);
+      }
+      if (sec.list || sec.table) L.push('');
+    }
+    L.push(`${x.source.text[locale]} ${x.source.url}`, '');
   }
   L.push(`## ${es ? 'Proyectos destacados' : 'Featured projects'}`);
   L.push('');

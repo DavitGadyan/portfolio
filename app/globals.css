@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* The 3D model viewers bring their own lazily loaded stylesheet (components/models/pragma/pragma.css). */
+@source not "../components/models";
 
 @theme {
   --color-ink-900: #212121;
@@ -822,6 +824,14 @@ body {
   .mmsec > p { max-width: 46rem; }
   .mmsec .tblwrap { margin: 1.25rem 0 0; }
   .tg__sources { margin: 1.25rem 0 0; font-size: .8rem; line-height: 1.5; color: var(--color-ink-400); }
+  .tg__sources a { color: var(--color-ink-700); text-decoration: underline; text-underline-offset: 3px; }
+  /* 3D model pages (/materials/models/<id>/): the viewer fills the window under the header; it and its own stylesheet load lazily (components/materials/ModelStage.tsx) */
+  .mdl__stage { position: relative; height: calc(100dvh - var(--header-h)); min-height: 30rem; overflow: hidden; background: #04050a; color: #e2e8f0; isolation: isolate; }
+  .mdl__view { position: absolute; inset: 0; }
+  .mdl__view > * { width: 100%; height: 100%; }
+  .mdl__loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .75rem; color: #64748b; }
+  @media (scripting: enabled) { .mdl__text { display: none; } }
+  @media (scripting: none) { .mdl__stage { display: none; } }
 
   /* Materials search (components/materials/MaterialsSearch.tsx): one box over every card, pattern, video and concept; results deep-link to the card */
   .msrch { max-width: 44rem; margin: 2rem auto 0; }
@@ -839,7 +849,7 @@ body {
   .msrch__item:hover { border-color: var(--color-ink-400); translate: 0 -1px; box-shadow: 0 14px 30px -22px rgba(0,0,0,.35); }
   .msrch__item:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
   .msrch__kind { font-size: .66rem; text-transform: uppercase; letter-spacing: .12em; color: var(--color-accent); }
-  .msrch__item[data-kind="mindmap"] .msrch__kind { color: #b8860b; } .msrch__item[data-kind="quiz"] .msrch__kind { color: #1f7fc4; } .msrch__item[data-kind="video"] .msrch__kind { color: var(--color-ink-500); }
+  .msrch__item[data-kind="mindmap"] .msrch__kind { color: #b8860b; } .msrch__item[data-kind="quiz"] .msrch__kind { color: #1f7fc4; } .msrch__item[data-kind="video"] .msrch__kind { color: var(--color-ink-500); } .msrch__item[data-kind="model"] .msrch__kind { color: #7c3aed; }
   .msrch__item strong { font-size: 1rem; line-height: 1.3; }
   .msrch__item small { font-size: .82rem; color: var(--color-ink-400); }
   .msrch__item p { margin: .2rem 0 0; font-size: .88rem; line-height: 1.45; color: var(--color-ink-500); }

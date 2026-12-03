@@ -249,7 +249,9 @@
     "quizzesTitle": "Quizzes de código: chuletas de JavaScript, React y SQL con quizzes de práctica",
     "quizzesDescription": "Tres mapas interactivos de sintaxis de David Gadyan para pruebas técnicas cronometradas: JavaScript, React y SQL de Snowflake. Cada mapa explica los patrones que más preguntan las pruebas e incluye un quiz de 20 preguntas tipo test, elegidas al azar y corregidas al final.",
     "mindmapsTitle": "Mapas mentales: despliegue de LLM, inferencia, LLMOps, GPU, AI gateways, Snowflake y Databricks",
-    "mindmapsDescription": "Mapas mentales interactivos de David Gadyan, agrupados para preparar exámenes. Fundamentos de LLM y hardware: una chuleta de LLM (API frontier frente a modelos de pesos abiertos, densos y mixture of experts, dimensionado de VRAM, licencias) y un mapa de GPU (atención con Query, Key y Value, la caché KV, PCIe, NVLink, InfiniBand, RDMA y NCCL). Servir LLM e inferencia: vLLM, TensorRT-LLM, SGLang y Triton, continuous batching, PagedAttention, cuantización, decodificación especulativa con EAGLE-3, paralelismo, separación de prefill y decode con llm-d, y métricas de inferencia. LLMOps y gateways de IA: evaluación, observabilidad, guardrails, estrategias de despliegue, control de costes y gobernanza, además de LiteLLM, Bedrock, Azure API Management y otros gateways. Plataformas de datos: Snowflake y Databricks. Cada concepto con su caso de uso y el código que hay detrás."
+    "mindmapsDescription": "Mapas mentales interactivos de David Gadyan, agrupados para preparar exámenes. Fundamentos de LLM y hardware: una chuleta de LLM (API frontier frente a modelos de pesos abiertos, densos y mixture of experts, dimensionado de VRAM, licencias) y un mapa de GPU (atención con Query, Key y Value, la caché KV, PCIe, NVLink, InfiniBand, RDMA y NCCL). Servir LLM e inferencia: vLLM, TensorRT-LLM, SGLang y Triton, continuous batching, PagedAttention, cuantización, decodificación especulativa con EAGLE-3, paralelismo, separación de prefill y decode con llm-d, y métricas de inferencia. LLMOps y gateways de IA: evaluación, observabilidad, guardrails, estrategias de despliegue, control de costes y gobernanza, además de LiteLLM, Bedrock, Azure API Management y otros gateways. Plataformas de datos: Snowflake y Databricks. Cada concepto con su caso de uso y el código que hay detrás.",
+    "modelsTitle": "Modelos 3D: arquitecturas de modelos que puedes explorar, empezando por PRAGMA",
+    "modelsDescription": "Modelos 3D explorables de arquitecturas de machine learning, por David Gadyan, construidos a partir de las tablas y figuras de los propios artículos. Primer modelo: el backbone de PRAGMA, el modelo fundacional de Revolut para secuencias de eventos bancarios, con sus tres encoders, cada capa Transformer, las formas de los tensores y un diagrama 2D, en los tamaños S, M y L."
   },
   "a11y": {
     "quote": "Cita",
@@ -275,6 +277,7 @@
     "kindQuiz": "Quiz de código",
     "kindVideo": "Vídeo",
     "kindMindmap": "Mapa mental",
+    "kindModel": "Modelo 3D",
     "pick": "Elige un mapa",
     "hint": "Elige una técnica en el mapa para ver cuándo ayuda, qué hacer y por qué funciona.",
     "when": "Cuándo ayuda",
@@ -353,6 +356,17 @@
     "noAnswer": "Sin responder",
     "onMap": "Abrir en el mapa",
     "nojs": "El quiz necesita JavaScript. La chuleta de arriba funciona sin él."
+  },
+  "models": {
+    "heading": "Modelos",
+    "tagline": "Arquitecturas de modelos de artículos de investigación, reconstruidas como modelos 3D que puedes explorar: cada encoder, capa y forma de tensor, sacados del artículo.",
+    "intro": "Una página por cada arquitectura de modelo que estudio, dibujada a partir de las tablas y figuras del propio artículo y nada más. Orbita el modelo, ábrelo capa a capa y compara sus tamaños. El visor 3D solo se carga en la página del propio modelo.",
+    "count": "{n} modelos",
+    "countOne": "1 modelo",
+    "open": "Abrir la carpeta",
+    "openModel": "Abrir el modelo",
+    "needsJs": "El visor 3D interactivo necesita JavaScript. El modelo se describe a continuación.",
+    "loading": "Cargando el visor 3D…"
   },
   "mindmaps": {
     "pipe": {

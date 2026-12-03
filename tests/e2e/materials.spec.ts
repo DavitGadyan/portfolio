@@ -17,7 +17,7 @@ test.describe('materials', () => {
     await page.goto('/materials/');
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/materials\/$/);
-    await expect(page.locator('.tg__tile')).toHaveCount(8); // Claude, AEO, GEO, KPIs, SEO + the Videos, Code Quizzes and Mind Maps folders
+    await expect(page.locator('.tg__tile')).toHaveCount(9); // Claude, AEO, GEO, KPIs, SEO + the Videos, Code Quizzes, Mind Maps and Models folders
     const tile = page.locator('.tg__tile').first();
     await expect(tile).toContainText('Claude');
     // hidden on purpose (lib/nav.ts): neither the header menu, the fullscreen menu nor the footer menu links to /materials/; only the breadcrumb and the language switcher (same page in Spanish) mention it

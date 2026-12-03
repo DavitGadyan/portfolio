@@ -11,7 +11,8 @@ import { logoScale, logoSrc } from '@/data/skillLogos';
 import { VIDEOS_PATH, videos } from '@/data/videos';
 import { QUIZZES_PATH, tracks } from '@/data/quizzes';
 import { MINDMAPS_PATH, mindmaps } from '@/data/mindmaps';
-import { ListChecks, Waypoints } from 'lucide-react';
+import { MODELS_PATH, models } from '@/data/models';
+import { Box, ListChecks, Waypoints } from 'lucide-react';
 import { PlayIcon } from '@/components/materials/VideoCard';
 import { SiteFrame } from '@/components/layout/SiteFrame';
 import { SectionTitle } from '@/components/ui/SectionTitle';
@@ -55,7 +56,7 @@ export function MaterialsPage({ locale }: { locale: Locale }) {
           <MaterialsSearch
             entries={buildSearchIndex(locale)}
             s={{ label: m.materials.searchLabel, placeholder: m.materials.searchPlaceholder, hint: m.materials.searchHint, results: m.materials.searchResults, none: m.materials.searchNone, clear: m.materials.searchClear,
-              kinds: { map: m.materials.kindMap, quiz: m.materials.kindQuiz, video: m.materials.kindVideo, mindmap: m.materials.kindMindmap } }}
+              kinds: { map: m.materials.kindMap, quiz: m.materials.kindQuiz, video: m.materials.kindVideo, mindmap: m.materials.kindMindmap, model: m.materials.kindModel } }}
           />
           <ul className="tg__tiles" role="list">
             {materials.map((mat) => (
@@ -91,6 +92,14 @@ export function MaterialsPage({ locale }: { locale: Locale }) {
                 <strong>{m.mindmaps.heading}</strong>
                 <p>{m.mindmaps.tagline}</p>
                 <small>{mindmaps.length === 1 ? m.mindmaps.countOne : fmt(m.mindmaps.count, { n: mindmaps.length })} · {m.mindmaps.open} →</small>
+              </Link>
+            </li>
+            <li>
+              <Link href={pagePath(locale, MODELS_PATH)} className="tg__tile" prefetch={false}>
+                <span className="tg__tile-icon" aria-hidden="true"><Box size={28} strokeWidth={2} /></span>
+                <strong>{m.models.heading}</strong>
+                <p>{m.models.tagline}</p>
+                <small>{models.length === 1 ? m.models.countOne : fmt(m.models.count, { n: models.length })} · {m.models.open} →</small>
               </Link>
             </li>
           </ul>

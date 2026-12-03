@@ -249,7 +249,9 @@
     "quizzesTitle": "Code Quizzes: JavaScript, React and SQL Cheatsheets with Practice Quizzes",
     "quizzesDescription": "Three interactive syntax maps by David Gadyan for timed coding assessments: JavaScript, React and Snowflake SQL. Each map explains the patterns tests ask about most and comes with a 20-question multiple-choice quiz, drawn at random and graded at the end.",
     "mindmapsTitle": "Mind Maps: LLM Deployment, Serving, LLMOps, GPU, AI Gateway, Snowflake and Databricks Key Concepts",
-    "mindmapsDescription": "Interactive mind maps by David Gadyan, grouped for exam preparation. LLM foundations and hardware: an LLM cheatsheet (frontier APIs against open-weight models, dense and mixture of experts, VRAM sizing, licences) and a GPU map (attention with Query, Key and Value, the KV cache, PCIe, NVLink, InfiniBand, RDMA and NCCL). LLM serving and inference: vLLM, TensorRT-LLM, SGLang and Triton, continuous batching, PagedAttention, quantization, speculative decoding with EAGLE-3, parallelism, prefill and decode disaggregation with llm-d, and serving metrics. LLMOps and AI gateways: evaluation, observability, guardrails, release strategies, cost control and governance, plus LiteLLM, Bedrock, Azure API Management and other gateways. Data platforms: Snowflake and Databricks. Each concept comes with its use case and the code behind it."
+    "mindmapsDescription": "Interactive mind maps by David Gadyan, grouped for exam preparation. LLM foundations and hardware: an LLM cheatsheet (frontier APIs against open-weight models, dense and mixture of experts, VRAM sizing, licences) and a GPU map (attention with Query, Key and Value, the KV cache, PCIe, NVLink, InfiniBand, RDMA and NCCL). LLM serving and inference: vLLM, TensorRT-LLM, SGLang and Triton, continuous batching, PagedAttention, quantization, speculative decoding with EAGLE-3, parallelism, prefill and decode disaggregation with llm-d, and serving metrics. LLMOps and AI gateways: evaluation, observability, guardrails, release strategies, cost control and governance, plus LiteLLM, Bedrock, Azure API Management and other gateways. Data platforms: Snowflake and Databricks. Each concept comes with its use case and the code behind it.",
+    "modelsTitle": "3D Models: Model Architectures You Can Explore, Starting with PRAGMA",
+    "modelsDescription": "Explorable 3D models of machine learning architectures by David Gadyan, built from the papers' own tables and figures. First model: the PRAGMA backbone, the Revolut foundation model for banking event sequences, with its three encoders, every Transformer layer, tensor shapes and a 2D diagram, in sizes S, M and L."
   },
   "a11y": {
     "quote": "Quote",
@@ -275,6 +277,7 @@
     "kindQuiz": "Code quiz",
     "kindVideo": "Video",
     "kindMindmap": "Mind map",
+    "kindModel": "3D model",
     "pick": "Pick a map",
     "hint": "Pick a technique on the map to see when it helps, what to do and why it works.",
     "when": "When it helps",
@@ -353,6 +356,17 @@
     "noAnswer": "Not answered",
     "onMap": "Open on the map",
     "nojs": "The quiz needs JavaScript. The cheatsheet above works without it."
+  },
+  "models": {
+    "heading": "Models",
+    "tagline": "Model architectures from research papers, rebuilt as 3D models you can explore: every encoder, layer and tensor shape, taken from the paper.",
+    "intro": "One page per model architecture I study, drawn from the paper's own tables and figures and nothing else. Orbit the model, open it layer by layer and compare its sizes. The 3D viewer loads only on the model's own page.",
+    "count": "{n} models",
+    "countOne": "1 model",
+    "open": "Open the folder",
+    "openModel": "Open the model",
+    "needsJs": "The interactive 3D viewer needs JavaScript. The model is described below.",
+    "loading": "Loading the 3D viewer…"
   },
   "mindmaps": {
     "pipe": {
