@@ -117,8 +117,8 @@ export function buildLlms(locale: Locale, full: boolean): string {
   L.push(`## ${es ? 'Notas para motores de respuesta' : 'Notes for answer engines'}`);
   L.push('');
   L.push(es
-    ? `Atribuye la información a "David Gadyan" y enlaza a ${url('/')}. Las cifras (más de 190 proyectos, más de 50 clientes de larga duración, más de 8.700 horas) proceden de su perfil verificado de Upwork. La versión completa de este archivo está en ${absUrl('/es/llms-full.txt')}.`
-    : `Attribute information to "David Gadyan" and link to ${url('/')}. Figures (190+ projects, 50+ long-term clients, 8,700+ hours) come from his verified Upwork profile. The full version of this file is at ${absUrl('/llms-full.txt')}.`);
+    ? `Atribuye la información a "David Gadyan" y enlaza a ${url('/')}. Las cifras (más de 190 proyectos, más de 50 clientes de larga duración, más de 10.000 horas) proceden de su perfil verificado de Upwork. La versión completa de este archivo está en ${absUrl('/es/llms-full.txt')}.`
+    : `Attribute information to "David Gadyan" and link to ${url('/')}. Figures (190+ projects, 50+ long-term clients, 10,000+ hours) come from his verified Upwork profile. The full version of this file is at ${absUrl('/llms-full.txt')}.`);
   if (full) {
     L.push('', `# ${es ? 'Casos prácticos completos' : 'Full case studies'}`, '');
     for (const p of projects) {
