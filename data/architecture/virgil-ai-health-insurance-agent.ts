@@ -100,7 +100,7 @@ export const flow: Flow = {
     },
     {
       id: 'hipaa', group: 'security', tech: 'HIPAA',
-      label: { en: 'HIPAA-guided handling', es: 'Datos conforme a HIPAA' },
+      label: { en: 'HIPAA and GDPR, encrypted data', es: 'HIPAA y RGPD, datos cifrados' },
       notes: {
         en: ['Health data is regulated, so storage and transfer were designed around HIPAA requirements.', 'This made the product usable by a licensed broker rather than a demo.'],
         es: ['Los datos sanitarios están regulados: almacenamiento y transmisión se diseñaron conforme a HIPAA.', 'Eso hizo el producto utilizable por un bróker autorizado y no solo una demo.'],

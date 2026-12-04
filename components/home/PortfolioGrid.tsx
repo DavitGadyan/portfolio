@@ -3,16 +3,13 @@ import type { Locale } from '@/lib/i18n/config';
 import { getMessages } from '@/lib/i18n/messages';
 import { pagePath } from '@/lib/locale-path';
 import type { Project } from '@/lib/content/types';
-import { categories, categoryById } from '@/data/categories';
+import { categories } from '@/data/categories';
 import { Img } from '@/components/ui/Img';
 import { Reveal } from '@/components/ui/Reveal';
+import { CoverMotion } from './CoverMotion';
 import { FilterFromHash } from './FilterFromHash';
 import { PortfolioSearch } from './PortfolioSearch';
 import { withBasePath } from '@/lib/site';
-
-function fmtDate(d: string, locale: Locale) {
-  return new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric' }).format(new Date(`${d}T00:00:00Z`));
-}
 
 export function ProjectCard({ p, locale, priority = false, headingLevel = 'h3' }: { p: Project; locale: Locale; priority?: boolean; headingLevel?: 'h2' | 'h3' }) {
   const H = headingLevel;
@@ -22,11 +19,11 @@ export function ProjectCard({ p, locale, priority = false, headingLevel = 'h3' }
     <article className="pcard" data-cat={p.categories.join(' ')} data-testid="project-card">
       <Link href={href} className="block" aria-label={`${m.portfolio.viewProject}: ${p.title}`}>
         <Img src={p.cover} alt={p.coverAlt} width={1000} height={731} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 640px" className="pcard__img aspect-[1000/731] object-cover" priority={priority} loading={priority ? undefined : 'lazy'} />
+        {p.coverVideo && <CoverMotion src={withBasePath(p.coverVideo)} />}
       </Link>
+      {/* Title only: the categories and the date are on the project page. */}
       <div className="pcard__cap">
         <H className="m-0 text-base font-semibold leading-snug"><Link href={href} className="text-white no-underline hover:underline">{p.title}</Link></H>
-        <p className="m-0 mt-1 text-[0.72rem] uppercase tracking-[0.1em] text-ink-200">{p.categories.map((c) => categoryById[c].label[locale]).join(' · ')}</p>
-        <p className="m-0 mt-1 text-xs text-ink-300"><time dateTime={p.date}>{fmtDate(p.date, locale)}</time></p>
       </div>
     </article>
   );

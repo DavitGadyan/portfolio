@@ -3,6 +3,7 @@ title: "LexDistill: Claude Distilled into Small Local Models for Law and Tax"
 date: 2026-11-29
 lastmod: 2026-11-29
 cover: /images/portfolio/lexdistill-cover.jpg
+coverVideo: /videos/covers/lexdistill.mp4
 coverAlt: "LexDistill score vs latency chart: held-out test score against median latency per answer for every run, one line per model from its untuned base (small marker) to its Claude-distilled versions (large marker): Qwen3-14B 71.9% and Mistral-Nemo 12B 70.9% on top at about 27 s, then Qwen3-4B KD 60.1%, Qwen3-8B 57.9%, Phi-4 14B 56.2%, Granite-3.3 8B 55.4%, Qwen3-4B 55.1% and Qwen3-1.7B 53.4%, with a dashed Pareto frontier of the best score at each latency"
 summary: "Large models such as Claude answer specialist questions well, but every answer costs money, needs the internet and sends the data to an outside API. LexDistill teaches seven small open models (1.7B to 14B) to answer like Claude in Spanish immigration law and autónomo tax, using 2,494 Claude-written answers that code checks against the official BOE law texts. QLoRA fine-tuning on one 16 GB laptop GPU lifts the best model from 59.2% to 71.9% on held-out questions, cuts made-up legal citations from 16% to 0%, and the distilled models run locally in 2.2 to 10.6 GB of GPU memory with no per-request API bill. PyTorch, Transformers, PEFT/QLoRA, TRL, Claude, an offline results dashboard."
 description: "LLM distillation: Claude teacher, seven open students (Qwen3, Granite, Phi-4, Mistral-Nemo) fine-tuned with QLoRA on one laptop GPU, +49 pp, 0% made-up citations, $0 API cost."

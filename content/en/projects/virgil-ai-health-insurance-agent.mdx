@@ -1,12 +1,13 @@
 ---
 title: "Virgil.ai: Agentic Health-Insurance Assistant"
 date: 2026-02-03
-lastmod: 2026-10-29
+lastmod: 2026-12-04
 client: Virgil.ai
 cover: /images/portfolio/virgilai.jpg
+coverVideo: /videos/covers/virgil-alia.mp4
 coverAlt: "Virgil.ai onboarding assistant: chat-style enrolment screen for US health-insurance plans"
-summary: "Agentic AI system that onboards US users and finds their best health-insurance plan, with medication-coverage lookup and underwriting in minutes instead of days. LangChain and FastAPI back end, Docker and Kubernetes on AWS, HIPAA-guided data handling."
-description: "Virgil.ai: agentic AI assistant that onboards users and selects US health-insurance plans. LangChain, FastAPI, Docker, Kubernetes on AWS, HIPAA-guided data handling."
+summary: "Agentic AI system that onboards US users and finds their best health-insurance plan, with medication-coverage lookup and underwriting in minutes instead of days. A LangGraph multi-agent system with tools, run inside an engineered agent harness, on a FastAPI back end with Docker and Kubernetes on AWS. Built for HIPAA and GDPR compliance: applicant data is encrypted in the database and in transit."
+description: "Virgil.ai: LangGraph multi-agent assistant that onboards users and selects US health-insurance plans. FastAPI, Kubernetes on AWS, HIPAA and GDPR, encrypted data."
 categories:
   - ai-agents
   - ai-erp-saas
@@ -20,7 +21,9 @@ stack:
     - Python
     - REST API
   ai:
+    - LangGraph multi-agent system
     - LangChain
+    - Harness engineering
     - OpenAI reasoning model
     - MCP tools
     - Custom tools
@@ -31,15 +34,16 @@ stack:
     - Kubernetes
     - AWS
   security:
-    - HIPAA-guided data handling
-    - Secure storage and transfer of applicant data
+    - HIPAA and GDPR compliance on AWS
+    - Encryption at rest (database)
+    - Encryption in transit
 links:
   live: https://virgil.liambo.ai
 outcomes:
   - "Underwriting that used to take days now returns a decision in minutes."
   - "Medication coverage is checked automatically across the candidate plans instead of applicants checking it and comparing plans line by line."
   - "For the broker partner One Health, onboarding is automated end to end, so an applicant is onboarded, checked and quoted in a single session without forms filled in by hand."
-  - "Applicant data is stored and transferred under HIPAA-guided controls, which made the product usable by a licensed broker rather than a demo."
+  - "Applicant data is encrypted in the database and in transit on AWS, under HIPAA and GDPR requirements, which made the product usable by a licensed broker rather than a demo."
 metrics:
   - label: "Underwriting time"
     before: "Days"
@@ -63,13 +67,44 @@ Choosing a health plan in the United States is slow and error-prone. Applicants 
 
 - A conversational onboarding flow that collects the applicant's details and drives plan selection without forms to fill in by hand.
 - A FastAPI service that exposes the agent to the web app over REST.
-- LangChain agents on an OpenAI reasoning model, with MCP and custom tools that look up medication prices and check coverage across the candidate plans.
+- A LangGraph multi-agent system: LangChain agents on an OpenAI reasoning model, each with its own tools (MCP and custom) that look up medication prices and check coverage across the candidate plans.
+- Harness engineering: the agents run inside a harness that controls their tools, state and steps, so the conversation stays on the enrolment path.
 - An automated underwriting step that returns a decision in minutes rather than days.
 - Docker images orchestrated with Kubernetes on AWS, so the service scales with a potentially large user base.
 
+## The enrolment flow, page by page
+
+<Video src="/videos/virgil-alia-demo.mp4" poster="/videos/virgil-alia-demo.jpg" ratio="1280 / 700" title="Virgil.ai enrolment with Alia" caption="One sample applicant from the first form to the decision: the details go in, Alia checks the application and corrects a typo, the health steps follow, underwriting returns and Alia recommends a plan. Built from screenshots of the product with sample data; the conversation and the result panel are a reconstruction of the flow, not a screen recording." />
+
+Each page is there because the agents and the insurance carriers need its answers.
+
+**About you.** Age, household income, height, weight and nicotine use decide which plans an applicant can get and at what price. The income range also shows whether pharmaceutical savings apply. Dependents are added on the same page, so one application covers the family.
+
+![About you page: name, date of birth, household income, height, weight and nicotine use, with Alia, the assistant, in the panel on the right](/images/portfolio/virgil-about-you.jpg)
+
+**Health questions.** This is the Personal Health Questionnaire. Carriers need these answers before they give an exact price, so they go straight into underwriting.
+
+![Health questions page: two yes or no questions about recent treatment and disability](/images/portfolio/virgil-health-questions.jpg)
+
+**Medications.** If the applicant, or anyone on the application, takes a medication, it is entered here. On the back end an agent tool looks up every medicine through a drugs API, then checks its price and whether each candidate plan covers it. This lookup replaces the applicant reading plan documents and comparing them by hand.
+
+![Medications page: one question, are you or anyone on this application taking any medications](/images/portfolio/virgil-medications.jpg)
+
+**Medical conditions.** Carriers need to know about diabetes, heart disease, mental health treatment and planned surgery. One page with a none apply option keeps this step short for healthy applicants.
+
+![Medical conditions page: checkboxes for diabetes, heart disease, mental health and surgery, and a none apply option](/images/portfolio/virgil-medical-conditions.jpg)
+
+**Disclosures and signature.** A disclaimer, the health information disclosure, the privacy notice and a signature. The applicant confirms that the answers are true and agrees to their use for a quote. Without this page the data cannot go to underwriting.
+
+![Disclosures page: disclaimer, personal health information disclosure, client privacy notification and a signature box](/images/portfolio/virgil-consent.jpg)
+
+**Underwriting.** When the pages are complete, the agents run the checks and compare the plans while the applicant waits on this screen. The decision comes back in minutes.
+
+![Processing screen shown while the agents run underwriting](/images/portfolio/virgil-underwriting.jpg)
+
 ## Security and compliance
 
-Health data is regulated. Storage and transfer of AI and applicant data were designed around HIPAA requirements and general security best practice, which is what made the product usable by a licensed broker rather than a demo.
+Health data is regulated. The system runs on AWS and was built for HIPAA and GDPR compliance: applicant and AI data are encrypted in the database and in transit, and storage and transfer follow general security best practice. That is what made the product usable by a licensed broker rather than a demo.
 
 ## Outcome
 

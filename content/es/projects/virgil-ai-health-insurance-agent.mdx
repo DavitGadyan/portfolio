@@ -1,13 +1,13 @@
 ---
 title: "Virgil.ai: asistente agéntico de seguros de salud"
 coverAlt: "Asistente de alta de Virgil.ai: pantalla de inscripción tipo chat para planes de seguro de salud en EE. UU."
-summary: "Sistema de IA agéntica que da de alta a usuarios de EE. UU. y les encuentra el mejor plan de seguro de salud, con consulta de cobertura de medicamentos y suscripción en minutos en lugar de días. Backend en LangChain y FastAPI, Docker y Kubernetes en AWS, tratamiento de datos conforme a HIPAA."
-description: "Virgil.ai: asistente de IA agéntica que da de alta a usuarios y selecciona planes de seguro de salud en EE. UU. LangChain, FastAPI, Docker, Kubernetes en AWS, datos conforme a HIPAA."
+summary: "Sistema de IA agéntica que da de alta a usuarios de EE. UU. y les encuentra el mejor plan de seguro de salud, con consulta de cobertura de medicamentos y suscripción en minutos en lugar de días. Un sistema multiagente en LangGraph con herramientas, ejecutado dentro de un harness de agentes diseñado a medida, sobre un backend FastAPI con Docker y Kubernetes en AWS. Construido para cumplir HIPAA y RGPD: los datos del solicitante se cifran en la base de datos y en tránsito."
+description: "Virgil.ai: asistente multiagente en LangGraph que da de alta a usuarios y selecciona planes de seguro de salud en EE. UU. FastAPI, Kubernetes en AWS, HIPAA y RGPD, datos cifrados."
 outcomes:
   - "La suscripción, que antes llevaba días, ahora devuelve una decisión en minutos."
   - "La cobertura de medicamentos se comprueba automáticamente en los planes candidatos, en lugar de que el solicitante la verifique y compare planes línea a línea."
   - "Para el bróker asociado One Health, el alta está automatizada de principio a fin, de modo que un solicitante se da de alta, es evaluado y recibe una oferta en una sola sesión sin formularios que rellenar a mano."
-  - "Los datos de los solicitantes se almacenan y transmiten bajo controles guiados por HIPAA, lo que hizo el producto utilizable por un bróker autorizado y no solo una demo."
+  - "Los datos de los solicitantes se cifran en la base de datos y en tránsito en AWS, conforme a los requisitos de HIPAA y RGPD, lo que hizo el producto utilizable por un bróker autorizado y no solo una demo."
 metrics:
   - label: "Tiempo de suscripción"
     before: "Días"
@@ -29,13 +29,44 @@ Elegir un plan de salud en Estados Unidos es lento y propenso a errores. El soli
 
 - Un flujo de alta conversacional que recoge los datos del solicitante y guía la selección del plan sin formularios que rellenar a mano.
 - Un servicio FastAPI que expone el agente a la aplicación web por REST.
-- Agentes LangChain sobre un modelo de razonamiento de OpenAI, con herramientas MCP y propias que consultan precios de medicamentos y comprueban la cobertura en los planes candidatos.
+- Un sistema multiagente en LangGraph: agentes LangChain sobre un modelo de razonamiento de OpenAI, cada uno con sus herramientas (MCP y propias), que consultan precios de medicamentos y comprueban la cobertura en los planes candidatos.
+- Harness engineering: los agentes se ejecutan dentro de un harness que controla sus herramientas, su estado y sus pasos, para que la conversación no se salga del recorrido de inscripción.
 - Un paso de suscripción automatizado que devuelve una decisión en minutos, no en días.
 - Imágenes Docker orquestadas con Kubernetes en AWS, para que el servicio escale con una base de usuarios potencialmente grande.
 
+## El flujo de inscripción, página a página
+
+<Video src="/videos/virgil-alia-demo.mp4" poster="/videos/virgil-alia-demo.jpg" ratio="1280 / 700" title="Inscripción en Virgil.ai con Alia" caption="Un solicitante de ejemplo, del primer formulario a la decisión: se introducen los datos, Alia revisa la solicitud y corrige una errata, siguen los pasos de salud, vuelve la suscripción y Alia recomienda un plan. Hecho con capturas del producto y datos de ejemplo; la conversación y el panel de resultado son una reconstrucción del flujo, no una grabación de pantalla." />
+
+Cada página existe porque los agentes y las aseguradoras necesitan sus respuestas.
+
+**Sobre ti.** La edad, los ingresos del hogar, la altura, el peso y el consumo de nicotina deciden a qué planes puede optar el solicitante y a qué precio. El tramo de ingresos también indica si corresponden ahorros farmacéuticos. Las personas a cargo se añaden en la misma página, así que una sola solicitud cubre a la familia.
+
+![Página Sobre ti: nombre, fecha de nacimiento, ingresos del hogar, altura, peso y consumo de nicotina, con Alia, la asistente, en el panel de la derecha](/images/portfolio/virgil-about-you.jpg)
+
+**Preguntas de salud.** Es el cuestionario personal de salud. Las aseguradoras necesitan estas respuestas antes de dar un precio exacto, así que pasan directamente a la suscripción.
+
+![Página de preguntas de salud: dos preguntas de sí o no sobre tratamientos recientes y discapacidad](/images/portfolio/virgil-health-questions.jpg)
+
+**Medicamentos.** Si el solicitante, o cualquier persona incluida en la solicitud, toma un medicamento, se introduce aquí. En el backend, una herramienta del agente consulta cada medicamento en una API de fármacos y después comprueba su precio y si lo cubre cada plan candidato. Esta consulta sustituye a que el solicitante lea los documentos de los planes y los compare a mano.
+
+![Página de medicamentos: una pregunta, si tú o alguien de la solicitud toma algún medicamento](/images/portfolio/virgil-medications.jpg)
+
+**Condiciones médicas.** Las aseguradoras necesitan saber si hay diabetes, enfermedad cardíaca, tratamiento de salud mental o una cirugía prevista. Una sola página con la opción de que nada aplica hace este paso corto para los solicitantes sanos.
+
+![Página de condiciones médicas: casillas para diabetes, enfermedad cardíaca, salud mental y cirugía, y la opción de que nada aplica](/images/portfolio/virgil-medical-conditions.jpg)
+
+**Avisos legales y firma.** Un aviso legal, la divulgación de información de salud, el aviso de privacidad y una firma. El solicitante confirma que las respuestas son ciertas y acepta que se usen para una oferta. Sin esta página los datos no pueden pasar a la suscripción.
+
+![Página de avisos legales: aviso legal, divulgación de información personal de salud, aviso de privacidad y un recuadro de firma](/images/portfolio/virgil-consent.jpg)
+
+**Suscripción.** Con las páginas completas, los agentes ejecutan las comprobaciones y comparan los planes mientras el solicitante espera en esta pantalla. La decisión vuelve en minutos.
+
+![Pantalla de proceso que se muestra mientras los agentes ejecutan la suscripción](/images/portfolio/virgil-underwriting.jpg)
+
 ## Seguridad y cumplimiento
 
-Los datos sanitarios están regulados. El almacenamiento y la transmisión de los datos de IA y de los solicitantes se diseñaron conforme a los requisitos de HIPAA y a las buenas prácticas generales de seguridad, que es lo que hizo que el producto fuera utilizable por un bróker autorizado y no solo una demo.
+Los datos sanitarios están regulados. El sistema funciona en AWS y se construyó para cumplir HIPAA y RGPD: los datos de los solicitantes y de la IA se cifran en la base de datos y en tránsito, y el almacenamiento y la transmisión siguen las buenas prácticas generales de seguridad. Eso es lo que hizo que el producto fuera utilizable por un bróker autorizado y no solo una demo.
 
 ## Resultado
 

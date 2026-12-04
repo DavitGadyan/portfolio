@@ -3,6 +3,7 @@ title: "Project Shield: AI Agent That Blocks Attacks on Linux Servers Live"
 date: 2026-12-01
 lastmod: 2026-12-01
 cover: /images/portfolio/project-shield-cover.jpg
+coverVideo: /videos/covers/project-shield.mp4
 coverAlt: "Project Shield cover, a generated illustration: the title Project Shield, AI security agent for Linux servers, a dark data center aisle where a glowing hexagonal shield in front of an open server stops red attack beams, and a desk monitor with a security dashboard showing an event stream, a process tree and a BLOCKED alert (the figures on that screen are decorative)"
 summary: "A runtime protection platform for Linux servers. 24 eBPF programs in Rust watch every program start, file open, network connection and privilege change in the kernel. Detection rules raise alerts with their evidence, and an AI agent on Claude investigates each one: it reads the evidence and the app's code, explains the attack and proposes the narrowest fix, then replays it against past attacks and real traffic. A person approves the fix, it is signed with Ed25519, runs in shadow mode first and goes live without restarting the app. In testing it blocked 6 of 6 attack types with zero false positives, for about 6 cents per investigation."
 description: "Kernel-level Linux protection with eBPF and Rust, an AI investigator on Claude that proposes narrow fixes, and signed, human-approved shields that go live without a restart."

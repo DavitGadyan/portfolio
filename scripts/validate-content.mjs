@@ -1,14 +1,15 @@
 // Standalone content validator (mirror of lib/content/validate.ts) for writers: node scripts/validate-content.mjs projects <slug...>|all
 import matter from 'gray-matter';
-import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const CATS = ['ai-agents', 'fullstack-uiux', 'ai-erp-saas', 'data-science-ml', 'computer-vision', 'databases-data-eng', 'cloud-devops-llmops', 'security-compliance', 'ai-marketing', 'finance-quant'];
 const LAYERS = ['frontend', 'backend', 'ai', 'data', 'infra', 'security'];
 const FOUR = new Set(['virgil-ai-health-insurance-agent', 'ai-lead-scoring-churn-crm']);
-const P_INV = ['date', 'lastmod', 'client', 'cover', 'categories', 'stack', 'links', 'featured', 'order', 'draft'];
+const P_INV = ['date', 'lastmod', 'client', 'cover', 'coverVideo', 'categories', 'stack', 'links', 'featured', 'order', 'draft'];
 const B_INV = ['date', 'lastmod', 'cover', 'tags', 'articleSection', 'author', 'draft', 'readingMinutes'];
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
+const COVER_VIDEO_MAX = 500_000; // bytes; a hover clip on a project card
 const iso = (v) => (v instanceof Date ? v.toISOString().slice(0, 10) : String(v ?? '').slice(0, 10));
 
 const [kind, ...slugArgs] = process.argv.slice(2);
@@ -52,6 +53,12 @@ for (const slug of slugs) {
     if (d.lastmod !== undefined && !ISO.test(iso(d.lastmod))) err(enF, 'lastmod must be YYYY-MM-DD');
     if (typeof d.cover !== 'string' || !d.cover.startsWith('/images/')) err(enF, 'cover must start with /images/');
     else if (!existsSync(join('public', d.cover))) err(enF, `cover file not found: ${d.cover}`);
+    if (d.coverVideo !== undefined) {
+      // The hover clip is fetched on demand, but it is still a download: keep it small.
+      if (typeof d.coverVideo !== 'string' || !/^\/videos\/covers\/[a-z0-9-]+\.mp4$/.test(d.coverVideo)) err(enF, 'coverVideo must be /videos/covers/<name>.mp4');
+      else if (!existsSync(join('public', d.coverVideo))) err(enF, `coverVideo file not found: ${d.coverVideo}`);
+      else if (statSync(join('public', d.coverVideo)).size > COVER_VIDEO_MAX) err(enF, `coverVideo is over ${COVER_VIDEO_MAX / 1000} KB: ${d.coverVideo}`);
+    }
     const max = FOUR.has(slug) ? 4 : 3;
     if (!Array.isArray(d.categories) || d.categories.length < 1 || d.categories.length > max) err(enF, `categories must have 1–${max} entries`);
     else for (const c of d.categories) if (!CATS.includes(c)) err(enF, `unknown category ${c}`);

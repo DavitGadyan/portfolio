@@ -3,6 +3,7 @@ title: "AI Code Factory: From Azure Boards Ticket to Reviewed Pull Request"
 date: 2026-12-02
 lastmod: 2026-12-02
 cover: /images/portfolio/ai-code-factory-cover.jpg
+coverVideo: /videos/covers/ai-code-factory.mp4
 coverAlt: "AI Code Factory system map: User, Azure Boards and Azure Repos on the left, Service Bus, the AI Gateway (API Management), the Writer agent and the Reviewer agent (Container Apps) and Foundry Models across the top, the Tool Gateway, Storage and Observability (Azure Monitor) below, linked by ticket, screen, LLM calls, review rounds 1–3, actions and branch · PR"
 summary: "Two AI agents that turn Azure Boards tickets into tested, reviewed pull requests inside the client's own Azure tenant. An AI Gateway blocks prompt injection and masks personal data before any agent sees a ticket. The Writer agent asks the author when a ticket is unclear, then plans, codes and tests in a sandbox. A separate Reviewer agent checks every change against 13 written policies, for up to 3 rounds, before a PR opens. Humans own every merge. Azure-native by default, and every component can be swapped for an open-source one."
 description: "Two LangGraph agents turn Azure Boards tickets into tested, reviewed pull requests behind an AI Gateway and a Tool Gateway, Azure-native or open-source per component."

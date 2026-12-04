@@ -5,7 +5,7 @@ import { toISODate } from './loader';
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const SLUG = /^[a-z0-9-]+$/;
 const FOUR_ALLOWED = new Set(['virgil-ai-health-insurance-agent', 'ai-lead-scoring-churn-crm']);
-const PROJECT_INVARIANTS = ['date', 'lastmod', 'client', 'cover', 'categories', 'stack', 'links', 'featured', 'order', 'draft'] as const;
+const PROJECT_INVARIANTS = ['date', 'lastmod', 'client', 'cover', 'coverVideo', 'categories', 'stack', 'links', 'featured', 'order', 'draft'] as const;
 const POST_INVARIANTS = ['date', 'lastmod', 'cover', 'tags', 'articleSection', 'author', 'draft', 'readingMinutes'] as const;
 
 export class ContentError extends Error {}
@@ -25,6 +25,7 @@ export function parseProjectInvariant(d: Record<string, unknown>, file: string):
   if (lastmod !== undefined && !ISO.test(lastmod)) fail(file, 'lastmod must be YYYY-MM-DD');
   const cover = typeof d.cover === 'string' ? d.cover : fail(file, 'cover is required');
   if (!cover.startsWith('/images/')) fail(file, 'cover must start with /images/');
+  const coverVideo = d.coverVideo === undefined ? undefined : typeof d.coverVideo === 'string' && /^\/videos\/covers\/[a-z0-9-]+\.mp4$/.test(d.coverVideo) ? d.coverVideo : fail(file, 'coverVideo must be /videos/covers/<name>.mp4');
   const categories = Array.isArray(d.categories) ? (d.categories as string[]) : fail(file, 'categories must be an array');
   const max = FOUR_ALLOWED.has(file.split('/').pop()?.replace(/\.mdx$/, '') ?? '') ? 4 : 3;
   if (categories.length < 1 || categories.length > max) fail(file, `categories must have 1–${max} entries`);
@@ -43,6 +44,7 @@ export function parseProjectInvariant(d: Record<string, unknown>, file: string):
     lastmod,
     client: typeof d.client === 'string' && d.client ? d.client : undefined,
     cover,
+    coverVideo,
     categories: categories as CategoryId[],
     stack,
     links,

@@ -36,6 +36,8 @@ export interface ProjectInvariant {
   lastmod?: string;    // YYYY-MM-DD
   client?: string;
   cover: string;       // '/images/portfolio/<file>'
+  /** Optional short silent loop played over the cover on hover (or when centred on a touch screen): '/videos/covers/<file>.mp4'. */
+  coverVideo?: string;
   categories: CategoryId[]; // first = primary
   stack: ProjectStack;
   links: ProjectLinks;

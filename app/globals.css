@@ -396,6 +396,11 @@ body {
   .pcard:hover, .pcard:focus-within { transform: translateY(-6px); box-shadow: 0 28px 56px -22px rgba(33,33,33,.5); }
   .pcard__img { display: block; width: 100%; height: auto; transition: transform .7s cubic-bezier(.2,.7,.2,1); }
   .pcard:hover .pcard__img, .pcard:focus-within .pcard__img, .pcard:active .pcard__img { transform: scale(1.1); }
+  /* Hover clip over the cover (components/home/CoverMotion.tsx): no src until the card is hovered or centred, so it costs
+     nothing on load. A card with a clip does not zoom its cover: the clip is the hover effect and shows the whole frame. */
+  .pcard__vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+  .pcard[data-on] .pcard__vid { opacity: 1; }
+  .pcard:has(.pcard__vid) .pcard__img { transform: none; }
   /* project page: back icon, glass stack chips, metrics */
   .pback { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 9999px; border: 2px solid var(--color-ink-200); color: var(--color-ink-500); transition: background-color .2s, color .2s, border-color .2s; }
   .pback:hover { background: var(--color-ink-500); border-color: var(--color-ink-500); color: #fff; }
@@ -477,7 +482,7 @@ body {
   .metrics__before { margin: .2rem 0 0; font-size: .78rem; color: var(--color-ink-400); }
   .metrics__before span { font-weight: 600; }
   .metrics__label { margin: .25rem 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--color-ink-400); }
-  .pcard__cap { position: absolute; inset: auto 0 0 0; padding: 1rem 1.1rem 1.1rem; background: rgba(49,49,49,.94); color: #fff; transform: translateY(100%); transition: transform .35s ease; }
+  .pcard__cap { position: absolute; inset: auto 0 0 0; padding: .85rem 1.1rem .9rem; background: rgba(49,49,49,.94); color: #fff; transform: translateY(100%); transition: transform .35s ease; }
   .pcard:hover .pcard__cap, .pcard:focus-within .pcard__cap { transform: none; }
   @media (hover: none) { .pcard__cap { transform: none; background: linear-gradient(transparent, rgba(33,33,33,.92) 35%); padding-top: 2.25rem; } }
   @media (prefers-reduced-motion: reduce) { .pcard__cap, .pcard__img { transition: none; } }
