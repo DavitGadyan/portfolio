@@ -666,9 +666,21 @@ body {
   .fsnav[data-state="open"] { opacity: 1; transform: none; }
   .fsnav::backdrop { background: transparent; }
   .fsnav__overlay { position: absolute; inset: 0; background: rgba(0,0,0,.72); }
+  /* Intro video behind the menu (FullscreenNav): the thumbnail fades in over the photo, the play button with it. While the
+     video plays, the menu content steps aside; the Menu button or the end of the video brings it back. */
+  .fsnav__thumb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .9s ease; }
+  .fsnav[data-thumb] .fsnav__thumb { opacity: 1; }
+  .fsnav[data-thumb] .fsnav__overlay { background: rgba(0,0,0,.6); }
+  .fsnav__play { display: grid; place-content: center; width: 4.75rem; height: 4.75rem; padding: 0 0 0 .2rem; border: 2px solid #fff; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; cursor: pointer; opacity: 0; visibility: hidden; transform: scale(.88); transition: opacity .5s ease, transform .5s ease, background .2s, color .2s, visibility 0s .5s; }
+  .fsnav[data-thumb] .fsnav__play { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .fsnav__play:hover { background: #fff; color: #111; }
+  .fsnav__play:focus-visible, .fsnav__back:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+  .fsnav__video { display: none; position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: contain; background: #000; }
+  .fsnav__back { display: none; position: absolute; top: 1.05rem; left: clamp(0.75rem, 3vw, 2.5rem); z-index: 2; min-height: 2.5rem; align-items: center; padding: 0 1rem; border: 1px solid rgba(255,255,255,.7); border-radius: 999px; background: rgba(0,0,0,.45); color: #fff; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+  .fsnav[data-playing] .fsnav__video { display: block; }
+  .fsnav[data-playing] .fsnav__back { display: inline-flex; }
+  .fsnav[data-playing] .fsnav__content { visibility: hidden; }
   .fsnav__content { position: relative; z-index: 1; min-height: 100%; display: grid; place-content: center; justify-items: center; text-align: center; gap: 2rem; padding: 5rem 1.5rem; }
-  .fsnav__first { display: block; font-size: clamp(1.6rem, 5vw, 3rem); font-weight: 300; letter-spacing: 0.3em; text-transform: uppercase; }
-  .fsnav__last { display: block; font-size: clamp(2.8rem, 10vw, 6rem); font-weight: 700; line-height: 1; letter-spacing: 0.1em; text-transform: uppercase; }
   .fsnav__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.25rem; }
   .fsnav__links a { display: inline-flex; min-height: 2.75rem; align-items: center; padding: 0 0.5rem; color: #fff; font-size: 1.1rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; border-bottom: 2px solid transparent; }
   .fsnav__links a:hover { border-color: #fff; }

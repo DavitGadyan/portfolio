@@ -48,8 +48,8 @@ function useScrollSpy(ids: string[], enabled: boolean) {
   return active;
 }
 
-export function Header({ locale, variant = 'solid', nav, t, name }: {
-  locale: Locale; variant?: 'overlay' | 'solid'; nav: NavItem[]; t: HeaderStrings; name: { first: string; last: string };
+export function Header({ locale, variant = 'solid', nav, t }: {
+  locale: Locale; variant?: 'overlay' | 'solid'; nav: NavItem[]; t: HeaderStrings;
 }) {
   const scrolled = useScrolled(variant === 'overlay' ? 'hero-sentinel' : undefined);
   const solid = variant === 'solid' || scrolled;
@@ -96,7 +96,7 @@ export function Header({ locale, variant = 'solid', nav, t, name }: {
           </button>
         </div>
       </header>
-      <FullscreenNav id="fullscreen-nav" open={open} onClose={() => setOpen(false)} returnFocusTo={burgerRef} locale={locale} nav={nav} t={t} name={name} />
+      <FullscreenNav id="fullscreen-nav" open={open} onClose={() => setOpen(false)} returnFocusTo={burgerRef} locale={locale} nav={nav} t={t} />
     </>
   );
 }
