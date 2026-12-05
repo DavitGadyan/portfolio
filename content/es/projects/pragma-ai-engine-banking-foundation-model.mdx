@@ -1,0 +1,95 @@
+---
+title: "PRAGMA AI Engine: un modelo fundacional bancario, seis aplicaciones"
+coverAlt: "Portada de PRAGMA AI Engine: el antetítulo Fintech, Banca, el título PRAGMA AI Engine, la frase Un modelo fundacional sobre el historial bruto de los clientes, seis aplicaciones bancarias, una ventana con la vista 3D en vivo del modelo (History Encoder, Event Encoder y la puntuación de impago de 0,97 para un cliente) y cuatro resultados medidos: 18 de 19 pruebas de banco y tarea superan a la referencia, 119 de 120 reglas bancarias documentadas respetadas, +50 % en pagos recurrentes como media de tres bancos, 4,1 M de parámetros entrenados con aprendizaje federado y LoRA"
+summary: "Los bancos construyen un modelo distinto para cada pregunta: quién dejará de pagar, qué pago es fraude, quién contratará un producto de ahorro. PRAGMA AI Engine es un único modelo fundacional que lee el historial bruto de un cliente (perfil, transacciones, eventos de la app, mensajes) y sirve seis aplicaciones: impago de crédito, fraude, valor de vida del cliente, pagos recurrentes, respuesta a marketing y siguiente mejor producto. Sigue la arquitectura PRAGMA publicada, se preentrena en tres bancos con aprendizaje federado y se adapta por banco y tarea con LoRA. Supera a una referencia basada en conteos de tokens en 18 de 19 pruebas de banco y tarea y respeta 119 de 120 reglas bancarias documentadas. Un visor 3D en vivo pasa clientes reales reservados por el modelo. PyTorch, FastAPI, Next.js, React Three Fiber."
+description: "Modelo fundacional bancario: un encoder para crédito, fraude, LTV, pagos recurrentes, marketing y siguiente producto; federado + LoRA, 18 de 19 pruebas ganadas, demo 3D."
+outcomes:
+  - "Un modelo sustituye a seis: el mismo encoder preentrenado sirve impago de crédito, fraude, valor de vida del cliente, pagos recurrentes, respuesta a marketing y siguiente mejor producto, cada uno con un pequeño adaptador LoRA de unos 1,5 MB."
+  - "Mejores puntuaciones sin variables hechas a mano: supera a una referencia sólida basada en conteos de tokens en 18 de 19 pruebas de banco y tarea, de media +14 % en impago de crédito, +50 % en detección de pagos recurrentes y +15 % en respuesta a marketing en tres bancos."
+  - "Las puntuaciones se mueven como espera un banquero: respeta 119 de 120 reglas bancarias documentadas, como que una cuenta en descubierto sube el riesgo de impago y una nómina estable lo baja."
+  - "Los bancos conservan sus datos: el preentrenamiento es federado, así que cada banco entrena con sus propios clientes y solo comparte actualizaciones del modelo, que el servidor revisa antes de promediarlas."
+metrics:
+  - label: "Pruebas banco-tarea ganadas"
+    value: "18 / 19"
+  - label: "Reglas bancarias respetadas"
+    value: "119 / 120"
+  - label: "Pagos recurrentes, macro-F1"
+    before: "0,472"
+    value: "0,709"
+  - label: "Impago de crédito, PR-AUC"
+    before: "0,378"
+    value: "0,432"
+---
+
+## El problema
+
+Los bancos construyen un modelo distinto para cada pregunta: quién dejará de pagar un préstamo, qué pago es fraude, qué cliente será rentable, quién abrirá un mensaje de marketing, quién quiere una cuenta de ahorro. Cada modelo tiene sus propias variables hechas a mano, su propio pipeline y su propio equipo. Eso es lento de construir, difícil de mantener coherente, y cada modelo ve solo una parte del cliente. El artículo PRAGMA (Revolut Research y NVIDIA, arXiv:2604.08649) propone en su lugar un único modelo fundacional sobre el historial bruto de eventos de un cliente. Reconstruí esa arquitectura a partir del artículo, la entrené en tres bancos con aprendizaje federado y medí si un solo encoder puede servir seis aplicaciones bancarias mejor que una referencia sólida.
+
+Es una implementación independiente de un artículo publicado. No es un producto de Revolut ni tiene ninguna relación con Revolut.
+
+## La demo en vivo
+
+<Video src="/videos/pragma-ai-engine-demo.mp4" poster="/videos/pragma-ai-engine-demo.jpg" ratio="16 / 9" title="Demo 3D en vivo de PRAGMA AI Engine" caption="Un cliente reservado pasa por el modelo entrenado paso a paso: el historial bruto se convierte en tokens, se ejecutan los tres encoders y la cabeza de tarea puntúa el impago de crédito (0,97, resultado real: impagó), y después fraude, valor de vida, pagos recurrentes, respuesta a marketing y siguiente mejor producto. Al pasar el cursor por cualquier bloque se ven los números reales calculados para ese cliente. Los clientes de la demo se eligieron entre los puntuados correctamente; la precisión global está en los resultados de abajo. Vídeo con subtítulos en inglés." />
+
+## Qué construí
+
+**Historial bruto de entrada, sin ingeniería de variables.** Cada campo del perfil, transacción, evento de la app y mensaje se convierte en tokens de clave, valor y tiempo. Los importes se agrupan en tramos por divisa, con tramos aparte para los saldos negativos, así que una cuenta en descubierto nunca parece un saldo positivo pequeño.
+
+**Tres encoders, como en el artículo.** Un Profile State Encoder lee quién es el cliente, un Event Encoder lee cada evento por separado y un History Encoder lee todos los eventos en orden temporal con codificación rotatoria del tiempo. El modelo que se muestra, PRAGMA-S, tiene 4,1 M de parámetros: ancho 192, feed-forward 768, 3 cabezas y 1, 5 y 2 capas en los tres encoders.
+
+![El paso hacia delante: el historial completo de un cliente reservado atraviesa el modelo paso a paso, con el tiempo de cada etapa](/images/portfolio/pragma-forward-pass.jpg)
+
+**Preentrenamiento autosupervisado entre bancos.** Modelado de tokens enmascarados sobre 396 M de tokens: tres bancos simulados con 100.000 clientes y 36 M de eventos en total, más el conjunto público Berka. El entrenamiento federado hace 40 rondas de 250 pasos locales por banco y promedia las actualizaciones de pesos (FedAvg). Antes de promediar, el servidor revisa la actualización de cada banco: debe apuntar en la misma dirección que la actualización media, quedar por debajo de un límite de norma y no empeorar la pérdida de validación. Las 40 rondas quedan registradas.
+
+**Un adaptador por banco y por tarea.** Sobre el backbone federado, cada banco tiene su propio adaptador LoRA (0,70 MB) y cada tarea un adaptador LoRA de rango 16 con una pequeña cabeza (unos 1,5 MB, el 7,8 % de los parámetros entrenables). La cabeza de tarea lee el token del cliente, el último evento y resúmenes agregados de los eventos, más una parte lineal "wide" sobre conteos de tokens. Las partes agregada y wide son añadido mío, no están en el artículo.
+
+![Impago de crédito de un cliente: 0,97, por encima del 99 % de los clientes del banco, resultado real impagó, con las señales encontradas en el historial: cuenta en descubierto, pagos con tarjeta rechazados, sin nómina durante 75 días](/images/portfolio/pragma-credit-result.jpg)
+
+**Comprobación de reglas de negocio.** 120 reglas documentadas, 20 por aplicación, tomadas de fuentes públicas: los factores de la puntuación FICO, el Occasional Paper 20 de la FCA, investigación del NBER sobre préstamos rápidos, guías de proveedores de fraude sobre robo de cuentas y literatura sobre valor del cliente. Por ejemplo: "un descubierto en la fecha de decisión sube el riesgo de impago", "una nómina estable lo baja", "un beneficiario nuevo seguido de una transferencia grande sube la puntuación de fraude", "una queja en el último mes baja la respuesta a marketing". Cada regla se prueba con hasta 150 clientes reservados por banco: la situación se añade a su historial real con el mismo código que genera los datos de entrenamiento, y la puntuación debe moverse en la dirección esperada de media y en al menos el 65 % de los clientes.
+
+**Un visor 3D en vivo.** Next.js y React Three Fiber sobre un backend FastAPI. Eliges un banco, una aplicación y un cliente reservado y ves el paso hacia delante real, emitido etapa a etapa. Cada prisma es una activación real; al pasar el cursor por cualquier bloque se ven los valores reales calculados para ese cliente.
+
+![Dentro del Event Encoder: capa 5 de 5, tres cabezas y las salidas reales por token de uno de los eventos de este cliente](/images/portfolio/pragma-event-encoder.jpg)
+
+![La cabeza de tarea: los valores de entrada reales de este cliente y lo que lee cada parte de la cabeza](/images/portfolio/pragma-task-head.jpg)
+
+## Seis aplicaciones con un solo encoder
+
+![Detección de fraude: un cliente marcado correctamente, con las señales de robo de cuenta que el modelo encontró en el historial](/images/portfolio/pragma-fraud.jpg)
+
+![Detección de pagos recurrentes: un pago que se predice que se repetirá, correctamente](/images/portfolio/pragma-recurring.jpg)
+
+![Siguiente mejor producto: puntuaciones de ahorro, tarjeta de crédito, inversiones y seguros para un cliente](/images/portfolio/pragma-products.jpg)
+
+## Resultados
+
+Clientes de test reservados, PRAGMA-S ajustado con LoRA. La referencia es una regresión logística sobre el logaritmo de los conteos de cada token, una referencia sólida y honesta que ve el mismo historial bruto. Medias sobre los tres bancos simulados:
+
+| Aplicación | Métrica | Referencia por conteo de tokens | PRAGMA-S | Cambio |
+| --- | --- | --- | --- | --- |
+| Impago de crédito | PR-AUC | 0,378 | **0,432** | +14 % |
+| Fraude | PR-AUC | 0,911 | **0,957** | +5 % |
+| Valor de vida del cliente | PR-AUC | 0,789 | **0,816** | +3 % |
+| Pagos recurrentes | macro-F1 | 0,472 | **0,709** | +50 % |
+| Respuesta a marketing | PR-AUC | 0,719 | **0,829** | +15 % |
+| Siguiente mejor producto (4 productos) | mAP | 0,218 | **0,241** | +10 % |
+
+- **18 de 19 pruebas de banco y tarea ganadas.** Los 18 pares de banco simulado y tarea superan a la referencia, desde +1,6 % (valor de vida, banco C) hasta +65 % (pagos recurrentes, banco A). La única derrota es el impago de crédito en los datos reales de Berka.
+- **119 de 120 reglas bancarias respetadas** por el modelo ajustado; 115 por el backbone congelado con una cabeza entrenada. El único fallo: los pagos recientes en los comercios habituales del cliente deberían bajar la puntuación de fraude, y el modelo la sube en un 70 % de los clientes aproximadamente.
+- **Datos reales.** En el banco real y anonimizado Berka (República Checa, 1993 a 1998, 682 préstamos etiquetados, fuera del preentrenamiento federado) PRAGMA obtiene un PR-AUC de 0,65 frente al 0,72 de la referencia. Con tan pocos préstamos etiquetados, el modelo más simple sigue ganando ahí.
+- **Velocidad.** De 0,05 a 0,2 s por cliente en la CPU de un portátil en el visor, capturando todas las activaciones intermedias; 13,5 ms para una ejecución simple.
+- **Coste de entrenamiento.** Todo se ejecutó en una sola GPU RTX 4090 de portátil: 77 minutos de preentrenamiento conjunto, 71 minutos de preentrenamiento federado y unos 9 minutos por adaptador de tarea.
+
+## Qué corregí por el camino
+
+- **Se perdían los eventos raros aislados.** Solo con agregación, el modelo trataba una queja como cualquier visita a la app y subía la puntuación de respuesta a marketing. Añadir la parte wide de conteos de tokens a la cabeza de tarea (Wide & Deep) lo corrigió: las reglas respetadas pasaron de 109 a 119 de 120, y las puntuaciones de test subieron en la mayoría de tareas.
+- **Los saldos en descubierto parecían saldos positivos pequeños.** Separar los tramos de importe por signo corrigió el caso en que un cliente en descubierto salía como más seguro.
+- **Más grande no fue mejor.** También se entrenó un modelo PRAGMA-M de 80,8 M de parámetros (5 h 28 min), que llegó a una pérdida de validación peor que PRAGMA-S con este volumen de datos y solo a 96 de 120 reglas con cabeza congelada, así que el que se muestra es el modelo pequeño.
+
+## Límites
+
+- Los tres bancos de entrenamiento están simulados con escala y comportamiento realistas, así que no se usa ningún dato real de clientes. Las reglas bancarias están incorporadas en esos datos simulados, por lo que cumplirlas muestra que el modelo aprendió lo que contienen los datos, no que funcione con clientes reales.
+- Berka es el único conjunto real, y ahí la referencia sigue ganando en impago de crédito. El siguiente paso son más datos reales etiquetados.
+- No está desplegado en ningún banco. La arquitectura y el pipeline están preparados para reentrenarse con los datos propios de un banco.
+
+La arquitectura PRAGMA en sí, en sus tres tamaños, también se puede explorar capa a capa en mi [modelo 3D del backbone de PRAGMA](/es/materials/models/pragma/).

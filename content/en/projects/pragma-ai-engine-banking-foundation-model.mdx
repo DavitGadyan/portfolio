@@ -1,0 +1,131 @@
+---
+title: "PRAGMA AI Engine: One Banking Foundation Model, Six Applications"
+date: 2026-12-05
+lastmod: 2026-12-06
+cover: /images/portfolio/pragma-ai-engine-cover.jpg
+coverVideo: /videos/covers/pragma-ai-engine.mp4
+coverAlt: "PRAGMA AI Engine cover: the kicker Fintech, Banking, the title PRAGMA AI Engine, the line One foundation model over raw customer histories, six banking applications, a window with the live 3D view of the model (History Encoder, Event Encoder and the credit default score 0.97 for one customer), and four measured results: 18 of 19 bank and task tests beat the baseline, 119 of 120 documented banking rules respected, +50% on recurring payments as the average of three banks, 4.1M parameters trained with federated learning and LoRA"
+summary: "Banks build a separate model for every question: who will default, which payment is fraud, who will buy a savings product. PRAGMA AI Engine is one foundation model that reads a customer's raw history (profile, transactions, app events, messages) and serves six applications: credit default, fraud, lifetime value, recurring payments, marketing engagement and next-best product. It follows the published PRAGMA architecture, is pre-trained across three banks with federated learning and adapted per bank and task with LoRA. It beats a token-count baseline on 18 of 19 bank and task tests and respects 119 of 120 documented banking rules. A live 3D viewer runs real held-out customers through the model. PyTorch, FastAPI, Next.js, React Three Fiber."
+description: "Banking foundation model: one encoder for credit, fraud, LTV, recurring payments, engagement and next-best product; federated + LoRA, 18 of 19 tests won, live 3D demo."
+categories:
+  - finance-quant
+  - data-science-ml
+  - fullstack-uiux
+stack:
+  ai:
+    - PRAGMA-S transformer, 4.1M parameters
+    - Profile State, Event and History encoders, rotary time encoding
+    - Masked token pre-training on 396M tokens
+    - Federated averaging (FedAvg) across three banks
+    - "LoRA adapters (r = 16) per bank and per task"
+    - Wide & Deep task head on token counts
+  data:
+    - Three simulated banks, 100,000 customers
+    - Berka public bank dataset (real, anonymised)
+    - Key-value-time tokens, signed money buckets
+    - 120 business rules from FICO, FCA and NBER sources
+  backend:
+    - Python, PyTorch
+    - FastAPI with a streamed forward pass (NDJSON)
+  frontend:
+    - Next.js, TypeScript
+    - React Three Fiber, Three.js 3D viewer of the real activations
+  infra:
+    - One RTX 4090 Laptop GPU (16 GB) for all training
+    - CPU inference for the viewer
+  security:
+    - Federated training, banks never pool raw data
+    - Server-side screen on every bank update
+links: {}
+outcomes:
+  - "One model replaces six separate ones: the same pre-trained encoder serves credit default, fraud, lifetime value, recurring payments, marketing engagement and next-best product, each with a small LoRA adapter of about 1.5 MB."
+  - "Better scores with no hand-made features: it beats a strong token-count baseline on 18 of 19 bank and task tests, on average +14% on credit default, +50% on recurring payment detection and +15% on marketing engagement across three banks."
+  - "Scores move the way bankers expect: 119 of 120 documented banking rules are respected, such as an overdrawn account raising default risk and a stable salary lowering it."
+  - "Banks keep their data: pre-training is federated, so each bank trains on its own customers and shares only model updates, which the server screens before averaging."
+metrics:
+  - label: "Bank and task tests won vs baseline"
+    value: "18 / 19"
+  - label: "Banking rules respected"
+    value: "119 / 120"
+  - label: "Recurring payments, macro-F1"
+    before: "0.472"
+    value: "0.709"
+  - label: "Credit default, PR-AUC"
+    before: "0.378"
+    value: "0.432"
+featured: true
+order: 4
+---
+
+## The problem
+
+Banks build a separate model for every question: who will default on a loan, which payment is fraud, which customer will be profitable, who will open a marketing message, who wants a savings account. Each model has its own hand-made features, its own pipeline and its own team. That is slow to build, hard to keep consistent, and every model sees only part of the customer. The PRAGMA paper (Revolut Research and NVIDIA, arXiv:2604.08649) proposes one foundation model over the raw event history of a customer instead. I rebuilt that architecture from the paper, trained it on three banks with federated learning, and measured whether one encoder can serve six banking applications better than a strong baseline.
+
+This is an independent implementation of a published paper. It is not a Revolut product and has no affiliation with Revolut.
+
+## The live demo
+
+<Video src="/videos/pragma-ai-engine-demo.mp4" poster="/videos/pragma-ai-engine-demo.jpg" ratio="16 / 9" title="PRAGMA AI Engine live 3D demo" caption="A held-out customer runs through the trained model stage by stage: the raw history becomes tokens, the three encoders run, the task head scores credit default (0.97, actual outcome: defaulted), then fraud, lifetime value, recurring payments, engagement and next-best product. Hovering any block shows the real numbers computed for that customer. The demo customers were chosen as correctly scored examples; the overall accuracy is in the results below." />
+
+## What I built
+
+**Raw history in, no feature engineering.** Every profile field, transaction, app event and message becomes key, value and time tokens. Money amounts are bucketed per currency, with separate buckets for negative balances, so an overdrawn account never looks like a small positive one.
+
+**Three encoders, as in the paper.** A Profile State Encoder reads who the customer is, an Event Encoder reads each event on its own, and a History Encoder reads all events in time order with rotary time encoding. The showcased model, PRAGMA-S, has 4.1M parameters: width 192, feed-forward 768, 3 heads, and 1, 5 and 2 layers in the three encoders.
+
+![The forward pass: a held-out customer's full history going through the model, stage by stage, with the timing of every step](/images/portfolio/pragma-forward-pass.jpg)
+
+**Self-supervised pre-training across banks.** Masked token modelling on 396M tokens: three simulated banks with 100,000 customers and 36M events in total, plus the public Berka dataset. Federated training runs 40 rounds of 250 local steps per bank and averages the weight updates (FedAvg). Before averaging, the server screens each bank's update: it must point the same way as the mean update, stay under a norm cap and not worsen validation loss. All 40 rounds are logged.
+
+**One adapter per bank and per task.** On top of the federated backbone each bank gets its own LoRA adapter (0.70 MB), and each task gets a LoRA adapter with rank 16 and a small head (about 1.5 MB, 7.8% of the parameters trainable). The task head reads the customer token, the last event and pooled summaries of the events, plus a linear "wide" part on token counts. The pooled and wide parts are my addition, not in the paper.
+
+![Credit default for one customer: 0.97, above 99% of the bank's customers, actual outcome defaulted, with the signals found in the history: overdrawn account, declined card payments, no salary for 75 days](/images/portfolio/pragma-credit-result.jpg)
+
+**Business-rule checks.** 120 documented rules, 20 per application, taken from public sources: FICO score factors, FCA Occasional Paper 20, NBER research on payday loans, fraud vendor guidance on account takeover and customer-value literature. For example: "an overdraft at the decision date raises default risk", "a stable salary lowers it", "a new payee followed by a large transfer raises the fraud score", "a complaint in the last month lowers engagement". Each rule is tested on up to 150 held-out customers per bank: the situation is added to their real record with the same code that builds the training data, and the score must move the expected way on average and for at least 65% of customers.
+
+**A live 3D viewer.** Next.js and React Three Fiber on a FastAPI back end. Pick a bank, an application and a held-out customer and watch the real forward pass, streamed stage by stage. Every prism is a real activation; hovering any block shows the real values computed for that customer.
+
+![Inside the Event Encoder: layer 5 of 5, three heads, and the real per-token outputs for one of this customer's events](/images/portfolio/pragma-event-encoder.jpg)
+
+![The task head: the real input values for this customer and what each part of the head reads](/images/portfolio/pragma-task-head.jpg)
+
+## Six applications from one encoder
+
+![Fraud detection: a customer flagged correctly, with the account-takeover signals the model found in the history](/images/portfolio/pragma-fraud.jpg)
+
+![Recurring payment detection: a payment predicted to recur, correctly](/images/portfolio/pragma-recurring.jpg)
+
+![Next-best product: scores for savings, credit card, investments and insurance for one customer](/images/portfolio/pragma-products.jpg)
+
+## Results
+
+Held-out test customers, PRAGMA-S fine-tuned with LoRA. The baseline is logistic regression on the log counts of every token, a strong and honest reference that sees the same raw history. Averages over the three simulated banks:
+
+| Application | Metric | Token-count baseline | PRAGMA-S | Change |
+| --- | --- | --- | --- | --- |
+| Credit default | PR-AUC | 0.378 | **0.432** | +14% |
+| Fraud | PR-AUC | 0.911 | **0.957** | +5% |
+| Customer lifetime value | PR-AUC | 0.789 | **0.816** | +3% |
+| Recurring payments | macro-F1 | 0.472 | **0.709** | +50% |
+| Marketing engagement | PR-AUC | 0.719 | **0.829** | +15% |
+| Next-best product (4 products) | mAP | 0.218 | **0.241** | +10% |
+
+- **18 of 19 bank and task tests won.** All 18 simulated bank and task pairs beat the baseline, from +1.6% (lifetime value, bank C) to +65% (recurring payments, bank A). The one loss is credit default on the real Berka data.
+- **119 of 120 banking rules respected** by the fine-tuned model; 115 by the frozen backbone with a trained head. The one failure: recent payments at a customer's usual merchants should lower the fraud score, and the model raises it for about 70% of customers.
+- **Real data.** On the real, anonymised Berka bank (Czech Republic, 1993 to 1998, 682 labelled loans, held out of federated pre-training) PRAGMA scores PR-AUC 0.65 against the baseline's 0.72. With so few labelled loans the simpler model still wins there.
+- **Speed.** 0.05 to 0.2 s per customer on a laptop CPU in the viewer, with every intermediate activation captured; 13.5 ms for one plain run.
+- **Training cost.** Everything ran on one RTX 4090 Laptop GPU: 77 minutes of pooled pre-training, 71 minutes of federated pre-training, about 9 minutes per task adapter.
+
+## What I fixed along the way
+
+- **Single rare events were missed.** With pooling alone, the model treated one complaint like any app visit and raised the engagement score. Adding the wide token-count part to the task head (Wide & Deep) fixed it: rules respected went from 109 to 119 of 120, and test scores rose for most tasks.
+- **Overdrawn balances looked like small positive ones.** Splitting the money buckets by sign fixed the case where an overdrawn customer was scored as safer.
+- **Bigger was not better.** A PRAGMA-M model with 80.8M parameters was also trained (5 h 28 min) and reached a worse validation loss than PRAGMA-S at this data size, and only 96 of 120 rules with a frozen head, so the small model is the one shown.
+
+## Limits
+
+- The three training banks are simulated at realistic scale and behaviour, so no real customer data is involved. The banking rules are built into that simulated data, so passing them shows the model learned what the data contains, not evidence on real customers.
+- Berka is the only real dataset, and there the baseline still wins on credit default. The next step is more real, labelled data.
+- It is not deployed at any bank. The architecture and pipeline are built to retrain on a bank's own data.
+
+The PRAGMA architecture itself, in all three sizes, can also be explored layer by layer in my [3D model of the PRAGMA backbone](/materials/models/pragma/).
