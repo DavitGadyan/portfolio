@@ -1,11 +1,11 @@
 ---
-title: "PRAGMA AI Engine: One Banking Foundation Model, Six Applications"
+title: "Pragma LLM Encoder for Fintech & Banking"
 date: 2026-12-05
 lastmod: 2026-12-06
-cover: /images/portfolio/pragma-ai-engine-cover.jpg
-coverVideo: /videos/covers/pragma-ai-engine.mp4
-coverAlt: "PRAGMA AI Engine cover: the kicker Fintech, Banking, the title PRAGMA AI Engine, the line One foundation model over raw customer histories, six banking applications, a window with the live 3D view of the model (History Encoder, Event Encoder and the credit default score 0.97 for one customer), and four measured results: 18 of 19 bank and task tests beat the baseline, 119 of 120 documented banking rules respected, +50% on recurring payments as the average of three banks, 4.1M parameters trained with federated learning and LoRA"
-summary: "Banks build a separate model for every question: who will default, which payment is fraud, who will buy a savings product. PRAGMA AI Engine is one foundation model that reads a customer's raw history (profile, transactions, app events, messages) and serves six applications: credit default, fraud, lifetime value, recurring payments, marketing engagement and next-best product. It follows the published PRAGMA architecture, is pre-trained across three banks with federated learning and adapted per bank and task with LoRA. It beats a token-count baseline on 18 of 19 bank and task tests and respects 119 of 120 documented banking rules. A live 3D viewer runs real held-out customers through the model. PyTorch, FastAPI, Next.js, React Three Fiber."
+cover: /images/portfolio/pragma-llm-encoder-cover.jpg
+coverVideo: /videos/covers/pragma-llm-encoder.mp4
+coverAlt: "Pragma LLM Encoder cover: the kicker Fintech & Banking, the title Pragma LLM Encoder, the line One foundation model over raw customer histories, six banking applications, a window with the live 3D view of the model (History Encoder, Event Encoder and the credit default score 0.97 for one customer), and four measured results: 18 of 19 bank and task tests beat the baseline, 119 of 120 documented banking rules respected, +50% on recurring payments as the average of three banks, 4.1M parameters trained with federated learning and LoRA"
+summary: "Banks build a separate model for every question: who will default, which payment is fraud, who will buy a savings product. Pragma LLM Encoder is one foundation model that reads a customer's raw history (profile, transactions, app events, messages) and serves six applications: credit default, fraud, lifetime value, recurring payments, marketing engagement and next-best product. It follows the published PRAGMA architecture, is pre-trained across three banks with federated learning and adapted per bank and task with LoRA. It beats a token-count baseline on 18 of 19 bank and task tests and respects 119 of 120 documented banking rules. A live 3D viewer runs real held-out customers through the model. PyTorch, FastAPI, Next.js, React Three Fiber."
 description: "Banking foundation model: one encoder for credit, fraud, LTV, recurring payments, engagement and next-best product; federated + LoRA, 18 of 19 tests won, live 3D demo."
 categories:
   - finance-quant
@@ -65,7 +65,7 @@ This is an independent implementation of a published paper. It is not a Revolut 
 
 ## The live demo
 
-<Video src="/videos/pragma-ai-engine-demo.mp4" poster="/videos/pragma-ai-engine-demo.jpg" ratio="16 / 9" title="PRAGMA AI Engine live 3D demo" caption="A held-out customer runs through the trained model stage by stage: the raw history becomes tokens, the three encoders run, the task head scores credit default (0.97, actual outcome: defaulted), then fraud, lifetime value, recurring payments, engagement and next-best product. Hovering any block shows the real numbers computed for that customer. The demo customers were chosen as correctly scored examples; the overall accuracy is in the results below." />
+<Video src="/videos/pragma-ai-engine-demo.mp4" poster="/videos/pragma-ai-engine-demo.jpg" ratio="16 / 9" title="Pragma LLM Encoder live 3D demo" caption="A held-out customer runs through the trained model stage by stage: the raw history becomes tokens, the three encoders run, the task head scores credit default (0.97, actual outcome: defaulted), then fraud, lifetime value, recurring payments, engagement and next-best product. Hovering any block shows the real numbers computed for that customer. The demo customers were chosen as correctly scored examples; the overall accuracy is in the results below." />
 
 ## What I built
 
