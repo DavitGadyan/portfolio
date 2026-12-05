@@ -58,8 +58,10 @@ const direct = { grok: 'https://svgl.app/library/grok-dark.svg', base44: 'https:
   // Twilio is no longer on Simple Icons: its own red mark via svgl
   twilio: 'https://svgl.app/library/twilio.svg',
   // A2A (Agent2Agent protocol): the project's own mark
-  a2a: 'https://a2a-protocol.org/latest/assets/a2a-logo-black.svg' };
-const tint = { ibm: '#0F62FE', typesafe: '#FFFFFF' };
+  a2a: 'https://a2a-protocol.org/latest/assets/a2a-logo-black.svg',
+  // Letta (formerly MemGPT): the mark from its own docs site, drawn white for the dark map
+  letta: 'https://docs.letta.com/favicon.svg' };
+const tint = { ibm: '#0F62FE', typesafe: '#FFFFFF', letta: '#FFFFFF' };
 // official Azure architecture icons (assets/logos/azure/README.md has the provenance and Microsoft's terms): copied as they are
 const azure = fs.readdirSync('assets/logos/azure').filter((f) => f.endsWith('.svg'));
 for (const f of azure) fs.copyFileSync(path.join('assets/logos/azure', f), path.join(DST, f));
@@ -71,7 +73,7 @@ for (const [name, url] of all) {
   const res = await fetch(url);
   const text = await res.text();
   if (!res.ok || !text.trimStart().startsWith('<svg')) { console.error('svg fetch failed for', url, res.status); continue; }
-  fs.writeFileSync(out, tint[name] ? text.replace('fill="currentColor"', `fill="${tint[name]}"`) : text); fetched++;
+  fs.writeFileSync(out, tint[name] ? (name === 'letta' ? text.replaceAll('fill="#202020"', `fill="${tint[name]}"`) : text.replace('fill="currentColor"', `fill="${tint[name]}"`)) : text); fetched++;
 }
 for (const [name, [slug, hex]] of Object.entries(jsd)) {
   const out = path.join(DST, name + '.svg');
@@ -106,6 +108,7 @@ const tile = (inner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48
 const glyph = async (name) => `<g transform="translate(10 10) scale(1.1667)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${await lucide(name)}</g>`;
 const label = (t) => `<text x="24" y="24" dy=".35em" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="${t.length > 3 ? 13 : 17}" letter-spacing=".5" fill="#fff">${t}</text>`;
 const tiles = { 'harness-eng': await glyph('blocks'), 'loop-eng': await glyph('refresh-cw'), 'ai-gateway': await glyph('shield-check'), 'inference-opt': await glyph('gauge'),
-  tp: label('TP'), dp: label('DP'), quant: label('INT4'), moe: label('MoE'), rlhf: label('RLHF'), rlvr: label('RLVR'), 'improve-loop': await glyph('trending-up'), 'code-factory': await glyph('factory') };
+  tp: label('TP'), dp: label('DP'), quant: label('INT4'), moe: label('MoE'), rlhf: label('RLHF'), rlvr: label('RLVR'), 'improve-loop': await glyph('trending-up'), 'code-factory': await glyph('factory'),
+  'graph-rag': await glyph('network'), 'agentic-rag': await glyph('search-check'), 'core-memory': await glyph('memory-stick'), 'archival-memory': await glyph('archive') };
 for (const [name, inner] of Object.entries(tiles)) fs.writeFileSync(path.join(DST, name + '.svg'), tile(inner));
 console.log(`${Object.keys(tiles).length} concept tiles`);

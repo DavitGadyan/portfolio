@@ -17,9 +17,9 @@ export const capabilityStages: GraphStage[] = [
     skills: ['nextjs', 'react', 'reactnative', 'framer', 'typescript', 'nodejs', 'fastapi', 'python', 'dash', 'plotly', 'd3', 'postgresql', 'supabase', 'redis', 'stripe', 'docker', 'github'] },
   { id: 'ai', order: 3, categoryIds: ['ai-agents'],
     title: { en: 'AI Integration & Agents', es: 'Integración de IA y agentes' }, short: { en: 'AI Agents', es: 'Agentes IA' },
-    line: { en: 'LLMs, RAG, agentic workflows with LangChain/LangGraph, MCP tools and n8n automations wired into your product.',
-            es: 'LLM, RAG, flujos agénticos con LangChain/LangGraph, herramientas MCP y automatizaciones n8n conectadas a tu producto.' },
-    skills: ['openai', 'claude', 'claudecode', 'gemini', 'grok', 'mistral', 'llama', 'qwen', 'deepseek', 'decision1', 'jev', 'laya', 'clef', 'h2o', 'phi', 'granite', 'foundry', 'langgraph', 'langchain', 'mcp', 'n8n', 'huggingface', 'bedrock', 'azureai', 'pytorch', 'tensorflow', 'yolo'] },
+    line: { en: 'LLMs, RAG, GraphRAG and agentic RAG, agentic workflows with LangChain/LangGraph and Letta, MCP tools and n8n automations wired into your product.',
+            es: 'LLM, RAG, GraphRAG y RAG agéntico, flujos agénticos con LangChain/LangGraph y Letta, herramientas MCP y automatizaciones n8n conectadas a tu producto.' },
+    skills: ['openai', 'claude', 'claudecode', 'gemini', 'grok', 'mistral', 'llama', 'qwen', 'deepseek', 'decision1', 'jev', 'laya', 'clef', 'h2o', 'phi', 'granite', 'foundry', 'langgraph', 'langchain', 'letta', 'mcp', 'n8n', 'huggingface', 'bedrock', 'azureai', 'pytorch', 'tensorflow', 'yolo'] },
   { id: 'data', order: 4, categoryIds: ['databases-data-eng', 'data-science-ml'],
     title: { en: 'Data & Databases', es: 'Datos y bases de datos' }, short: { en: 'Data Science', es: 'Ciencia de datos' },
     line: { en: 'Schema design, Postgres, MySQL, MongoDB or Supabase, vector stores, pipelines and scraping that keep the data clean.',
@@ -47,15 +47,15 @@ export const capabilityStages: GraphStage[] = [
 
 /**
  * The newest practices, highlighted on the skills map ("New" tag, first node at the top of the ring): how agents are built and
- * kept in bounds (harness, loops, MCP, A2A), how they are secured (OWASP Top 10 for LLM and GenAI, AI gateways) and how models
+ * kept in bounds (harness, MemGPT, core and archival memory, loops, GraphRAG, agentic RAG, MCP, A2A), how they are secured (OWASP Top 10 for LLM and GenAI, AI gateways) and how models
  * are served fast and cheap on GPUs (tensor and data parallelism, quantization). Shown in the brain only, not in the 1→7 chain.
  */
 export const capabilityFrontier: GraphStage & { fresh: true } = {
   id: 'frontier', order: 0, categoryIds: ['ai-agents', 'security-compliance', 'cloud-devops-llmops'], fresh: true,
   title: { en: 'Frontier AI Engineering', es: 'Ingeniería de IA de frontera' }, short: { en: 'Frontier AI', es: 'IA frontera' },
-  line: { en: 'Agent harness, loop and improvement-loop engineering, AI code factories that turn tickets into reviewed pull requests, MCP and A2A, RLHF and RLVR, Mixture-of-Experts models, OWASP Top 10 for LLM and GenAI, AI gateways, and inference optimization on GPUs with tensor and data parallelism and quantization.',
-          es: 'Ingeniería de harness, de bucles y de bucles de mejora para agentes, fábricas de código con IA que convierten tickets en pull requests revisadas, MCP y A2A, RLHF y RLVR, modelos Mixture of Experts, OWASP Top 10 para LLM y GenAI, gateways de IA y optimización de inferencia en GPU con paralelismo de tensores y de datos y cuantización.' },
-  skills: ['harness', 'loopeng', 'improveloop', 'codefactory', 'mcp', 'a2a', 'jev', 'decision1', 'rlhf', 'rlvr', 'moe', 'owaspgenai', 'aigateway', 'inferopt', 'gpu', 'tp', 'dp', 'quant', 'vllm', 'sglang'],
+  line: { en: 'Agent harness engineering, MemGPT, core and archival memory, loop and improvement-loop engineering, GraphRAG and agentic RAG, AI code factories that turn tickets into reviewed pull requests, MCP and A2A, RLHF and RLVR, Mixture-of-Experts models, OWASP Top 10 for LLM and GenAI, AI gateways, and inference optimization on GPUs with tensor and data parallelism and quantization.',
+          es: 'Ingeniería de harness para agentes, MemGPT, memoria central y de archivo, ingeniería de bucles y de bucles de mejora, GraphRAG y RAG agéntico, fábricas de código con IA que convierten tickets en pull requests revisadas, MCP y A2A, RLHF y RLVR, modelos Mixture of Experts, OWASP Top 10 para LLM y GenAI, gateways de IA y optimización de inferencia en GPU con paralelismo de tensores y de datos y cuantización.' },
+  skills: ['harness', 'corememory', 'archivalmemory', 'memgpt', 'loopeng', 'improveloop', 'codefactory', 'graphrag', 'agenticrag', 'mcp', 'a2a', 'jev', 'decision1', 'rlhf', 'rlvr', 'moe', 'owaspgenai', 'aigateway', 'inferopt', 'gpu', 'tp', 'dp', 'quant', 'vllm', 'sglang'],
 };
 
 /** Branch node: not part of the 1→7 chain, linked to AI and Data in the graph. */

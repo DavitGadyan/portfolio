@@ -13,7 +13,7 @@ const SERVICE_ID = `${SITE_URL}/#service`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
 
 const KNOWS_ABOUT = [
-  'AI integration', 'Agentic AI', 'LangChain', 'LangGraph', 'Model Context Protocol', 'Retrieval-Augmented Generation', 'LLM fine-tuning',
+  'AI integration', 'Agentic AI', 'LangChain', 'LangGraph', 'Model Context Protocol', 'Retrieval-Augmented Generation', 'GraphRAG', 'Agentic RAG', 'Letta', 'MemGPT', 'Core memory', 'Archival memory', 'Harness engineering', 'LLM fine-tuning',
   'Full-stack development', 'Next.js', 'React', 'React Native', 'FastAPI', 'TypeScript', 'Python', 'UI/UX design', 'SaaS development', 'ERP systems',
   'PostgreSQL', 'MySQL', 'MongoDB', 'Supabase', 'BigQuery', 'Vector databases', 'Data engineering', 'Web scraping',
   'Machine learning', 'Deep learning', 'Computer vision', 'Natural language processing', 'Recommender systems', 'Quantitative finance',

@@ -6,7 +6,7 @@ const ALIASES: [RegExp, LogoId][] = [
   [/\bdash\b/i, 'dash'], [/fastapi/i, 'fastapi'], [/\bpython\b/i, 'python'], [/postgres/i, 'postgresql'], [/mysql/i, 'mysql'], [/mongo/i, 'mongodb'], [/\bredis\b/i, 'redis'],
   [/neo4j/i, 'neo4j'], [/bigquery/i, 'bigquery'], [/^snowflake\b/i, 'snowflake'], [/databricks/i, 'databricks'], [/supabase/i, 'supabase'], [/sql server|mssql/i, 'mssql'], [/pandas/i, 'pandas'], [/numpy/i, 'numpy'],
   [/scipy/i, 'scipy'], [/scikit|sklearn/i, 'sklearn'], [/xgboost/i, 'xgboost'], [/pytorch|\btorch\b/i, 'pytorch'], [/tensorflow|keras/i, 'tensorflow'],
-  [/\byolo/i, 'yolo'], [/hugging ?face|transformers\b/i, 'huggingface'], [/langgraph/i, 'langgraph'], [/langchain/i, 'langchain'], [/\bmcp\b/i, 'mcp'],
+  [/\byolo/i, 'yolo'], [/hugging ?face|transformers\b/i, 'huggingface'], [/langgraph/i, 'langgraph'], [/langchain/i, 'langchain'], [/\bletta\b|memgpt/i, 'letta'], [/graph ?rag/i, 'graphrag'], [/\bmcp\b/i, 'mcp'],
   [/\bn8n\b/i, 'n8n'], [/document intelligence|form recognizer/i, 'docintel'], [/ai search|cognitive search/i, 'aisearch'], [/data factory/i, 'datafactory'], [/\bfabric\b/i, 'fabric'],
   [/foundry/i, 'foundry'], [/decision-?1/i, 'decision1'], [/ollama/i, 'ollama'], [/qwen/i, 'qwen'], [/deepseek/i, 'deepseek'], [/llama/i, 'llama'], [/mistral/i, 'mistral'],
   [/openai|gpt(?!q)|whisper|dall/i, 'openai'], [/claude code/i, 'claudecode'], [/claude|anthropic/i, 'claude'], [/gemini/i, 'gemini'], [/\bgrok\b/i, 'grok'], [/cohere/i, 'cohere'], [/bedrock/i, 'bedrock'],
@@ -29,7 +29,7 @@ const ALIASES: [RegExp, LogoId][] = [
 ];
 
 /** Marks drawn in white or pale grey for the dark skills map. On a white disc they need darkening, or the chip looks empty. */
-export const LIGHT_MARKS: ReadonlySet<LogoId> = new Set<LogoId>(['github', 'grok', 'mysql', 'kali', 'jev']);
+export const LIGHT_MARKS: ReadonlySet<LogoId> = new Set<LogoId>(['github', 'grok', 'mysql', 'kali', 'jev', 'letta', 'memgpt']);
 
 const match = (text: string): LogoId | null => {
   for (const [re, id] of ALIASES) if (re.test(text)) return id;

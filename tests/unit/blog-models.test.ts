@@ -58,7 +58,7 @@ describe('model posts (which LLM, Microsoft Decision-1)', () => {
       'celery', 'cuda', 'vllm', 'sglang', 'tensorrt', 'triton', 'ray', 'deepspeed', 'nccl', 'llmd', 'loki', 'datadog', 'sentry', 'dcgm', 'phi', 'granite', 'jev', 'laya', 'clef', 'h2o', 'framer'];
     for (const id of ids) expect(existsSync(join('public/logos', logos[id][0])), id).toBe(true);
     const ai = capabilityStages.find((s) => s.id === 'ai')!, data = capabilityStages.find((s) => s.id === 'data')!;
-    expect(ai.skills).toHaveLength(27);
+    expect(ai.skills).toHaveLength(28);
     expect(ai.skills).toEqual(expect.arrayContaining(['mistral', 'llama', 'qwen', 'deepseek', 'decision1', 'jev', 'laya', 'clef', 'h2o', 'phi', 'granite', 'foundry']));
     const deploy = capabilityStages.find((s) => s.id === 'deploy')!;
     expect(deploy.short.en).toBe('DevOps/MLOps');

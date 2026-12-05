@@ -29,8 +29,9 @@ test.describe('skills map', () => {
     await ai.click({ force: true }); // force: the gentle float animation never lets Playwright's stability check pass
     await expect(ai).toHaveAttribute('aria-expanded', 'true');
     const icons = b.locator('.brain__icon');
-    await expect(icons).toHaveCount(27); // the LLM vendors (Mistral, Meta Llama, Qwen, DeepSeek, Microsoft Decision-1, Phi, IBM Granite), the Jev-style decision models (Jev, Laya, Clef, H2O-Lightning) and Microsoft Foundry joined the agent tools
+    await expect(icons).toHaveCount(28); // Letta, the LLM vendors (Mistral, Meta Llama, Qwen, DeepSeek, Microsoft Decision-1, Phi, IBM Granite), the Jev-style decision models (Jev, Laya, Clef, H2O-Lightning) and Microsoft Foundry joined the agent tools
     await expect(b.locator('.brain__icon[aria-label="LangGraph"]')).toBeVisible();
+    await expect(b.locator('.brain__icon[aria-label="Letta"]')).toBeVisible();
     await expect(b.locator('.brain__icon[aria-label="Grok (xAI)"]')).toBeVisible();
     await expect(b.locator('.brain__icon[aria-label="Meta Llama"]')).toBeVisible();
     await expect(b.locator('.brain__icon[aria-label="Microsoft Decision-1"]')).toBeVisible();
@@ -81,13 +82,13 @@ test.describe('skills map', () => {
     }
     await page.keyboard.press('Escape'); // collapse before the next click: a forced click on a node still gliding can miss it on phones
     await expect(icons).toHaveCount(0);
-    // the newest skills: first node, tagged "New", nineteen marks on two rings
+    // the newest skills: first node, tagged "New", twenty-five marks on two rings
     const frontier = b.locator('.brain__node[data-id="frontier"]');
     await expect(frontier).toHaveAttribute('data-fresh', '');
     await expect(frontier.locator('.brain__new')).toHaveText(/New|Nuevo/);
     await frontier.click({ force: true });
-    await expect(icons).toHaveCount(20);
-    for (const l of ['Harness Engineering', 'Loop Engineering', 'A2A (Agent2Agent)', 'MCP', 'OWASP Top 10 for LLM & GenAI', 'AI Gateway', 'Inference Optimization', 'Tensor Parallelism (TP)', 'Data Parallelism (DP)', 'Quantization (FP8, INT4, AWQ, GPTQ, NVFP4)', 'Mixture of Experts (MoE)', 'Improvement Loop']) await expect(b.locator(`.brain__icon[aria-label="${l}"]`)).toBeVisible();
+    await expect(icons).toHaveCount(25);
+    for (const l of ['Harness Engineering', 'Loop Engineering', 'A2A (Agent2Agent)', 'MCP', 'OWASP Top 10 for LLM & GenAI', 'AI Gateway', 'Inference Optimization', 'Tensor Parallelism (TP)', 'Data Parallelism (DP)', 'Quantization (FP8, INT4, AWQ, GPTQ, NVFP4)', 'Mixture of Experts (MoE)', 'Improvement Loop', 'MemGPT', 'Core Memory', 'Archival Memory', 'GraphRAG', 'Agentic RAG']) await expect(b.locator(`.brain__icon[aria-label="${l}"]`)).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(icons).toHaveCount(0);
     await b.locator('.brain__node[data-id="security"]').click({ force: true });
