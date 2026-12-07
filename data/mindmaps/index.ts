@@ -25,7 +25,7 @@ export const mindmapGroups: MindMapGroup[] = [
     maps: ['llms', 'gpu'] },
   { id: 'training', icon: 'graduation',
     title: L('Model training and alignment', 'Entrenamiento y alineación de modelos'),
-    intro: L('How a pretrained model becomes a useful assistant: supervised fine-tuning, reward models, RLHF with PPO, RLVR with verifiers, GRPO and DPO, with the formulas and a step-through of each training loop.', 'Cómo un modelo preentrenado se convierte en un asistente útil: ajuste fino supervisado, modelos de recompensa, RLHF con PPO, RLVR con verificadores, GRPO y DPO, con las fórmulas y un recorrido paso a paso por cada bucle de entrenamiento.'),
+    intro: L('How a pretrained model becomes a useful assistant: SFT, DPO, PPO and GRPO told apart, reward models, RLHF with PPO, RLVR with verifiers, more online RL (RLOO, ReMax, DAPO, Dr. GRPO, GSPO), with the formulas and a step-through of each training loop.', 'Cómo un modelo preentrenado se convierte en un asistente útil: SFT, DPO, PPO y GRPO bien separados, modelos de recompensa, RLHF con PPO, RLVR con verificadores, más RL online (RLOO, ReMax, DAPO, Dr. GRPO, GSPO), con las fórmulas y un recorrido paso a paso por cada bucle de entrenamiento.'),
     maps: ['posttrain'] },
   { id: 'serving', icon: 'rocket',
     title: L('LLM serving and inference', 'Servir LLM e inferencia'),

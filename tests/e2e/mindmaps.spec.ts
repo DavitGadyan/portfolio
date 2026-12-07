@@ -310,7 +310,7 @@ test.describe('mind maps', () => {
     await expect(page.locator('#g-training, .mmgroup__chip').first()).toBeVisible();
     const pl = page.locator('.pl');
     await pl.scrollIntoViewIfNeeded();
-    await expect(pl.locator('.pl__tab')).toHaveText(['SFT', 'Reward model', 'RLHF (PPO)', 'RLVR', 'GRPO']);
+    await expect(pl.locator('.pl__tab')).toHaveText(['SFT', 'Reward model', 'DPO', 'RLHF (PPO)', 'RLVR', 'GRPO', 'RLOO']);
     await pl.getByRole('tab', { name: 'RLHF (PPO)' }).click();
     await expect(pl.locator('.pl__count')).toHaveText('Step 1 of 10');
     const kl = pl.locator('.pl__node', { hasText: 'r − β·KL' });

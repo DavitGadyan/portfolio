@@ -170,5 +170,66 @@ const grpo: Pipeline = {
   ],
 };
 
+const dpo: Pipeline = {
+  id: 'dpo', tab: C('DPO'),
+  title: L('DPO: preferences without a reward model or RL', 'DPO: preferencias sin modelo de recompensa ni RL'),
+  intro: L('No rollouts, no rewards, no critic: one forward pass of the policy and of a frozen reference over a fixed chosen/rejected pair, then a logistic loss. Compare it with the RLHF tab, which needs four models and a sampling loop for the same goal.', 'Sin rollouts, sin recompensas y sin crítico: una pasada de la política y de una referencia congelada sobre un par fijo elegida/rechazada, y después una pérdida logística. Compáralo con la pestaña RLHF, que necesita cuatro modelos y un bucle de muestreo para el mismo objetivo.'),
+  nodes: [
+    { id: 'pair', kind: 'data', col: 0, row: 1, label: L('Pair (x, y_w, y_l)', 'Par (x, y_w, y_l)'), value: 'y_w clear, y_l vague', note: L('From a fixed preference dataset collected before training: the same prompt with a chosen and a rejected answer.', 'De un dataset de preferencias fijo, recogido antes de entrenar: el mismo prompt con una respuesta elegida y otra rechazada.') },
+    { id: 'pol', kind: 'model', col: 1, row: 0, label: L('Policy π_θ', 'Política π_θ'), value: '−10.0 / −12.0', note: L('The model being trained (starts as the SFT model). It scores both given answers; it generates nothing.', 'El modelo que se entrena (empieza como el modelo SFT). Puntúa las dos respuestas dadas; no genera nada.') },
+    { id: 'ref', kind: 'frozen', col: 1, row: 2, label: L('Reference π_ref', 'Referencia π_ref'), value: '−10.5 / −11.5', note: L('A frozen copy of the SFT model. It plays the role of the KL anchor in RLHF.', 'Una copia congelada del modelo SFT. Hace el papel del ancla KL del RLHF.') },
+    { id: 'lr', kind: 'op', col: 2, row: 1, label: L('Log-ratios', 'Log-ratios'), value: '+0.5 / −0.5', note: L('How much more (or less) likely the policy makes each answer than the reference does. β times this is the implicit reward.', 'Cuánto más (o menos) probable hace la política cada respuesta que la referencia. β por esto es la recompensa implícita.') },
+    { id: 'mar', kind: 'op', col: 3, row: 1, label: L('Margin z', 'Margen z'), value: 'z = 0.10', note: L('β times the chosen log-ratio minus the rejected one: positive when the policy already prefers the chosen answer.', 'β por el log-ratio de la elegida menos el de la rechazada: positivo cuando la política ya prefiere la respuesta elegida.') },
+    { id: 'sig', kind: 'op', col: 4, row: 1, label: C('σ(z)'), value: 'P = 0.525', note: L('The Bradley–Terry probability that the chosen answer wins, under the policy\'s implicit reward.', 'La probabilidad de Bradley–Terry de que gane la elegida, según la recompensa implícita de la política.') },
+    { id: 'loss', kind: 'loss', col: 5, row: 1, label: L('DPO loss', 'Pérdida DPO'), value: 'L = 0.644', note: L('Negative log of that probability, the same shape as the reward-model loss but on the policy itself.', 'Logaritmo negativo de esa probabilidad, la misma forma que la pérdida del modelo de recompensa pero sobre la propia política.') },
+    { id: 'upd', kind: 'update', col: 5, row: 0, label: L('Backprop θ', 'Backprop de θ'), value: 'θ updated', note: L('Raises log π_θ(y_w), lowers log π_θ(y_l); the reference stays frozen. Two models in memory, one trained.', 'Sube log π_θ(y_w) y baja log π_θ(y_l); la referencia sigue congelada. Dos modelos en memoria, uno entrenado.') },
+  ],
+  edges: [
+    { from: 'pair', to: 'pol', label: C('y_w, y_l') }, { from: 'pair', to: 'ref', label: C('y_w, y_l') },
+    { from: 'pol', to: 'lr', label: C('log π_θ') }, { from: 'ref', to: 'lr', label: C('log π_ref') },
+    { from: 'lr', to: 'mar' }, { from: 'mar', to: 'sig' }, { from: 'sig', to: 'loss' },
+    { from: 'loss', to: 'upd', label: C('∇L') }, { from: 'upd', to: 'pol', label: L('new θ', 'nuevo θ') },
+  ],
+  steps: [
+    { nodes: ['pair'], title: L('Take a preference pair', 'Toma un par de preferencia'), text: L('Nothing is generated: the answers already exist in the dataset.', 'No se genera nada: las respuestas ya están en el dataset.'), calc: ['x = "Explain KL divergence"', 'y_w = clear answer (chosen),  y_l = vague answer (rejected)'] },
+    { nodes: ['pol', 'pair'], title: L('Policy log-probabilities', 'Log-probabilidades de la política'), text: L('Sum of the token log-probabilities of each whole answer.', 'Suma de las log-probabilidades de los tokens de cada respuesta completa.'), calc: ['log π_θ(y_w | x) = −10.0', 'log π_θ(y_l | x) = −12.0'] },
+    { nodes: ['ref', 'pair'], title: L('Reference log-probabilities', 'Log-probabilidades de la referencia'), text: L('Forward pass only, no gradients.', 'Solo pasada hacia delante, sin gradientes.'), calc: ['log π_ref(y_w | x) = −10.5', 'log π_ref(y_l | x) = −11.5'] },
+    { nodes: ['lr', 'pol', 'ref'], title: L('Log-ratios = implicit rewards', 'Log-ratios = recompensas implícitas'), text: L('The policy already likes the chosen answer a bit more than the reference does, and the rejected one a bit less.', 'La política ya prefiere un poco más que la referencia la respuesta elegida, y un poco menos la rechazada.'), calc: ['chosen:   −10.0 − (−10.5) = +0.5', 'rejected: −12.0 − (−11.5) = −0.5', 'r̂ = β · log-ratio = +0.05 / −0.05   (β = 0.1)'] },
+    { nodes: ['mar', 'lr'], title: L('Preference margin', 'Margen de preferencia'), text: L('One number per pair; no returns, no advantages, no critic.', 'Un número por par; sin retornos, sin ventajas y sin crítico.'), calc: ['z = β · (0.5 − (−0.5)) = 0.1 × 1.0 = 0.10'] },
+    { nodes: ['sig', 'mar'], title: L('Probability the chosen answer wins', 'Probabilidad de que gane la elegida'), text: L('The same sigmoid as the Bradley–Terry reward model.', 'La misma sigmoide que el modelo de recompensa de Bradley–Terry.'), calc: ['σ(0.10) = 1 / (1 + e^(−0.10)) = 0.525'] },
+    { nodes: ['loss', 'sig'], title: L('DPO loss', 'Pérdida DPO'), text: L('Small when the policy clearly prefers the chosen answer relative to the reference.', 'Pequeña cuando la política prefiere claramente la elegida respecto a la referencia.'), calc: ['L_DPO = −log σ(z) = −log 0.525 = 0.644'] },
+    { nodes: ['upd', 'loss', 'pol'], title: L('Update only the policy', 'Actualiza solo la política'), text: L('The gradient weight 1 − σ(z) is large when the policy gets the pair wrong and fades once it gets it right.', 'El peso del gradiente 1 − σ(z) es grande cuando la política se equivoca con el par y se apaga cuando acierta.'), calc: ['∇L = −β · (1 − σ(z)) · [∇log π_θ(y_w|x) − ∇log π_θ(y_l|x)]', '1 − 0.525 = 0.475  →  θ ← θ − η · ∇L'] },
+  ],
+};
+
+const rloo: Pipeline = {
+  id: 'rloo', tab: C('RLOO'),
+  title: L('RLOO: REINFORCE with a leave-one-out baseline', 'RLOO: REINFORCE con línea base leave-one-out'),
+  intro: L('Online RL like GRPO, but each answer is compared with the mean of the other answers to the same prompt, and the whole answer is one action. No critic, no group standard deviation, no GAE.', 'RL online como GRPO, pero cada respuesta se compara con la media de las otras respuestas al mismo prompt, y la respuesta entera es una sola acción. Sin crítico, sin desviación típica del grupo y sin GAE.'),
+  nodes: [
+    { id: 'x', kind: 'data', col: 0, row: 1, label: L('Prompt x', 'Prompt x'), value: '"2 + 3 = ?"', note: L('One prompt, k samples.', 'Un prompt, k muestras.') },
+    { id: 'pol', kind: 'model', col: 1, row: 1, label: L('Policy π_θ', 'Política π_θ'), value: 'k = 4 samples', note: L('The model being trained; it writes the answers during training (online).', 'El modelo que se entrena; escribe las respuestas durante el entrenamiento (online).') },
+    { id: 'grp', kind: 'data', col: 2, row: 1, label: L('k answers', 'k respuestas'), value: '"5" "6" "5" "5"', note: L('Sampled from the current policy, with their sequence log-probabilities stored.', 'Generadas por la política actual, con sus log-probabilidades de secuencia guardadas.') },
+    { id: 'rw', kind: 'verifier', col: 3, row: 0, label: L('Verifier / reward', 'Verificador / recompensa'), value: 'r = [1, 0, 1, 1]', note: L('Any scalar reward. With a reward model, RLHF implementations subtract β·KL to the frozen reference here.', 'Cualquier recompensa escalar. Con un modelo de recompensa, las implementaciones de RLHF restan aquí β·KL respecto a la referencia congelada.') },
+    { id: 'base', kind: 'op', col: 4, row: 0, label: L('LOO baseline', 'Base LOO'), value: 'b = [0.67, 1, 0.67, 0.67]', note: L('Each answer\'s baseline is the mean reward of the others, so an answer never judges itself.', 'La línea base de cada respuesta es la recompensa media de las demás, así que ninguna respuesta se juzga a sí misma.') },
+    { id: 'adv', kind: 'op', col: 5, row: 1, label: L('Advantage r − b', 'Ventaja r − b'), value: '[+0.33, −1, +0.33, +0.33]', note: L('No division by the standard deviation, unlike GRPO.', 'Sin dividir por la desviación típica, a diferencia de GRPO.') },
+    { id: 'loss', kind: 'loss', col: 6, row: 1, label: L('REINFORCE loss', 'Pérdida REINFORCE'), value: 'L = −mean(Â·log π)', note: L('Each answer\'s whole log-probability is scaled by its advantage.', 'La log-probabilidad completa de cada respuesta se escala por su ventaja.') },
+    { id: 'upd', kind: 'update', col: 6, row: 0, label: L('Backprop θ', 'Backprop de θ'), value: 'θ updated', note: L('Only the policy trains; no critic in memory.', 'Solo se entrena la política; ningún crítico en memoria.') },
+  ],
+  edges: [
+    { from: 'x', to: 'pol' }, { from: 'pol', to: 'grp', label: L('k samples', 'k muestras') }, { from: 'grp', to: 'rw', label: L('score', 'puntúa') },
+    { from: 'rw', to: 'base', label: C('r_j') }, { from: 'base', to: 'adv', label: C('b_i') }, { from: 'adv', to: 'loss', label: C('Â_i') },
+    { from: 'loss', to: 'upd', label: C('∇L') }, { from: 'upd', to: 'pol', label: L('new θ', 'nuevo θ') },
+  ],
+  steps: [
+    { nodes: ['grp', 'x', 'pol'], title: L('Sample k answers', 'Genera k respuestas'), text: L('Same sampling as GRPO.', 'El mismo muestreo que GRPO.'), calc: ['y_1 … y_k ~ π_θ(· | x),  k = 4', 'answers = ["5", "6", "5", "5"]'] },
+    { nodes: ['rw', 'grp'], title: L('Score every answer', 'Puntúa cada respuesta'), text: L('One scalar per whole answer.', 'Un escalar por respuesta completa.'), calc: ['r = [1, 0, 1, 1]'] },
+    { nodes: ['base', 'rw'], title: L('Leave-one-out baseline', 'Línea base leave-one-out'), text: L('Mean of the other k − 1 rewards.', 'Media de las otras k − 1 recompensas.'), calc: ['b_i = (Σ_j r_j − r_i) / (k − 1)', 'b_1 = (3 − 1) / 3 = 0.67,  b_2 = (3 − 0) / 3 = 1.00'] },
+    { nodes: ['adv', 'base'], title: L('Advantage', 'Ventaja'), text: L('Equal to k/(k−1) times the gap to the plain mean, so it is unbiased without a std term.', 'Igual a k/(k−1) veces la distancia a la media simple, así que es insesgada sin término de desviación.'), calc: ['Â_i = r_i − b_i = [+0.33, −1.00, +0.33, +0.33]', 'check: 4/3 × (1 − 0.75) = 0.33,  4/3 × (0 − 0.75) = −1.00'] },
+    { nodes: ['loss', 'adv'], title: L('REINFORCE loss', 'Pérdida REINFORCE'), text: L('The whole answer is one action: no per-token ratio and no critic.', 'La respuesta entera es una acción: sin ratio por token y sin crítico.'), calc: ['L = −(1/k) Σ_i Â_i · log π_θ(y_i | x)'] },
+    { nodes: ['upd', 'loss', 'pol'], title: L('Update only the policy', 'Actualiza solo la política'), text: L('Correct answers are pushed up a little, the wrong one is pushed down hard; then sample again.', 'Las respuestas correctas suben un poco y la errónea baja mucho; después se vuelve a muestrear.'), calc: ['θ ← θ − η · ∇_θ L'] },
+  ],
+};
+
 /** Map id → its step-through pipelines (only maps that have some). */
-export const pipelinesByMap: Record<string, Pipeline[]> = { posttrain: [sft, rm, rlhf, rlvr, grpo] };
+export const pipelinesByMap: Record<string, Pipeline[]> = { posttrain: [sft, rm, dpo, rlhf, rlvr, grpo, rloo] };

@@ -21,7 +21,7 @@ function sample(d: string): { x: number; y: number }[] {
 }
 
 describe('training pipelines', () => {
-  it('exist for the post-training map', () => expect(pipelinesByMap.posttrain.map((p) => p.id)).toEqual(['sft', 'rm', 'rlhf', 'rlvr', 'grpo']));
+  it('exist for the post-training map', () => expect(pipelinesByMap.posttrain.map((p) => p.id)).toEqual(['sft', 'rm', 'dpo', 'rlhf', 'rlvr', 'grpo', 'rloo']));
   for (const p of all) {
     it(`${p.id}: references, bilingual text, one card per cell`, () => {
       const ids = new Set(p.nodes.map((n) => n.id));
