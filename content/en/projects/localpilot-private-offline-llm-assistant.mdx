@@ -3,7 +3,7 @@ title: "LocalPilot: Private Offline AI Assistant on a Local LLM with Citations"
 date: 2026-12-07
 lastmod: 2026-12-08
 cover: /images/portfolio/localpilot-cover.jpg
-coverVideo: /videos/covers/localpilot-live.mp4
+coverVideo: /videos/covers/localpilot-window.mp4
 coverAlt: "LocalPilot cover, a generated photo of a laptop on a maintenance workbench in a bright factory with a hard hat, a binder and a wrench; the laptop shows the real LocalPilot screen where the question about fault F12 on the conveyor is answered with a source number and the line Cites CV-200 Belt Conveyor, p. 5. Text: Offline LLM, RAG. LocalPilot. A private assistant that answers from your manuals and cites the page. Qwen2.5 1.5B on a laptop CPU. 27 of 30 cite the right page. 6 of 6 unknowns: not found"
 summary: "A technician needs the torque, the fault code or the oil grade now, and the manuals must not leave the site. LocalPilot is a maintenance assistant that runs entirely on the local machine: retrieval finds the right manual pages and a 1.5B model (Qwen2.5 on llama.cpp, CPU only) writes the answer. A grammar forces every statement to end with its source page, so each answer can be checked. When the manuals do not hold the answer, it says so instead of guessing. Notes become structured work orders that are saved only after a person confirms. In a 36-question test with no network, 27 of 30 answers were correct and cited the right page, up from 3 of 30 without the grammar, and all 6 unanswerable questions got \"not found\"."
 description: "Offline RAG assistant on a local LLM: Qwen2.5 1.5B Q4_K_M on llama.cpp, bge-small retrieval, grammar-forced citations, not-found answers, confirmed work orders, FastAPI and React."

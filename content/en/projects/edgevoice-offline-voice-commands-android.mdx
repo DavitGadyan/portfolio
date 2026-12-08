@@ -3,7 +3,7 @@ title: "EdgeVoice: Offline Voice Commands on Android, Whisper, Qualcomm NPU"
 date: 2026-12-07
 lastmod: 2026-12-08
 cover: /images/portfolio/edgevoice-cover.jpg
-coverVideo: /videos/covers/edgevoice-npu.mp4
+coverVideo: /videos/covers/edgevoice-window.mp4
 coverAlt: "EdgeVoice cover, a generated photo of an Android phone clamped to a packaging machine in a bright factory; the phone shows the real EdgeVoice app as recorded on the Android emulator, with the transcript of Start recording, Stop the process waiting for a spoken yes, and Yes, confirm. Text: Offline speech, Android. EdgeVoice. Voice commands that work with no network and never act on a guess. Whisper INT8: 61.5 MB, 5.5% WER. 24 of 24 test commands recognised. Qualcomm Snapdragon NPU: 21 ms"
 summary: "People who run machines have their hands full and often no network. EdgeVoice is an offline voice-command component for equipment: Silero VAD cuts the speech, Whisper tiny.en transcribes it on ONNX Runtime and a fixed command grammar decides what to do. A dangerous command needs a spoken \"yes\" within 10 seconds, and unclear speech does nothing. I built an Android app in Kotlin and a browser version on the same pipeline, and quantised the model to INT8: 61.5 MB instead of 230.9 MB, 5.5% word error rate against 5.1%, and the final transcript arrives in 797 ms instead of 1,387 ms. On a Galaxy S24 NPU, profiled through Qualcomm AI Hub, the encoder runs in 21 ms with every operator on the NPU."
 description: "Offline voice commands for equipment: Silero VAD, Whisper tiny.en on ONNX Runtime, INT8 quantisation, Kotlin Android app, QNN on a Snapdragon NPU, spoken confirmation step."

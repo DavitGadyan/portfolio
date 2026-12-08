@@ -3,7 +3,7 @@ title: "SentinelEdge: Offline Safety Camera AI with YOLO, Zones and Alerts"
 date: 2026-12-07
 lastmod: 2026-12-08
 cover: /images/portfolio/sentineledge-cover.jpg
-coverVideo: /videos/covers/sentineledge-live.mp4
+coverVideo: /videos/covers/sentineledge-window.mp4
 coverAlt: "SentinelEdge cover, a generated photo of a bright warehouse desk with a monitor, a small fanless edge computer and a dome camera; the monitor shows the real SentinelEdge dashboard with tracked people, a restricted forklift lane, a tripwire, occupancy counts and the event list. Text: Edge video analytics, offline. SentinelEdge. Safety camera rules that keep working without internet. Zones, tripwires, dwell, occupancy. 2 streams, 124 ms on a laptop CPU. 416 px keeps 86% of 640 px mAP"
 summary: "Warehouses and workshops need a safety alert even when the internet link is down, on cheap hardware, and one alert per person instead of one per video frame. SentinelEdge is an offline video analytics system: a local agent reads each camera, detects people and vehicles with YOLO26n, tracks them and raises events for restricted-zone intrusion, tripwire crossing, dwell time and occupancy limits. Events and snapshots stay in SQLite on site, and a FastAPI service with a React dashboard shows the live feed, a zone editor and the event log. I measured the model at 320, 416 and 640 px: 416 px keeps 86% of the accuracy at 46% of the latency, so two camera streams run on one laptop CPU at 124 ms per frame."
 description: "Offline edge video analytics: YOLO26n on ONNX Runtime, tracking, zone, tripwire, dwell and occupancy rules, SQLite events, FastAPI and React dashboard, Jetson and Pi deploy scripts."

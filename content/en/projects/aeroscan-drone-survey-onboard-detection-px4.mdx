@@ -3,7 +3,7 @@ title: "AeroScan: Drone Survey AI Companion with PX4, Detection and Geotags"
 date: 2026-12-07
 lastmod: 2026-12-08
 cover: /images/portfolio/aeroscan-cover.jpg
-coverVideo: /videos/covers/aeroscan-live.mp4
+coverVideo: /videos/covers/aeroscan-window.mp4
 coverAlt: "AeroScan cover, a generated photo of a rugged laptop, a small survey drone and a controller on a table in a logistics yard; the laptop shows the real AeroScan ground station with the survey plan, the flown track and detection pins over a car park, the downlink camera and the telemetry. Text: Drone survey, onboard AI. AeroScan. Onboard detection that geotags what it sees and never flies the drone. PX4 SITL, MAVSDK, YOLO26n. Geotag error 0.23 m median, in sim. Stores offline, syncs on link-up"
 summary: "A survey drone is only useful if every detection lands in the right place on the map, even when the radio link drops, and if the AI can never touch the flight. AeroScan is the onboard software for that, built against the real PX4 autopilot in simulation. The companion computer uploads the survey, detects vehicles and people with YOLO26n on ONNX Runtime and geotags each detection with the drone's pose interpolated at the frame's timestamp. Events are stored on board and synced when the link returns, and people are pixelated. An offline ground station shows the plan, the track and the detections. Median geotag error is 0.23 m, and a camera clock that lags by half a second raises it to 1.57 m."
 description: "Drone survey companion computer: PX4 SITL, MAVSDK, YOLO26n on ONNX Runtime, pose-interpolated geotagging, store-and-forward sync, privacy pixelation, offline ground station in React."
