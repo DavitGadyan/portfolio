@@ -12,7 +12,7 @@ const ALIASES: [RegExp, LogoId][] = [
   [/openai|gpt(?!q)|whisper|dall/i, 'openai'], [/claude code/i, 'claudecode'], [/claude|anthropic/i, 'claude'], [/gemini/i, 'gemini'], [/\bgrok\b/i, 'grok'], [/cohere/i, 'cohere'], [/bedrock/i, 'bedrock'],
   [/kubernetes|\bk8s\b|\beks\b/i, 'kubernetes'], [/azure (ai|openai)/i, 'azureai'], [/\bazure\b/i, 'azure'], [/docker/i, 'docker'], [/textract/i, 'textract'],
   [/\baws\b|\bec2\b|\bs3\b|\blambda\b|sagemaker|\brds\b|cloudfront/i, 'aws'], [/\bgcp\b|google cloud|cloud run|vertex|app engine/i, 'gcp'], [/vercel/i, 'vercel'],
-  [/linux|ubuntu/i, 'linux'], [/raspberry/i, 'raspberrypi'], [/github/i, 'github'], [/gitlab/i, 'gitlab'], [/bitbucket/i, 'bitbucket'], [/figma/i, 'figma'], [/stripe/i, 'stripe'], [/hipaa/i, 'hipaa'],
+  [/linux|ubuntu/i, 'linux'], [/raspberry/i, 'raspberrypi'], [/qualcomm|snapdragon|\bqnn\b/i, 'qualcomm'], [/github/i, 'github'], [/gitlab/i, 'gitlab'], [/bitbucket/i, 'bitbucket'], [/figma/i, 'figma'], [/stripe/i, 'stripe'], [/hipaa/i, 'hipaa'],
   [/gdpr|rgpd/i, 'gdpr'], [/soc ?2/i, 'soc2'], [/\bga4\b|google analytics/i, 'ga4'], [/tag manager|\bgtm\b/i, 'gtm'], [/search console/i, 'gsc'],
   [/google ads/i, 'adsconv'], [/facebook|meta ads/i, 'facebook'], [/instagram/i, 'instagram'], [/tiktok/i, 'tiktok'], [/youtube/i, 'youtube'],
   [/linkedin/i, 'linkedin'], [/binance/i, 'binance'], [/bybit/i, 'bybit'], [/interactive brokers|\bibkr\b/i, 'ibkr'], [/tradingview/i, 'tradingview'],

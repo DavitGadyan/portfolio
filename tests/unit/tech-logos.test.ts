@@ -42,6 +42,7 @@ describe('project stack chips', () => {
     expect(techLogo('Claude via the Anthropic SDK (opus-5-5, haiku-5-5); Claude in Microsoft Foundry for prod')?.label).toBe('Claude');
     expect(techLogo('Python 3.12, FastAPI, SQLAlchemy (async), Alembic')?.label).toBe('FastAPI');
     expect(techLogo('TensorRT (NVIDIA Jetson)')?.label).toBe('NVIDIA');
+    expect(techLogo('Qualcomm QNN execution provider (Snapdragon NPU)')?.label).toBe('Qualcomm');
     expect(techLogo('Vector store (pgvector on Postgres)')?.label).toBe('PostgreSQL'); // nothing known in the lead: the whole text decides
   });
 

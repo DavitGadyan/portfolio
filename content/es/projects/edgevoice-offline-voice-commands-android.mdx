@@ -1,13 +1,13 @@
 ---
-title: "EdgeVoice: comandos de voz sin conexión en Android con Whisper e INT8"
-coverAlt: "Portada de EdgeVoice, una foto generada de un teléfono Android sujeto a una máquina de envasado en una fábrica luminosa; el teléfono muestra la app real de EdgeVoice grabada en el emulador de Android, con la transcripción de Start recording, Stop the process a la espera de un sí hablado y Yes, confirm. Texto: Offline speech, Android. EdgeVoice. Voice commands that work with no network and never act on a guess. Whisper INT8: 61.5 MB, 5.5% WER. 24 of 24 test commands recognised. Galaxy S24 NPU: encoder in 21 ms"
+title: "EdgeVoice: comandos de voz sin red en Android, Whisper y NPU Qualcomm"
+coverAlt: "Portada de EdgeVoice, una foto generada de un teléfono Android sujeto a una máquina de envasado en una fábrica luminosa; el teléfono muestra la app real de EdgeVoice grabada en el emulador de Android, con la transcripción de Start recording, Stop the process a la espera de un sí hablado y Yes, confirm. Texto: Offline speech, Android. EdgeVoice. Voice commands that work with no network and never act on a guess. Whisper INT8: 61.5 MB, 5.5% WER. 24 of 24 test commands recognised. Qualcomm Snapdragon NPU: 21 ms"
 summary: "Quien maneja máquinas tiene las manos ocupadas y a menudo no tiene red. EdgeVoice es un componente de comandos de voz sin conexión para equipos: Silero VAD recorta la voz, Whisper tiny.en la transcribe en ONNX Runtime y una gramática fija de comandos decide qué hacer. Un comando peligroso necesita un \"sí\" hablado en 10 segundos, y la voz poco clara no hace nada. Construí una app Android en Kotlin y una versión de navegador sobre la misma canalización, y cuanticé el modelo a INT8: 61,5 MB en lugar de 230,9 MB, 5,5 % de tasa de error de palabras frente a 5,1 %, y la transcripción final llega en 797 ms en lugar de 1.387 ms. En la NPU de un Galaxy S24, perfilada con Qualcomm AI Hub, el codificador tarda 21 ms con todos los operadores en la NPU."
 description: "Comandos de voz sin conexión para equipos: Silero VAD, Whisper tiny.en en ONNX Runtime, cuantización INT8, app Android en Kotlin, QNN en una NPU Snapdragon y confirmación hablada."
 outcomes:
   - "El control por voz funciona sin red: la detección de voz, la transcripción y la decisión del comando se ejecutan en el dispositivo, y el audio nunca sale de él."
   - "Una palabra mal entendida no puede parar una máquina: un comando solo se ejecuta con una coincidencia clara, uno peligroso necesita además un \"sí\" hablado en 10 segundos, y en la prueba 16 de 16 frases ajenas no provocaron ninguna acción mientras se reconocían los 24 clips de comandos."
   - "El modelo ocupa la cuarta parte y responde antes: INT8 lleva Whisper de 230,9 MB a 61,5 MB, y la transcripción final llega 797 ms después de que la persona deja de hablar en lugar de 1.387 ms, a cambio de 0,4 puntos de tasa de error de palabras (5,5 % frente a 5,1 %)."
-  - "El chip de IA del teléfono puede ejecutarlo: en un Galaxy S24, perfilado con Qualcomm AI Hub, todos los operadores del codificador y del decodificador se ejecutaron en la NPU, con 21,2 ms para el codificador y 1,9 ms por token decodificado."
+  - "El chip de IA del teléfono puede ejecutarlo: en un Samsung Galaxy S24 con Qualcomm Snapdragon 8 Gen 3, probado con Qualcomm AI Hub, todos los operadores del codificador y del decodificador se ejecutaron en la NPU, con 21,2 ms para el codificador y 1,9 ms por token decodificado."
 metrics:
   - label: "Tamaño del modelo Whisper tras INT8"
     before: "230,9 MB"
@@ -17,7 +17,7 @@ metrics:
     value: "797 ms"
   - label: "Acciones ante 16 frases ajenas"
     value: "0"
-  - label: "Codificador en la NPU de un Galaxy S24"
+  - label: "Codificador en una NPU Qualcomm Snapdragon"
     value: "21,2 ms"
 ---
 
@@ -55,7 +55,9 @@ La app reproduce clips de voz de prueba por el mismo camino que el micrófono: d
 
 ![Tabla de streaming por tamaño de bloque y detección de voz: con bloques de 320 ms y detección de voz activa, el modelo FP32 da su transcripción final en 1387 ms de mediana (2745 ms de p95) con un factor de tiempo real de 1,031, y el modelo INT8 en 797 ms de mediana (1514 ms de p95) con 0,592; también figuran las filas de bloques de 160 ms y 640 ms y de detección de voz desactivada](/images/portfolio/edgevoice-streaming.jpg)
 
-**El camino de la NPU Snapdragon, demostrado con un perfil.** Que un modelo cargue con el proveedor de Qualcomm no demuestra que se ejecute en la NPU. Compilé y perfilé los mismos ficheros ONNX en un Samsung Galaxy S24 alojado (Snapdragon 8 Gen 3) mediante Qualcomm AI Hub, y el registro guarda qué unidad ejecutó cada operador: 113 de 113 en el codificador y 192 de 192 en el decodificador se ejecutaron en la NPU. La app Android tiene una variante de compilación para este camino.
+**Probado en una NPU Qualcomm Snapdragon.** Que un modelo cargue con el proveedor de Qualcomm no demuestra que se ejecute en la NPU. Compilé y perfilé los mismos ficheros ONNX en un Samsung Galaxy S24 (Qualcomm Snapdragon 8 Gen 3) mediante Qualcomm AI Hub, con ONNX Runtime y el proveedor de ejecución QNN. El registro guarda qué unidad ejecutó cada operador: 113 de 113 en el codificador y 192 de 192 en el decodificador se ejecutaron en la NPU. La app Android tiene una variante de compilación para este camino.
+
+![Qualcomm AI Hub Workbench, Recent Jobs, en el proyecto de David Gadyan: seis trabajos completados, cada uno con una marca verde, su ID y su duración: los trabajos de compilación edgevoice-encoder y edgevoice-decoder, y los trabajos edgevoice-encoder-profile y edgevoice-decoder-profile que ejecutaron los modelos compilados en el dispositivo](/images/portfolio/edgevoice-qualcomm-ai-hub.jpg)
 
 ## Resultados
 
@@ -72,8 +74,8 @@ Medido en la máquina de desarrollo (Intel Core i5-1038NG7, ONNX Runtime en CPU,
 | Factor de tiempo real en streaming | 0,59 con INT8, 1,03 con FP32 (FP32 no llega a tiempo real en esta CPU) |
 | Clips de comandos reconocidos | **24 / 24**, cuatro voces sintéticas |
 | Frases ajenas que provocaron una acción | **0 / 16** |
-| NPU del Galaxy S24, codificador (ventana de 30 s) | **21,2 ms** de mediana, 100 ejecuciones, 100 % de los operadores en la NPU |
-| NPU del Galaxy S24, decodificador | **1,9 ms** por token, 100 % de los operadores en la NPU |
+| NPU Qualcomm Snapdragon (Galaxy S24), codificador, ventana de 30 s | **21,2 ms** de mediana, 100 ejecuciones, 100 % de los operadores en la NPU |
+| NPU Qualcomm Snapdragon (Galaxy S24), decodificador | **1,9 ms** por token, 100 % de los operadores en la NPU |
 
 ## Límites, dichos con claridad
 

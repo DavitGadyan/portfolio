@@ -13,7 +13,7 @@ export const logos = {
   azuresql: ['azure-sql-server.png', 'Azure SQL'], mssql: ['sql-server.png', 'SQL Server'], pandas: ['pandas.png', 'pandas'], numpy: ['numpy.png', 'NumPy'],
   scipy: ['scipy.png', 'SciPy'], sklearn: ['scikitlearn.png', 'scikit-learn'], xgboost: ['xgboost.png', 'XGBoost'], r: ['r.png', 'R'],
   kubernetes: ['kubernetes.png', 'Kubernetes'], aws: ['aws.png', 'AWS', 1.15], eks: ['eks-anywhere.png', 'EKS Anywhere'], gcp: ['gcp.png', 'Google Cloud'],
-  azure: ['azure.png', 'Azure'], vercel: ['vercel.svg', 'Vercel'], linux: ['linux.png', 'Linux'], raspberrypi: ['raspberry-pi.png', 'Raspberry Pi'], namecheap: ['namecheap.png', 'Namecheap', 1.3],
+  azure: ['azure.png', 'Azure'], vercel: ['vercel.svg', 'Vercel'], linux: ['linux.png', 'Linux'], raspberrypi: ['raspberry-pi.png', 'Raspberry Pi'], qualcomm: ['qualcomm.svg', 'Qualcomm'], namecheap: ['namecheap.png', 'Namecheap', 1.3],
   kali: ['kali-linux.svg', 'Kali Linux'], owasp: ['owasp.svg', 'OWASP'], burp: ['burp-suite.svg', 'Burp Suite'], wireshark: ['wireshark.svg', 'Wireshark'],
   metasploit: ['metasploit.svg', 'Metasploit'], gdpr: ['gdpr.png', 'GDPR'], hipaa: ['hipaa.png', 'HIPAA'], soc2: ['soc-2.png', 'SOC 2'],
   ga4: ['ga4.svg', 'GA4'], gtm: ['gtm.svg', 'Tag Manager'], gsc: ['search-console.svg', 'Search Console'], adsconv: ['google-ads-conversions.png', 'Google Ads Conversion Optimization'],
