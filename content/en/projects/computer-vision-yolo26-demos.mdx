@@ -1,12 +1,12 @@
 ---
-title: "Computer Vision with YOLO26/27: Three Edge-Ready Demos"
+title: "Computer Vision with YOLO26/27: Fitness, Smart Parking, Robot Safety"
 date: 2026-10-31
 lastmod: 2026-10-31
 cover: /images/portfolio/yolo26-cover.jpg
 coverVideo: /videos/covers/yolo26.mp4
 coverAlt: "Robot cell safety monitor: a worker next to a UR10 robot arm with pose keypoints, floor zones and a red PROTECTIVE STOP banner"
-summary: "Three production-style computer-vision demos on Ultralytics YOLO26, all running in real time on a laptop CPU: an AI workout monitor that counts reps and gives form cues from pose estimation, a drone parking-occupancy system on oriented bounding boxes with drift compensation, and a human-robot safety monitor that combines pose with open-vocabulary segmentation. Each one exports to Raspberry Pi, the Pi AI Camera, Jetson or mobile."
-description: "Three YOLO26 computer-vision demos: pose-based rep counting, drone parking occupancy with oriented boxes, and human-robot safety monitoring. Real time on CPU, edge exports."
+summary: "Three production-style computer-vision systems on Ultralytics YOLO26, all running in real time on a laptop CPU: an AI workout monitor that counts reps and gives form cues from pose estimation, a drone parking-occupancy system on oriented bounding boxes with drift compensation, and a human-robot safety monitor that combines pose with open-vocabulary segmentation. Each one exports to Raspberry Pi, the Pi AI Camera, Jetson or mobile."
+description: "Three YOLO26 computer-vision systems: pose-based rep counting, drone parking occupancy with oriented boxes, and human-robot safety monitoring. Real time on CPU, edge exports."
 categories:
   - computer-vision
   - data-science-ml
@@ -72,7 +72,7 @@ YOLO26-pose gives 17 keypoints per person in one pass and ByteTrack keeps a stab
 
 Rep counting, auto-detected exercises and live cues (25 s):
 
-<Video src="/videos/yolo-workout-monitoring.mp4" poster="/videos/yolo-workout-monitoring.jpg" title="AI workout monitor demo" />
+<Video src="/videos/yolo-workout-monitoring.mp4" poster="/videos/yolo-workout-monitoring.jpg" title="AI workout monitor" />
 
 ### Drone smart parking: slot occupancy from aerial video
 
@@ -82,7 +82,7 @@ Top-down cars are rotated and densely packed, which defeats axis-aligned detecto
 
 Drone pass with the live dashboard (20 s):
 
-<Video src="/videos/yolo-drone-parking-edge.mp4" poster="/videos/yolo-drone-parking-edge.jpg" title="Drone smart parking demo" ratio="1280/572" />
+<Video src="/videos/yolo-drone-parking-edge.mp4" poster="/videos/yolo-drone-parking-edge.jpg" title="Drone smart parking" ratio="1280/572" />
 
 ### Robot cell safety monitor: human-robot separation
 
@@ -92,12 +92,12 @@ Laser scanners only see an ankle-height slice; this monitor adds hand-level awar
 
 UR10 cell going SAFE → STOP → SLOW → STOP → SAFE, then a cobot assembly line (24 s):
 
-<Video src="/videos/yolo-robot-cell-safety.mp4" poster="/videos/yolo-robot-cell-safety.jpg" title="Robot cell safety monitor demo" ratio="1280/572" />
+<Video src="/videos/yolo-robot-cell-safety.mp4" poster="/videos/yolo-robot-cell-safety.jpg" title="Robot cell safety monitor" ratio="1280/572" />
 
 ## How it was delivered
 
-The three projects share one small toolkit (video I/O, drawing, registration, zones and a training script), so a new demo is mostly a run script and a YAML file. YOLO26 is NMS-free end to end, which is what makes the exported graphs clean enough for NPUs: the parking model was exported and benchmarked to ONNX, NCNN (Raspberry Pi 4/5) and OpenVINO (Intel IPCs), packaged for the Sony IMX500 on the Raspberry Pi AI Camera, with a TensorRT FP16 path for Jetson. The workout monitor exports to TFLite, CoreML and NCNN for on-device mobile apps, so video never leaves the phone. Frame rates were measured on an i9 laptop CPU while two training jobs shared the same CPU: about 15 FPS for the workout monitor at 1280×720, 5.5 FPS for parking at 1024 px including stabilisation and dashboard, and about 9 FPS for the safety monitor running two models per frame.
+The three projects share one small toolkit (video I/O, drawing, registration, zones and a training script), so a new use case is mostly a run script and a YAML file. YOLO26 is NMS-free end to end, which is what makes the exported graphs clean enough for NPUs: the parking model was exported and benchmarked to ONNX, NCNN (Raspberry Pi 4/5) and OpenVINO (Intel IPCs), packaged for the Sony IMX500 on the Raspberry Pi AI Camera, with a TensorRT FP16 path for Jetson. The workout monitor exports to TFLite, CoreML and NCNN for on-device mobile apps, so video never leaves the phone. Frame rates were measured on an i9 laptop CPU while two training jobs shared the same CPU: about 15 FPS for the workout monitor at 1280×720, 5.5 FPS for parking at 1024 px including stabilisation and dashboard, and about 9 FPS for the safety monitor running two models per frame.
 
 ## Outcome
 
-Three working demos with annotated videos, per-session JSON reports and edge export paths, published with the code on GitHub. Each one is a configuration change away from a new use case: another exercise is one rule entry, another parking lot is a slot file and a reference frame, another robot cell is a YAML with prompts, thresholds and floor polygons. The demo clips are short excerpts of public YouTube videos used for technical demonstration.
+Three working systems with annotated videos, per-session JSON reports and edge export paths, published with the code on GitHub. Each one is a configuration change away from a new use case: another exercise is one rule entry, another parking lot is a slot file and a reference frame, another robot cell is a YAML with prompts, thresholds and floor polygons. The demo clips are short excerpts of public YouTube videos used for technical demonstration.

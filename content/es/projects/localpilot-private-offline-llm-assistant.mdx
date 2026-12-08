@@ -1,0 +1,69 @@
+---
+title: "LocalPilot: asistente de IA privado y sin conexión con un LLM local"
+coverAlt: "Portada de LocalPilot, una foto generada de un portátil sobre un banco de mantenimiento en una fábrica luminosa, con un casco, un archivador y una llave de carraca; el portátil muestra la pantalla real de LocalPilot, donde la pregunta sobre el fallo F12 de la cinta se responde con un número de fuente y la línea Cites CV-200 Belt Conveyor, p. 5. Texto: Offline LLM, RAG. LocalPilot. A private assistant that answers from your manuals and cites the page. Qwen2.5 1.5B on a laptop CPU. 27 of 30 cite the right page. 6 of 6 unknowns: not found"
+summary: "Un técnico necesita el par de apriete, el código de fallo o el tipo de aceite ahora, y los manuales no pueden salir de la instalación. LocalPilot es un asistente de mantenimiento que funciona por completo en la máquina local: la recuperación encuentra las páginas correctas del manual y un modelo de 1.5B (Qwen2.5 sobre llama.cpp, solo CPU) redacta la respuesta. Una gramática obliga a que cada afirmación termine con su página de origen, de modo que cada respuesta se puede comprobar. Cuando los manuales no contienen la respuesta, lo dice en lugar de inventar. Las notas se convierten en órdenes de trabajo estructuradas que solo se guardan cuando una persona confirma. En una prueba de 36 preguntas sin red, 27 de 30 respuestas fueron correctas y citaron la página correcta, frente a 3 de 30 sin la gramática, y las 6 preguntas sin respuesta recibieron un \"no encontrado\"."
+description: "Asistente RAG sin conexión con un LLM local: Qwen2.5 1.5B Q4_K_M en llama.cpp, recuperación con bge-small, citas forzadas por gramática, órdenes de trabajo confirmadas."
+outcomes:
+  - "Las respuestas se pueden comprobar en lugar de creer: cada afirmación termina con la página del manual de la que procede, y la página correcta se citó en 27 de 30 respuestas, frente a 3 de 30 antes de la gramática de citas."
+  - "Dice \"no encontrado\" en lugar de inventar un procedimiento: las 6 preguntas que los manuales no pueden responder recibieron \"I could not find that in the local documents\", con cero respuestas inventadas."
+  - "Nada sale de la instalación: la recuperación, el modelo de lenguaje y la entrada de voz funcionan en la CPU de un portátil con 2,6 GB de memoria, y toda la evaluación se ejecutó en un contenedor sin red."
+  - "El asistente redacta y una persona decide: la nota de un técnico se convierte en una orden de trabajo estructurada, que solo se guarda cuando alguien pulsa confirmar en un plazo de 5 minutos."
+metrics:
+  - label: "Respuestas que citan la página correcta"
+    before: "3 / 30"
+    value: "27 / 30"
+  - label: "Respuestas correctas en 30 preguntas"
+    before: "86,7 %"
+    value: "90 %"
+  - label: "Respuestas inventadas, 6 sin respuesta"
+    value: "0"
+  - label: "Tiempo mediano de respuesta, CPU portátil"
+    value: "9,5 s"
+---
+
+## El problema
+
+El conocimiento de mantenimiento vive en manuales en PDF que nadie tiene tiempo de buscar. Un chatbot en la nube no es una opción en muchas instalaciones: los documentos son confidenciales, la red está restringida, y un asistente que se inventa un par de apriete o un paso de bloqueo es peor que no tener asistente. La versión útil funciona en la máquina que ya está ahí, muestra de dónde sale cada afirmación y reconoce cuándo los manuales no tienen la respuesta.
+
+## Qué construí
+
+**Una recuperación que sabe cuándo no tiene nada.** Los manuales se indexan página a página con embeddings bge-small en ONNX Runtime, guardados en SQLite. Una pregunta trae las cuatro mejores páginas. Si la mejor página puntúa por debajo de un umbral, la respuesta es "I could not find that in the local documents" y el modelo de lenguaje ni siquiera se llama, lo que es a la vez más seguro y más rápido.
+
+![LocalPilot respondiendo a What does fault F12 on the conveyor mean: la cinta patina en el tambor motriz, hay que comprobar la tensión de la cinta en la sección 5, seguido del número de fuente 2 y de la línea Cites CV-200 Belt Conveyor, p. 5; a la derecha las cuatro páginas recuperadas del manual CV-200 Belt Conveyor con su puntuación de similitud, con la página 5 sobre la tensión de la cinta resaltada; la cabecera indica el modelo y el runtime: Qwen2.5 1.5B Instruct, llama.cpp, Q4_K_M, contexto 4096, local y listo](/images/portfolio/localpilot-cited-answer.jpg)
+
+**Un modelo pequeño obligado a citar.** La respuesta la escribe Qwen2.5 1.5B Instruct, cuantizado a Q4_K_M (1,1 GB) y ejecutado por llama.cpp en cuatro hilos de CPU. Si se le pide amablemente que cite sus fuentes, un modelo tan pequeño ignora la instrucción: citó la página correcta en 3 de 30 respuestas. Así que la cita ya no es una petición. Una gramática GBNF restringe la generación para que una afirmación solo pueda terminar con un número de fuente, o la respuesta sea la frase exacta de no encontrado. Ese único cambio llevó las citas a 27 de 30 y la precisión de las respuestas del 86,7 % al 90 %.
+
+![Una segunda pregunta, What is the warranty on the CV-200, respondida con I could not find that in the local documents y la nota Not in the local documents, debajo de la respuesta anterior con cita sobre el fallo F12](/images/portfolio/localpilot-not-found.jpg)
+
+**Órdenes de trabajo con una persona en el circuito.** Un técnico escribe o dicta una nota como "CV-200 line 2 belt slipping again at full load, F12 twice this shift". El modelo la convierte en una orden de trabajo con activo, problema, acción, prioridad y piezas. Una gramática de esquema JSON garantiza campos válidos, y no se guarda nada hasta que una persona confirma. Un borrador que no se confirma en 5 minutos caduca.
+
+![De nota a orden de trabajo: la nota del técnico a la izquierda y, a la derecha, la orden de trabajo redactada con activo CV-200 line 2, problema belt slipping, acción tension check, prioridad high, piezas new belt, redactada en 7621 ms, con los botones Confirm and save y Discard y los números de las órdenes de trabajo ya guardadas](/images/portfolio/localpilot-work-order.jpg)
+
+**Voz de entrada, resumen de turno de salida.** La entrada de voz usa faster-whisper tiny.en en la misma máquina. El asistente también puede resumir los últimos eventos del almacén local de eventos de [SentinelEdge](/es/portfolio/sentineledge-offline-safety-camera-edge-ai/) de la instalación para el relevo de turno.
+
+**Medido, no supuesto.** Un conjunto fijo de 30 preguntas con página de respuesta conocida y 6 preguntas que los manuales no pueden responder se ejecuta en un contenedor arrancado sin red. La interfaz muestra el tiempo de recuperación, el tiempo hasta el primer token, el tiempo de generación y la memoria de cada respuesta.
+
+![Medido con un conjunto fijo de preguntas: página correcta entre las 4 primeras 100 %, respuesta correcta 90 %, cita la página correcta 90 %, dice no encontrado cuando debe 100 %, primer token 7165 ms de mediana, generación 7,9 tokens por segundo; debajo, lo que se ejecuta en la máquina: el fichero GGUF de Qwen2.5 1.5B Instruct Q4_K_M de 1117,3 MB con su revisión de origen y su SHA-256, llama.cpp en 4 hilos de CPU, embeddings bge-small-en-v1.5, faster-whisper tiny.en y un índice de 46 páginas de 8 documentos](/images/portfolio/localpilot-evaluation.jpg)
+
+## Resultados
+
+Medido en la máquina de desarrollo: Intel Core i5-1038NG7, 4 hilos, Docker sin red.
+
+| Medida | Resultado |
+|---|---|
+| Página correcta entre las 4 recuperadas | **30 / 30** |
+| Respuesta correcta | **27 / 30** (90 %) |
+| La respuesta cita la página correcta | **27 / 30** (90 %), eran 3 / 30 sin la gramática |
+| "No encontrado" en preguntas sin respuesta | **6 / 6**, sin respuestas inventadas |
+| Tiempo de respuesta, de la recuperación al último token | **9,5 s** de mediana |
+| Tiempo hasta el primer token | 7,2 s de mediana |
+| Velocidad de generación con la gramática de citas | 7,9 tokens/s (14,6 sin ella) |
+| Memoria máxima con el modelo cargado | 2,6 GB |
+
+## El compromiso que elegí
+
+La gramática reduce la velocidad de generación más o menos a la mitad, de 14,6 a 7,9 tokens por segundo, porque cada token se comprueba contra las continuaciones permitidas. Las respuestas son cortas, así que el tiempo mediano de respuesta no cambió, y a un técnico le vale más una respuesta comprobable que una más rápida que podría ser inventada. Un modelo más grande citaría por sí solo, pero no cabría en la CPU de un portátil con 2,6 GB.
+
+## Límites, dichos con claridad
+
+Los tres manuales de equipos de la prueba (una cinta transportadora, una estación de carga de baterías de carretillas y un compresor de aire de tornillo rotativo) se escribieron para este proyecto y sus productos no existen; junto a ellos se indexan las guías de despliegue y las fichas de modelo del propio proyecto. Treinta preguntas son un conjunto pequeño. Los tiempos proceden de un portátil con aplicaciones de escritorio abiertas, así que varían: el mismo prompt tardó entre 16,8 s y 30,7 s en procesarse en la ejecución solo del modelo, y las capturas de arriba se tomaron con la máquina escasa de memoria, de modo que sus tiempos en vivo son más lentos que la mediana de la evaluación. Un modelo de 1.5B en Q4 todavía puede leer mal una tabla o mezclar dos datos, y por eso cada afirmación apunta a la página que hay que comprobar.

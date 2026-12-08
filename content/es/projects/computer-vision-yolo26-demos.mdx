@@ -1,8 +1,8 @@
 ---
-title: "Visión artificial con YOLO26/27: tres demos listas para edge"
+title: "Visión artificial con YOLO26/27: fitness, parking y seguridad robótica"
 coverAlt: "Monitor de seguridad en celda robótica: un operario junto a un brazo UR10 con puntos clave de pose, zonas de suelo y un cartel rojo de parada de protección"
-summary: "Tres demos de visión artificial de nivel producción sobre Ultralytics YOLO26, todas en tiempo real en la CPU de un portátil: un monitor de entrenamiento que cuenta repeticiones y corrige la técnica a partir de la estimación de pose, un sistema de ocupación de aparcamiento desde dron con cajas orientadas y compensación de deriva, y un monitor de seguridad persona-robot que combina pose con segmentación de vocabulario abierto. Cada una se exporta a Raspberry Pi, a la Pi AI Camera, a Jetson o a móvil."
-description: "Tres demos de visión artificial con YOLO26: conteo de repeticiones por pose, ocupación de aparcamiento desde dron con cajas orientadas y seguridad persona-robot. Tiempo real en CPU."
+summary: "Tres sistemas de visión artificial de nivel producción sobre Ultralytics YOLO26, todas en tiempo real en la CPU de un portátil: un monitor de entrenamiento que cuenta repeticiones y corrige la técnica a partir de la estimación de pose, un sistema de ocupación de aparcamiento desde dron con cajas orientadas y compensación de deriva, y un monitor de seguridad persona-robot que combina pose con segmentación de vocabulario abierto. Cada una se exporta a Raspberry Pi, a la Pi AI Camera, a Jetson o a móvil."
+description: "Tres sistemas de visión artificial con YOLO26: conteo de repeticiones por pose, ocupación de aparcamiento desde dron con cajas orientadas y seguridad persona-robot. Tiempo real en CPU."
 outcomes:
   - "Monitor de entrenamiento: repeticiones contadas con una cámara corriente, 4/4 flexiones y 7/7 sentadillas correctas en los clips de prueba, ejercicio detectado automáticamente, a unos 15 FPS en la CPU de un portátil."
   - "Aparcamiento desde dron: ocupación en vivo de 34 plazas en ángulo a partir de vídeo aéreo en lugar de sensores enterrados de 200–400 $ por plaza; la compensación de deriva redujo los falsos eventos de plaza de 32 a 3 en un clip de 35 segundos."
@@ -24,7 +24,7 @@ metrics:
 
 ## El problema
 
-Tres encargos que se repiten una y otra vez en visión artificial: las apps de fitness y los gimnasios conectados necesitan contar repeticiones y corregir la técnica con una cámara corriente, los operadores de aparcamientos quieren ocupación en vivo sin sensores enterrados de 200–400 $ por plaza, y las fábricas necesitan saber cuánto se acercan las personas a robots que ya no están enjaulados. Las tres demos se construyeron sobre el mismo kit de YOLO26, funcionan en tiempo real en la CPU de un portátil y se exportan a hardware edge barato.
+Tres encargos que se repiten una y otra vez en visión artificial: las apps de fitness y los gimnasios conectados necesitan contar repeticiones y corregir la técnica con una cámara corriente, los operadores de aparcamientos quieren ocupación en vivo sin sensores enterrados de 200–400 $ por plaza, y las fábricas necesitan saber cuánto se acercan las personas a robots que ya no están enjaulados. Los tres sistemas se construyeron sobre el mismo kit de YOLO26, funcionan en tiempo real en la CPU de un portátil y se exportan a hardware edge barato.
 
 ## Qué construí
 
@@ -36,17 +36,17 @@ YOLO26-pose devuelve 17 puntos clave por persona en una sola pasada y ByteTrack 
 
 Conteo de repeticiones, ejercicios detectados automáticamente y avisos en vivo (25 s):
 
-<Video src="/videos/yolo-workout-monitoring.mp4" poster="/videos/yolo-workout-monitoring.jpg" title="Demo del monitor de entrenamiento" />
+<Video src="/videos/yolo-workout-monitoring.mp4" poster="/videos/yolo-workout-monitoring.jpg" title="Monitor de entrenamiento" />
 
 ### Aparcamiento inteligente desde dron: ocupación de plazas en vídeo aéreo
 
 ![Vista de dron de un aparcamiento con cajas de vehículo rotadas, plazas libres en verde y un panel de ocupación en vivo](/images/portfolio/yolo26-parking-1.jpg)
 
-Vistos desde arriba, los coches están girados y muy juntos, algo que descoloca a los detectores de cajas alineadas, así que esta demo usa YOLO26-OBB, preentrenado con imágenes aéreas, para obtener cajas rotadas ajustadas. Una fila entera de plazas en ángulo son seis números en un archivo YAML. Las características ORB emparejadas con un fotograma de referencia y una homografía RANSAC reajustan el mapa de plazas cada pocos fotogramas, de modo que sigue al dron cuando deriva: sin ello, la desalineación produjo 32 falsos eventos de plaza en 35 segundos; con ello, 3. Un antirrebote asimétrico exige 1,5 s de evidencia antes de dar una plaza por libre y 0,3 s antes de darla por ocupada, porque un coche oscuro que pasa desapercibido en la sombra es mucho más frecuente que un coche fantasma. La ocupación usa la fracción de plaza cubierta en lugar de IoU, así que las furgonetas más grandes que la plaza también cuentan. El dispositivo publica unos pocos bytes de JSON por minuto.
+Vistos desde arriba, los coches están girados y muy juntos, algo que descoloca a los detectores de cajas alineadas, así que este sistema usa YOLO26-OBB, preentrenado con imágenes aéreas, para obtener cajas rotadas ajustadas. Una fila entera de plazas en ángulo son seis números en un archivo YAML. Las características ORB emparejadas con un fotograma de referencia y una homografía RANSAC reajustan el mapa de plazas cada pocos fotogramas, de modo que sigue al dron cuando deriva: sin ello, la desalineación produjo 32 falsos eventos de plaza en 35 segundos; con ello, 3. Un antirrebote asimétrico exige 1,5 s de evidencia antes de dar una plaza por libre y 0,3 s antes de darla por ocupada, porque un coche oscuro que pasa desapercibido en la sombra es mucho más frecuente que un coche fantasma. La ocupación usa la fracción de plaza cubierta en lugar de IoU, así que las furgonetas más grandes que la plaza también cuentan. El dispositivo publica unos pocos bytes de JSON por minuto.
 
 Pasada de dron con el panel en vivo (20 s):
 
-<Video src="/videos/yolo-drone-parking-edge.mp4" poster="/videos/yolo-drone-parking-edge.jpg" title="Demo de aparcamiento inteligente desde dron" ratio="1280/572" />
+<Video src="/videos/yolo-drone-parking-edge.mp4" poster="/videos/yolo-drone-parking-edge.jpg" title="Aparcamiento inteligente desde dron" ratio="1280/572" />
 
 ### Monitor de seguridad en celda robótica: separación persona-robot
 
@@ -56,12 +56,12 @@ Los escáneres láser solo ven una franja a la altura del tobillo; este monitor 
 
 Celda UR10 pasando por SAFE → STOP → SLOW → STOP → SAFE, y después una línea de montaje con cobots (24 s):
 
-<Video src="/videos/yolo-robot-cell-safety.mp4" poster="/videos/yolo-robot-cell-safety.jpg" title="Demo del monitor de seguridad en celda robótica" ratio="1280/572" />
+<Video src="/videos/yolo-robot-cell-safety.mp4" poster="/videos/yolo-robot-cell-safety.jpg" title="Monitor de seguridad en celda robótica" ratio="1280/572" />
 
 ## Cómo se entregó
 
-Los tres proyectos comparten un pequeño kit común (entrada y salida de vídeo, dibujo, registro, zonas y un script de entrenamiento), así que una demo nueva es sobre todo un script de ejecución y un archivo YAML. YOLO26 no necesita NMS de extremo a extremo, y eso es lo que deja los grafos exportados lo bastante limpios para las NPU: el modelo de aparcamiento se exportó y evaluó en ONNX, NCNN (Raspberry Pi 4/5) y OpenVINO (IPC Intel), se empaquetó para el Sony IMX500 de la Raspberry Pi AI Camera, y tiene una ruta TensorRT FP16 para Jetson. El monitor de entrenamiento se exporta a TFLite, CoreML y NCNN para apps móviles en el dispositivo, así que el vídeo nunca sale del teléfono. Las tasas de fotogramas se midieron en la CPU de un portátil i9 mientras dos entrenamientos compartían la misma CPU: unos 15 FPS para el monitor de entrenamiento a 1280×720, 5,5 FPS para el aparcamiento a 1024 px incluyendo estabilización y panel, y unos 9 FPS para el monitor de seguridad ejecutando dos modelos por fotograma.
+Los tres proyectos comparten un pequeño kit común (entrada y salida de vídeo, dibujo, registro, zonas y un script de entrenamiento), así que un caso de uso nuevo es sobre todo un script de ejecución y un archivo YAML. YOLO26 no necesita NMS de extremo a extremo, y eso es lo que deja los grafos exportados lo bastante limpios para las NPU: el modelo de aparcamiento se exportó y evaluó en ONNX, NCNN (Raspberry Pi 4/5) y OpenVINO (IPC Intel), se empaquetó para el Sony IMX500 de la Raspberry Pi AI Camera, y tiene una ruta TensorRT FP16 para Jetson. El monitor de entrenamiento se exporta a TFLite, CoreML y NCNN para apps móviles en el dispositivo, así que el vídeo nunca sale del teléfono. Las tasas de fotogramas se midieron en la CPU de un portátil i9 mientras dos entrenamientos compartían la misma CPU: unos 15 FPS para el monitor de entrenamiento a 1280×720, 5,5 FPS para el aparcamiento a 1024 px incluyendo estabilización y panel, y unos 9 FPS para el monitor de seguridad ejecutando dos modelos por fotograma.
 
 ## Resultado
 
-Tres demos funcionales con vídeos anotados, informes JSON por sesión y rutas de exportación a edge, publicadas junto con el código en GitHub. Cada una está a un cambio de configuración de un caso de uso nuevo: otro ejercicio es una regla más, otro aparcamiento es un archivo de plazas y un fotograma de referencia, otra celda robótica es un YAML con prompts, umbrales y polígonos de suelo. Los clips de demostración son extractos breves de vídeos públicos de YouTube usados con fines de demostración técnica.
+Tres sistemas funcionales con vídeos anotados, informes JSON por sesión y rutas de exportación a edge, publicadas junto con el código en GitHub. Cada una está a un cambio de configuración de un caso de uso nuevo: otro ejercicio es una regla más, otro aparcamiento es un archivo de plazas y un fotograma de referencia, otra celda robótica es un YAML con prompts, umbrales y polígonos de suelo. Los clips de demostración son extractos breves de vídeos públicos de YouTube usados con fines de demostración técnica.

@@ -1,0 +1,111 @@
+---
+title: "SentinelEdge: Offline Safety Camera AI with YOLO, Zones and Alerts"
+date: 2026-12-07
+lastmod: 2026-12-08
+cover: /images/portfolio/sentineledge-cover.jpg
+coverVideo: /videos/covers/sentineledge-live.mp4
+coverAlt: "SentinelEdge cover, a generated photo of a bright warehouse desk with a monitor, a small fanless edge computer and a dome camera; the monitor shows the real SentinelEdge dashboard with tracked people, a restricted forklift lane, a tripwire, occupancy counts and the event list. Text: Edge video analytics, offline. SentinelEdge. Safety camera rules that keep working without internet. Zones, tripwires, dwell, occupancy. 2 streams, 124 ms on a laptop CPU. 416 px keeps 86% of 640 px mAP"
+summary: "Warehouses and workshops need a safety alert even when the internet link is down, on cheap hardware, and one alert per person instead of one per video frame. SentinelEdge is an offline video analytics system: a local agent reads each camera, detects people and vehicles with YOLO26n, tracks them and raises events for restricted-zone intrusion, tripwire crossing, dwell time and occupancy limits. Events and snapshots stay in SQLite on site, and a FastAPI service with a React dashboard shows the live feed, a zone editor and the event log. I measured the model at 320, 416 and 640 px: 416 px keeps 86% of the accuracy at 46% of the latency, so two camera streams run on one laptop CPU at 124 ms per frame."
+description: "Offline edge video analytics: YOLO26n on ONNX Runtime, tracking, zone, tripwire, dwell and occupancy rules, SQLite events, FastAPI and React dashboard, Jetson and Pi deploy scripts."
+categories:
+  - computer-vision
+  - cloud-devops-llmops
+  - fullstack-uiux
+stack:
+  frontend:
+    - React, TypeScript dashboard
+    - Live feed with zones and a pipeline timing strip
+    - Zone and tripwire editor
+  backend:
+    - Python edge agent, one thread per camera
+    - FastAPI local API with an MJPEG stream
+    - Rules engine with a cooldown per track and rule
+  ai:
+    - Ultralytics YOLO26n (COCO)
+    - ONNX Runtime on CPU
+    - IoU tracker
+    - TensorRT and NCNN adapters
+  data:
+    - SQLite event store with a retention policy
+    - JPEG snapshots per event
+    - JSON benchmark records per run
+  infra:
+    - Docker, agent container with no network interface
+    - Jetson Orin Nano and Raspberry Pi 4 deploy scripts
+    - systemd service
+  security:
+    - No internet in the core path
+    - Events and snapshots stay on site
+links: {}
+outcomes:
+  - "Alerts no longer depend on the internet: detection, tracking, rules, the event store and the dashboard all run on site, and the agent container has no network interface at all."
+  - "One alert per person, not one per frame: a tracker gives each person an identity and a cooldown per track and rule removes the repeats that make people ignore alarms."
+  - "Half the compute per camera for most of the accuracy: at 416 px the model keeps 86% of the 640 px mAP50-95 (0.361 against 0.417) while model latency falls from 156.5 ms to 71.8 ms, so two camera streams run on one laptop CPU at 124 ms and 147 ms per frame."
+  - "Site rules change without downtime: a supervisor draws a zone or a tripwire on the camera frame in the dashboard and it applies live, with no restart of the agent."
+metrics:
+  - label: "Model latency, 640 px to 416 px input"
+    before: "156.5 ms"
+    value: "71.8 ms"
+  - label: "Accuracy kept at 416 px (mAP50-95)"
+    value: "86%"
+  - label: "Frame to rules, 2 streams, laptop CPU"
+    value: "124 ms"
+  - label: "Internet needed to raise an alert"
+    value: "None"
+featured: true
+order: 13
+---
+
+## The problem
+
+A person walking into a forklift lane has to raise an alert on site, at once. Cloud video analytics stops when the uplink drops, and many sites do not want camera footage to leave the building at all. The hardware budget per camera is small, so the model has to run on a cheap box. And a naive detector raises one alert per video frame, so within an hour nobody reads them.
+
+## The dashboard in use
+
+<Video src="/videos/sentineledge-demo.mp4" poster="/videos/sentineledge-demo.webp" ratio="16 / 10" title="SentinelEdge dashboard walkthrough" caption="Two cameras live on the dashboard: tracked people, a restricted zone and a tripwire, occupancy counts, the event list, per-stage timing for each frame, the event log with snapshots, drawing a new zone, the machine load and the cross-device table. The footage is two stock clips replayed as live cameras, and every number is measured on the development machine." />
+
+## What I built
+
+**A camera pipeline that survives a bad day.** Each camera runs in its own thread: ingest, detect, track, rules, event. Ingest accepts RTSP, USB or a file, reconnects with backoff when a camera drops, and replays files in real time so tests behave like live video. A supervised loop restarts a camera that fails without touching the others. Every stage is timed for each frame and the dashboard shows those times.
+
+![SentinelEdge live dashboard: the header names the model and runtime (YOLO26n, ONNX Runtime, FP32, 416 x 416, twin, 2 of 2 cameras live); the Aisle 3 overhead camera shows three tracked people with their track numbers and confidence, a red restricted Forklift lane zone holding one person and a dotted Aisle exit line; on the right the occupancy per zone and the latest events (two zone intrusions and a line crossing, 1367 events in the last 24 hours, frame to event 205 ms median); below, the time of each stage for the last frame: ingest 33.6 ms, detect 94.7 ms, track 0.1 ms, rules 0.0 ms, event 74.6 ms](/images/portfolio/sentineledge-live-dashboard.jpg)
+
+**Rules that match how a site works.** Restricted zones, tripwires with a direction, dwell time and occupancy limits. A person is placed by their feet, the bottom centre of the box, not by the box centre, so someone standing next to a zone is not counted inside it. Each person gets a track identity, and a cooldown per track and rule means one person in a forbidden area raises one event.
+
+![Event log: a table of events with time, type (zone intrusion, dwell time of 8 s, line crossing right to left, occupancy over the limit with 3 of 2), camera, place, track number, confidence, the frame-to-event time of each one (114 ms to 633 ms) and a link to its snapshot](/images/portfolio/sentineledge-event-log.jpg)
+
+**Zones drawn in the browser, applied live.** The supervisor picks a camera, clicks the corners of a zone or the two ends of a tripwire on the frame and saves. The agent picks the change up without a restart.
+
+![Zone and tripwire editor: the Aisle 3 overhead camera frame with two red restricted zones (Picking area and Forklift lane) and a dotted Aisle exit line, buttons to draw a zone or a tripwire, the list of rules on that camera with a remove link each, a Save to camera button and a note that the PPE rule is inactive because the loaded model has no helmet or vest classes](/images/portfolio/sentineledge-zone-editor.jpg)
+
+**Everything stays on site.** Events and snapshots go to SQLite with a retention policy. A FastAPI service serves the live frames, the events, the configuration and the metrics, and the React dashboard reads only that local API. The agent container runs with no network interface, so "offline" is enforced by the deployment and not just promised.
+
+**One model, three runtimes.** The same pre- and post-processing code feeds ONNX Runtime on the development machine, TensorRT on a Jetson (engines built on the device, FP16 and INT8) and NCNN on a Raspberry Pi 4. Deploy scripts build the engine, install a systemd service and record a benchmark on the board.
+
+![Cross-device table, desktop twin section: YOLO26n on ONNX Runtime 1.32.0 FP32, model-only runs at 320 px (65.6 ms median, 221 ms p95), 416 px (71.8 ms, 152 ms) and 640 px (156 ms, 327 ms), and end-to-end runs at 416 px with two streams at once: 124 ms median on the aisle camera and 147 ms on the workshop camera; the section is labelled as this development machine, not a device result](/images/portfolio/sentineledge-cross-device.jpg)
+
+## Results
+
+Measured on the development machine: Intel Core i5-1038NG7, ONNX Runtime on CPU in Docker, 2 threads. Accuracy is scored on the same 500 COCO val2017 images for every input size.
+
+| Input size | mAP50-95 | Model only, median | Model only, p95 |
+|---|---|---|---|
+| 320 px | 0.322 | 65.6 ms | 221.1 ms |
+| 416 px | **0.361** | **71.8 ms** | 152.1 ms |
+| 640 px | 0.417 | 156.5 ms | 326.9 ms |
+
+| What | Result |
+|---|---|
+| End to end at 416 px, two camera streams at once | **124.0 ms** and 146.7 ms median per frame, from ingest to rules |
+| Accuracy kept at 416 px against 640 px | **86%** of the mAP50-95 |
+| Model latency at 416 px against 640 px | **46%** |
+| Export parity against PyTorch | recall 1.000, IoU 1.000 for every export |
+| Unit and API tests | 14, all passing |
+
+## The trade-off I chose
+
+The input size is the cheapest optimisation on an edge box. Going from 640 px to 416 px cuts the model time by more than half and loses 14% of the mAP50-95, mostly on small or distant people. For cameras a few metres above an aisle that is the right trade, so the system runs two streams at 416 px. A site with long views would keep 640 px on fewer cameras, and the table above is what that decision is made from.
+
+## Limits, stated plainly
+
+The Jetson Orin Nano and Raspberry Pi 4 deploy scripts are written but have not been run on the boards yet, so the device rows read "not yet measured" and no device speed is claimed here. The model is the COCO-pretrained YOLO26n: it knows people and vehicles, but a forklift is not a COCO class, and the PPE rule stays inactive until a model with helmet and vest classes is loaded. The tracker uses box overlap only, so an identity can switch when people cross, which can repeat an alert. The camera footage is two Pexels stock clips replayed as live cameras. This is a monitoring prototype, not a certified safety system: it does not replace interlocks, light curtains or safety-rated scanners.

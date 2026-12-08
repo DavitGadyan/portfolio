@@ -1,0 +1,75 @@
+---
+title: "SentinelEdge: cámaras de seguridad con IA sin internet y con alertas"
+coverAlt: "Portada de SentinelEdge, una foto generada de una mesa en un almacén luminoso con un monitor, un pequeño ordenador edge sin ventilador y una cámara domo; el monitor muestra el panel real de SentinelEdge con personas seguidas, un carril de carretillas restringido, una línea de cruce, la ocupación por zona y la lista de eventos. Texto: Edge video analytics, offline. SentinelEdge. Safety camera rules that keep working without internet. Zones, tripwires, dwell, occupancy. 2 streams, 124 ms on a laptop CPU. 416 px keeps 86% of 640 px mAP"
+summary: "Los almacenes y talleres necesitan una alerta de seguridad aunque se caiga la conexión a internet, en hardware barato, y una alerta por persona en lugar de una por fotograma. SentinelEdge es un sistema de analítica de vídeo sin conexión: un agente local lee cada cámara, detecta personas y vehículos con YOLO26n, los sigue y genera eventos por intrusión en zona restringida, cruce de línea, tiempo de permanencia y límites de ocupación. Los eventos y las capturas se quedan en SQLite en la propia instalación, y un servicio FastAPI con un panel en React muestra la imagen en directo, un editor de zonas y el registro de eventos. Medí el modelo a 320, 416 y 640 px: a 416 px conserva el 86 % de la precisión con el 46 % de la latencia, así que dos cámaras funcionan en la CPU de un portátil a 124 ms por fotograma."
+description: "Analítica de vídeo edge sin conexión: YOLO26n en ONNX Runtime, seguimiento, reglas de zona, cruce, permanencia y ocupación, SQLite, FastAPI y React, scripts para Jetson y Pi."
+outcomes:
+  - "Las alertas ya no dependen de internet: la detección, el seguimiento, las reglas, el almacén de eventos y el panel funcionan en la propia instalación, y el contenedor del agente no tiene ninguna interfaz de red."
+  - "Una alerta por persona, no una por fotograma: un seguidor da una identidad a cada persona y un tiempo de espera por identidad y regla elimina las repeticiones que hacen que la gente ignore las alarmas."
+  - "La mitad de cómputo por cámara con casi toda la precisión: a 416 px el modelo conserva el 86 % del mAP50-95 de 640 px (0,361 frente a 0,417) y la latencia del modelo baja de 156,5 ms a 71,8 ms, así que dos cámaras funcionan en la CPU de un portátil a 124 ms y 147 ms por fotograma."
+  - "Las reglas cambian sin parar nada: un supervisor dibuja una zona o una línea de cruce sobre la imagen de la cámara en el panel y se aplica en directo, sin reiniciar el agente."
+metrics:
+  - label: "Latencia del modelo, de 640 px a 416 px"
+    before: "156,5 ms"
+    value: "71,8 ms"
+  - label: "Precisión conservada a 416 px (mAP50-95)"
+    value: "86 %"
+  - label: "Fotograma a reglas, 2 cámaras, portátil"
+    value: "124 ms"
+  - label: "Internet necesario para dar una alerta"
+    value: "Ninguno"
+---
+
+## El problema
+
+Una persona que entra en un carril de carretillas tiene que generar una alerta en la propia instalación y al momento. La analítica de vídeo en la nube se detiene cuando cae la conexión, y muchas instalaciones no quieren que las imágenes de sus cámaras salgan del edificio. El presupuesto de hardware por cámara es pequeño, así que el modelo tiene que funcionar en un equipo barato. Y un detector ingenuo lanza una alerta por cada fotograma, de modo que en una hora ya nadie las lee.
+
+## El panel en uso
+
+<Video src="/videos/sentineledge-demo.mp4" poster="/videos/sentineledge-demo.webp" ratio="16 / 10" title="Recorrido por el panel de SentinelEdge" caption="Dos cámaras en directo en el panel: personas seguidas, una zona restringida y una línea de cruce, la ocupación, la lista de eventos, el tiempo de cada etapa por fotograma, el registro de eventos con capturas, el dibujo de una zona nueva, la carga de la máquina y la tabla entre dispositivos. Las imágenes son dos clips de archivo reproducidos como cámaras en directo, y todas las cifras están medidas en la máquina de desarrollo." />
+
+## Qué construí
+
+**Una canalización de cámara que aguanta un mal día.** Cada cámara funciona en su propio hilo: captura, detección, seguimiento, reglas, evento. La captura acepta RTSP, USB o un fichero, se reconecta con espera creciente cuando una cámara se cae y reproduce los ficheros en tiempo real para que las pruebas se comporten como vídeo en directo. Un bucle supervisado reinicia la cámara que falla sin tocar las demás. Cada etapa se cronometra en cada fotograma y el panel muestra esos tiempos.
+
+![Panel en directo de SentinelEdge: la cabecera indica el modelo y el runtime (YOLO26n, ONNX Runtime, FP32, 416 x 416, gemelo, 2 de 2 cámaras en directo); la cámara cenital del pasillo 3 muestra tres personas seguidas con su número de identidad y su confianza, una zona roja restringida Forklift lane con una persona dentro y una línea de puntos Aisle exit line; a la derecha la ocupación por zona y los últimos eventos (dos intrusiones en zona y un cruce de línea, 1367 eventos en las últimas 24 horas, 205 ms de mediana del fotograma al evento); debajo, el tiempo de cada etapa del último fotograma: captura 33,6 ms, detección 94,7 ms, seguimiento 0,1 ms, reglas 0,0 ms, evento 74,6 ms](/images/portfolio/sentineledge-live-dashboard.jpg)
+
+**Reglas que se parecen a cómo funciona una instalación.** Zonas restringidas, líneas de cruce con sentido, tiempo de permanencia y límites de ocupación. A cada persona se la sitúa por los pies, el centro inferior de la caja, y no por el centro de la caja, para que quien está de pie junto a una zona no cuente como si estuviera dentro. Cada persona recibe una identidad de seguimiento, y un tiempo de espera por identidad y regla hace que una persona en una zona prohibida genere un solo evento.
+
+![Registro de eventos: una tabla con la hora, el tipo (intrusión en zona, permanencia de 8 s, cruce de línea de derecha a izquierda, ocupación por encima del límite con 3 de 2), la cámara, el lugar, el número de identidad, la confianza, el tiempo del fotograma al evento de cada uno (de 114 ms a 633 ms) y un enlace a su captura](/images/portfolio/sentineledge-event-log.jpg)
+
+**Zonas dibujadas en el navegador y aplicadas en directo.** El supervisor elige una cámara, marca las esquinas de una zona o los dos extremos de una línea de cruce sobre la imagen y guarda. El agente recoge el cambio sin reiniciarse.
+
+![Editor de zonas y líneas de cruce: la imagen de la cámara cenital del pasillo 3 con dos zonas rojas restringidas (Picking area y Forklift lane) y una línea de puntos Aisle exit line, los botones para dibujar una zona o una línea, la lista de reglas de esa cámara con un enlace para quitar cada una, el botón Save to camera y una nota que indica que la regla de EPI está inactiva porque el modelo cargado no tiene clases de casco ni chaleco](/images/portfolio/sentineledge-zone-editor.jpg)
+
+**Todo se queda en la instalación.** Los eventos y las capturas van a SQLite con una política de retención. Un servicio FastAPI sirve los fotogramas en directo, los eventos, la configuración y las métricas, y el panel en React solo lee esa API local. El contenedor del agente funciona sin interfaz de red, así que el "sin conexión" lo impone el despliegue y no es solo una promesa.
+
+**Un modelo, tres runtimes.** El mismo código de preprocesado y posprocesado alimenta ONNX Runtime en la máquina de desarrollo, TensorRT en una Jetson (motores construidos en el propio dispositivo, FP16 e INT8) y NCNN en una Raspberry Pi 4. Los scripts de despliegue construyen el motor, instalan un servicio systemd y registran una medición en la placa.
+
+![Tabla entre dispositivos, sección del gemelo de escritorio: YOLO26n en ONNX Runtime 1.32.0 FP32, ejecuciones solo del modelo a 320 px (65,6 ms de mediana, 221 ms de p95), 416 px (71,8 ms, 152 ms) y 640 px (156 ms, 327 ms), y ejecuciones de extremo a extremo a 416 px con dos cámaras a la vez: 124 ms de mediana en la cámara del pasillo y 147 ms en la del taller; la sección está marcada como esta máquina de desarrollo, no como resultado de un dispositivo](/images/portfolio/sentineledge-cross-device.jpg)
+
+## Resultados
+
+Medido en la máquina de desarrollo: Intel Core i5-1038NG7, ONNX Runtime en CPU dentro de Docker, 2 hilos. La precisión se calcula con las mismas 500 imágenes de COCO val2017 para cada tamaño de entrada.
+
+| Tamaño de entrada | mAP50-95 | Solo el modelo, mediana | Solo el modelo, p95 |
+|---|---|---|---|
+| 320 px | 0,322 | 65,6 ms | 221,1 ms |
+| 416 px | **0,361** | **71,8 ms** | 152,1 ms |
+| 640 px | 0,417 | 156,5 ms | 326,9 ms |
+
+| Qué | Resultado |
+|---|---|
+| De extremo a extremo a 416 px, dos cámaras a la vez | **124,0 ms** y 146,7 ms de mediana por fotograma, de la captura a las reglas |
+| Precisión conservada a 416 px frente a 640 px | **86 %** del mAP50-95 |
+| Latencia del modelo a 416 px frente a 640 px | **46 %** |
+| Paridad de las exportaciones con PyTorch | recall 1,000 e IoU 1,000 en todas |
+| Pruebas unitarias y de API | 14, todas superadas |
+
+## El compromiso que elegí
+
+El tamaño de entrada es la optimización más barata en un equipo edge. Pasar de 640 px a 416 px reduce el tiempo del modelo a menos de la mitad y pierde el 14 % del mAP50-95, sobre todo en personas pequeñas o lejanas. Para cámaras a pocos metros sobre un pasillo es el compromiso correcto, así que el sistema procesa dos cámaras a 416 px. Una instalación con vistas largas mantendría 640 px en menos cámaras, y esa decisión se toma con la tabla de arriba.
+
+## Límites, dichos con claridad
+
+Los scripts de despliegue para Jetson Orin Nano y Raspberry Pi 4 están escritos, pero todavía no se han ejecutado en las placas, así que las filas de dispositivo dicen "aún sin medir" y aquí no se afirma ninguna velocidad en dispositivo. El modelo es el YOLO26n preentrenado con COCO: conoce personas y vehículos, pero una carretilla elevadora no es una clase de COCO, y la regla de EPI sigue inactiva hasta que se cargue un modelo con clases de casco y chaleco. El seguidor solo usa el solapamiento de cajas, así que una identidad puede cambiar cuando dos personas se cruzan, y eso puede repetir una alerta. Las imágenes de cámara son dos clips de archivo de Pexels reproducidos como cámaras en directo. Es un prototipo de monitorización, no un sistema de seguridad certificado: no sustituye a enclavamientos, barreras fotoeléctricas ni escáneres de seguridad.

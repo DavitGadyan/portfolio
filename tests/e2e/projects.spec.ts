@@ -6,7 +6,7 @@ test.describe('project showcase', () => {
     const titles = page.getByTestId('project-card').locator('h2');
     const order = [/Virgil\.ai/, /Audit Pro/, /ImprovTalk/, /Pragma LLM Encoder/, /LexDistill/, /AI Code Factory/];
     for (const [i, re] of order.entries()) await expect(titles.nth(i)).toHaveText(re);
-    for (const [i, re] of [/YOLO26\/27/, /Mini Omniverse/, /Jev AlphaTrading/, /Azure AI Automation/, /HubAIOps/, /Salesforce/, /Receptra/, /Snowflake/, /Real Estate/, /AI Trading Assistant/, /Lakehouse AI Studio/, /SmartSearch/, /AI Jobs MCP/, /Private AI Gateway/, /CareLens/, /AI Marketing/].entries()) await expect(titles.nth(6 + i)).toHaveText(re); // the second tier: YOLO26 (under PRAGMA), Mini Omniverse, Jev, Azure, HubAIOps; Salesforce, Receptra, Snowflake; Real Estate, AI Trading Assistant, Lakehouse AI Studio; SmartSearch, AI Jobs MCP, Private AI Gateway; CareLens, AI Marketing
+    for (const [i, re] of [/YOLO26\/27/, /Mini Omniverse/, /Jev AlphaTrading/, /Azure AI Automation/, /HubAIOps/, /Salesforce/, /SentinelEdge/, /EdgeVoice/, /LocalPilot/, /AeroScan/, /Receptra/, /Snowflake/, /Real Estate/, /AI Trading Assistant/, /Lakehouse AI Studio/, /SmartSearch/, /AI Jobs MCP/, /Private AI Gateway/, /CareLens/, /AI Marketing/].entries()) await expect(titles.nth(6 + i)).toHaveText(re); // the second tier: YOLO26 (under PRAGMA), Mini Omniverse, Jev, Azure, HubAIOps; Salesforce; the on-device row SentinelEdge, EdgeVoice, LocalPilot; AeroScan, Receptra, Snowflake; Real Estate, AI Trading Assistant, Lakehouse AI Studio; SmartSearch, AI Jobs MCP, Private AI Gateway; CareLens, AI Marketing
   });
 
   test('portfolio search finds words inside the case studies, shows an excerpt and restores the grid when cleared', async ({ page }) => {

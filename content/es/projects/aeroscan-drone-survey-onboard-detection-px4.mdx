@@ -1,0 +1,69 @@
+---
+title: "AeroScan: IA a bordo para inspección con dron, PX4 y geoetiquetas"
+coverAlt: "Portada de AeroScan, una foto generada de un portátil robusto, un pequeño dron de inspección y un mando sobre una mesa en un patio logístico; el portátil muestra la estación de tierra real de AeroScan con el plan de vuelo, la trayectoria recorrida y los marcadores de detección sobre un aparcamiento, la cámara de bajada y la telemetría. Texto: Drone survey, onboard AI. AeroScan. Onboard detection that geotags what it sees and never flies the drone. PX4 SITL, MAVSDK, YOLO26n. Geotag error 0.23 m median, in sim. Stores offline, syncs on link-up"
+summary: "Un dron de inspección solo es útil si cada detección cae en el lugar correcto del mapa, incluso cuando se pierde el enlace de radio, y si la IA nunca puede tocar el vuelo. AeroScan es el software de a bordo para eso, construido contra el autopiloto real PX4 en simulación. El ordenador de a bordo sube el plan de vuelo, detecta vehículos y personas con YOLO26n en ONNX Runtime y geoetiqueta cada detección con la pose del dron interpolada en la marca de tiempo del fotograma. Los eventos se guardan a bordo y se sincronizan cuando vuelve el enlace, y las personas se pixelan. Una estación de tierra sin conexión muestra el plan, la trayectoria y las detecciones. El error mediano de geoetiquetado es de 0,23 m, y un reloj de cámara con medio segundo de retraso lo sube a 1,57 m."
+description: "Ordenador de a bordo para inspección con dron: PX4 SITL, MAVSDK, YOLO26n en ONNX Runtime, geoetiquetado con pose interpolada, sincronización diferida y estación de tierra en React."
+outcomes:
+  - "Las detecciones caen donde están los objetos: cada fotograma se geoetiqueta con la pose del dron interpolada en la marca de tiempo de ese fotograma, lo que da un error mediano de 0,23 m a 20 m de altitud."
+  - "El coste de un mal reloj de cámara ya es un número: una cámara con 0,5 s de retraso respecto a la telemetría lleva las geoetiquetas de 0,23 m a 1,57 m y guarda 140 objetos en lugar de 87, así que la sincronización de tiempo importa más que la velocidad del detector."
+  - "No se pierde nada cuando cae el enlace: los eventos se guardan a bordo y un evento solo se marca como enviado cuando la estación de tierra confirma que lo ha recibido."
+  - "La IA no puede pilotar el dron: PX4 vuela el plan cargado y es dueño de todos los mecanismos de seguridad, y el ordenador de a bordo nunca envía una orden de posición ni de velocidad."
+metrics:
+  - label: "Error de geoetiqueta, 0,5 s a sincronizada"
+    before: "1,57 m"
+    value: "0,23 m"
+  - label: "Objetos guardados, 0,5 s a sincronizada"
+    before: "140"
+    value: "87"
+  - label: "Del fotograma al evento guardado"
+    value: "225 ms"
+  - label: "Órdenes de vuelo enviadas por la percepción"
+    value: "0"
+---
+
+## El problema
+
+Los vuelos de inspección y de reconocimiento producen horas de vídeo que alguien tiene que ver después. Ejecutar la detección en el dron convierte eso en una lista de objetos con coordenadas, pero solo si se cumplen tres cosas. Cada detección tiene que caer en el lugar correcto del mapa, y eso depende de saber dónde estaba el dron en el instante exacto de cada fotograma. El enlace de radio se pierde en campo, y los datos tienen que sobrevivir a eso. Y el software de percepción nunca debe poder dar órdenes a la aeronave.
+
+## La estación de tierra en uso
+
+<Video src="/videos/aeroscan-demo.mp4" poster="/videos/aeroscan-demo.webp" ratio="16 / 10" title="Recorrido por la estación de tierra de AeroScan" caption="Un vuelo de inspección simulado: el plan y la trayectoria recorrida sobre el emplazamiento, la cámara de bajada, la telemetría, la caída del enlace mientras los eventos se guardan a bordo y su recuperación, las detecciones sincronizadas con sus coordenadas y las tres misiones puntuadas. PX4 funciona en simulación y todas las cifras están medidas en la máquina de desarrollo." />
+
+## Qué construí
+
+**Un ordenador de a bordo junto a un autopiloto real.** PX4, el autopiloto de código abierto, funciona en simulación software-in-the-loop y vuela la misión. La aplicación de a bordo habla con él por MAVLink mediante MAVSDK: sube un plan de barrido en zigzag, lo inicia y lee la telemetría a 20 Hz. Ejecuta YOLO26n en ONNX Runtime sobre el flujo de cámara de 5 Hz.
+
+![Estación de tierra de AeroScan durante un vuelo simulado: el mapa de la inspección sobre un aparcamiento fotografiado con el plan en línea discontinua, la trayectoria recorrida en línea continua, la posición del vehículo y marcadores blancos para las detecciones sincronizadas; la cámara de bajada con coches aparcados vistos desde arriba; la telemetría con altitud 20,0 m, modo misión, batería 66 %, punto de ruta 3 de 12 y 40 objetos; los interruptores de la percepción y del enlace; y los tiempos por fotograma de captura, detección, geoetiquetado y guardado](/images/portfolio/aeroscan-ground-station.jpg)
+
+**Geoetiquetas con la pose de la marca de tiempo del propio fotograma.** La telemetría entra en un búfer de poses. Cada fotograma se geoetiqueta con la posición y la actitud interpoladas en la marca de tiempo de ese fotograma, nunca con la última pose, y nunca extrapoladas más de 200 ms. Después cada píxel se proyecta al suelo. Un inventario fusiona los avistamientos repetidos del mismo objeto en una sola entrada.
+
+![Tabla de detecciones sincronizadas: una fila por objeto con su recorte, clase y confianza, desplazamiento norte y este en metros, latitud y longitud, altitud, rumbo y el tiempo del fotograma al evento](/images/portfolio/aeroscan-synced-detections.jpg)
+
+**Guardar a bordo, sincronizar cuando hay enlace.** Los eventos y los recortes van a SQLite en el ordenador de a bordo, con una bandeja de salida. Un evento solo se marca como enviado cuando la estación de tierra lo confirma, y la política de retención nunca borra datos sin enviar. Las personas se pixelan antes de escribir un recorte.
+
+**Una estación de tierra sin conexión.** El mapa es la propia foto del emplazamiento, sin teselas de internet. Muestra el plan, la trayectoria, los marcadores de detección, la cámara de bajada y la telemetría, y tiene interruptores para apagar la percepción en vuelo y para cortar el enlace, que es como se prueba el camino de guardar y reenviar.
+
+**Un banco de puntuación para los vuelos.** Se calculan las posiciones de referencia de los objetos del emplazamiento y cada vuelo simulado se puntúa contra ellas: objetos encontrados, error de geoetiquetado, tiempo del fotograma al evento, fotogramas descartados y almacenamiento por hora de vuelo. El mismo vuelo se repite con una cámara que va 0, 200 y 500 ms por detrás de la telemetría.
+
+![Tabla de misiones: tres vuelos simulados con un retraso de cámara de 0, 200 y 500 ms; encontrados 84, 87 y 93 de 129 objetos de referencia; error mediano de geoetiquetado de 0,23 m, 0,72 m y 1,57 m; p95 de 1,50 m, 2,47 m y 4,16 m; del fotograma al evento 225, 222 y 232 ms; fotogramas descartados 45,0 %, 57,6 % y 55,7 %](/images/portfolio/aeroscan-missions.jpg)
+
+## Resultados
+
+Simulación en la máquina de desarrollo: Intel Core i5-1038NG7, Docker, PX4 SITL, 20 m de altitud, 4 m/s, cámara de 5 Hz.
+
+| Retraso de cámara | Objetos de referencia encontrados | Objetos guardados | Error de geoetiqueta, mediana | p95 | Fotograma a evento, mediana | Fotogramas descartados |
+|---|---|---|---|---|---|---|
+| 0 ms | 84 de 129 | **87** | **0,23 m** | 1,50 m | 225 ms | 45 % |
+| 200 ms | 87 de 129 | 100 | 0,72 m | 2,47 m | 222 ms | 58 % |
+| 500 ms | 93 de 129 | 140 | 1,57 m | 4,16 m | 232 ms | 56 % |
+
+## Lo que enseñaron los vuelos
+
+- **La sincronización de relojes pesa más que la velocidad del detector.** Un reloj de cámara que va medio segundo por detrás de la telemetría desplaza las geoetiquetas unos 1,6 m y crea 53 objetos de más, porque el mismo coche se guarda otra vez en una posición desplazada. Más objetos guardados coinciden también con más puntos de referencia, así que los "encontrados" suben con el retraso mientras el mapa empeora. El número de objetos guardados muestra el coste real.
+- **Una vista cenital confunde a un modelo general.** La etiqueta que el detector da a un coche visto desde arriba cambia con la orientación del coche en la imagen, así que la referencia tuvo que cubrir 12 orientaciones para puntuar los vuelos de forma justa.
+
+![Estado del ordenador de a bordo y reglas de seguridad y privacidad: CPU y memoria del proceso de a bordo, la nota de que la Jetson Orin Nano aún no está medida, y las reglas: PX4 vuela el plan cargado y es dueño de todos los mecanismos de seguridad, el ordenador de a bordo nunca envía una orden de posición ni de velocidad, los recortes de personas se pixelan antes de escribirse y los eventos se quedan a bordo hasta que la estación de tierra confirma la recepción](/images/portfolio/aeroscan-companion-safety.jpg)
+
+## Límites, dichos con claridad
+
+Esto es una simulación. El emplazamiento es una fotografía, no un mundo 3D, así que no hay desenfoque de movimiento, viento ni relieve. La CPU del portátil no pudo seguir el ritmo de la cámara de 5 Hz y descartó el 45 % de los fotogramas con la cámara sincronizada; la versión para Jetson aún no está medida. El modelo es el YOLO26n general preentrenado con COCO, no uno entrenado con imágenes aéreas. Cualquier vuelo real necesita los permisos del operador, línea de visión directa y un piloto que pueda tomar el control en todo momento.

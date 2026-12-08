@@ -1,0 +1,102 @@
+---
+title: "LocalPilot: Private Offline AI Assistant on a Local LLM with Citations"
+date: 2026-12-07
+lastmod: 2026-12-08
+cover: /images/portfolio/localpilot-cover.jpg
+coverVideo: /videos/covers/localpilot-live.mp4
+coverAlt: "LocalPilot cover, a generated photo of a laptop on a maintenance workbench in a bright factory with a hard hat, a binder and a wrench; the laptop shows the real LocalPilot screen where the question about fault F12 on the conveyor is answered with a source number and the line Cites CV-200 Belt Conveyor, p. 5. Text: Offline LLM, RAG. LocalPilot. A private assistant that answers from your manuals and cites the page. Qwen2.5 1.5B on a laptop CPU. 27 of 30 cite the right page. 6 of 6 unknowns: not found"
+summary: "A technician needs the torque, the fault code or the oil grade now, and the manuals must not leave the site. LocalPilot is a maintenance assistant that runs entirely on the local machine: retrieval finds the right manual pages and a 1.5B model (Qwen2.5 on llama.cpp, CPU only) writes the answer. A grammar forces every statement to end with its source page, so each answer can be checked. When the manuals do not hold the answer, it says so instead of guessing. Notes become structured work orders that are saved only after a person confirms. In a 36-question test with no network, 27 of 30 answers were correct and cited the right page, up from 3 of 30 without the grammar, and all 6 unanswerable questions got \"not found\"."
+description: "Offline RAG assistant on a local LLM: Qwen2.5 1.5B Q4_K_M on llama.cpp, bge-small retrieval, grammar-forced citations, not-found answers, confirmed work orders, FastAPI and React."
+categories:
+  - ai-agents
+  - data-science-ml
+  - cloud-devops-llmops
+stack:
+  frontend:
+    - React, TypeScript chat with sources and citation chips
+    - Work order form with a confirm step
+  backend:
+    - FastAPI with streamed answers (SSE)
+    - Action service with confirmation and a 5-minute expiry
+  ai:
+    - Qwen2.5 1.5B Instruct, GGUF Q4_K_M
+    - llama.cpp on CPU
+    - GBNF grammar for citations, JSON-schema grammar for work orders
+    - bge-small-en-v1.5 embeddings on ONNX Runtime
+    - faster-whisper tiny.en voice input
+  data:
+    - SQLite page index, 46 pages from 8 documents
+    - 30 questions with a known answer page plus 6 unanswerable
+  infra:
+    - Docker, evaluation run with no network
+    - Pinned model revisions with SHA-256 checksums
+  security:
+    - Documents and questions never leave the machine
+    - No action is saved without a person's confirmation
+links: {}
+outcomes:
+  - "Answers can be checked instead of trusted: every statement ends with the manual page it came from, and the right page was cited in 27 of 30 answers, up from 3 of 30 before the citation grammar."
+  - "It says \"not found\" instead of inventing a procedure: all 6 questions the manuals cannot answer got \"I could not find that in the local documents\", with zero invented answers."
+  - "Nothing leaves the site: retrieval, the language model and speech input run on one laptop CPU in 2.6 GB of memory, and the whole evaluation ran in a container with no network."
+  - "The assistant drafts, a person decides: a technician's note becomes a structured work order, and it is saved only after someone presses confirm within 5 minutes."
+metrics:
+  - label: "Answers that cite the right page"
+    before: "3 / 30"
+    value: "27 / 30"
+  - label: "Correct answers on 30 questions"
+    before: "86.7%"
+    value: "90%"
+  - label: "Invented answers, 6 unanswerable questions"
+    value: "0"
+  - label: "Median answer time on a laptop CPU"
+    value: "9.5 s"
+featured: true
+order: 15
+---
+
+## The problem
+
+Maintenance knowledge lives in PDF manuals that nobody has time to search. A cloud chatbot is not an option on many sites: the documents are confidential, the network is restricted, and an assistant that invents a torque value or a lockout step is worse than no assistant. The useful version runs on the machine that is already there, shows where every statement comes from, and admits when the manuals do not have the answer.
+
+## What I built
+
+**Retrieval that knows when it has nothing.** Manuals are indexed page by page with bge-small embeddings on ONNX Runtime, stored in SQLite. A question pulls the four best pages. If the best page scores below a threshold, the answer is "I could not find that in the local documents" and the language model is not called at all, which is both safer and faster.
+
+![LocalPilot answering What does fault F12 on the conveyor mean: the belt is slipping on the drive pulley, check the belt tension in section 5, followed by source number 2 and the line Cites CV-200 Belt Conveyor, p. 5; on the right the four retrieved pages of the CV-200 Belt Conveyor manual with their similarity scores, page 5 on belt tension highlighted; the header names the model and runtime: Qwen2.5 1.5B Instruct, llama.cpp, Q4_K_M, context 4096, local and ready](/images/portfolio/localpilot-cited-answer.jpg)
+
+**A small model that is forced to cite.** The answer comes from Qwen2.5 1.5B Instruct, quantised to Q4_K_M (1.1 GB) and run by llama.cpp on four CPU threads. Asked nicely to cite its sources, a model this small ignores the instruction: it cited the right page in 3 of 30 answers. So the citation is not a request any more. A GBNF grammar constrains generation so that a statement can only end with a source number, or the answer is the exact not-found sentence. That one change took citations to 27 of 30 and answer accuracy from 86.7% to 90%.
+
+![A second question, What is the warranty on the CV-200, answered with I could not find that in the local documents and the note Not in the local documents, under the earlier cited answer about fault F12](/images/portfolio/localpilot-not-found.jpg)
+
+**Work orders with a person in the loop.** A technician types or dictates a note such as "CV-200 line 2 belt slipping again at full load, F12 twice this shift". The model turns it into a work order with asset, problem, action, priority and parts. A JSON-schema grammar guarantees valid fields, and nothing is stored until a person confirms. A draft that is not confirmed within 5 minutes expires.
+
+![Note to work order: the technician's note on the left, and on the right the drafted work order with asset CV-200 line 2, problem belt slipping, action tension check, priority high, parts new belt, drafted in 7621 ms, with Confirm and save and Discard buttons and the numbers of the work orders already saved](/images/portfolio/localpilot-work-order.jpg)
+
+**Voice in, shift summary out.** Speech input uses faster-whisper tiny.en on the same machine. The assistant can also summarise the latest events from the site's local [SentinelEdge](/portfolio/sentineledge-offline-safety-camera-edge-ai/) event store for a shift handover.
+
+**Measured, not assumed.** A fixed set of 30 questions with a known answer page and 6 questions the manuals cannot answer is run in a container started with no network. The interface shows retrieval time, time to first token, generation time and memory for every answer.
+
+![Measured on a fixed question set: right page in the top 4 100%, answer correct 90%, cites the right page 90%, says not found when it should 100%, first token 7165 ms median, generation 7.9 tokens per second; below, what runs on the machine: the Qwen2.5 1.5B Instruct Q4_K_M GGUF file of 1117.3 MB with its source revision and SHA-256, llama.cpp on 4 CPU threads, bge-small-en-v1.5 embeddings, faster-whisper tiny.en and an index of 46 pages from 8 documents](/images/portfolio/localpilot-evaluation.jpg)
+
+## Results
+
+Measured on the development machine: Intel Core i5-1038NG7, 4 threads, Docker with no network.
+
+| Measure | Result |
+|---|---|
+| Right page among the 4 retrieved | **30 / 30** |
+| Correct answer | **27 / 30** (90%) |
+| Answer cites the right page | **27 / 30** (90%), was 3 / 30 without the grammar |
+| "Not found" on unanswerable questions | **6 / 6**, no invented answers |
+| Answer time, retrieval to last token | **9.5 s** median |
+| Time to first token | 7.2 s median |
+| Generation speed with the citation grammar | 7.9 tokens/s (14.6 without it) |
+| Peak memory with the model loaded | 2.6 GB |
+
+## The trade-off I chose
+
+The grammar roughly halves the generation speed, from 14.6 to 7.9 tokens per second, because each token is checked against the allowed continuations. Answers are short, so the median answer time did not change, and a checkable answer is worth more to a technician than a faster one that might be made up. A larger model would cite on its own, but it would not fit a laptop CPU in 2.6 GB.
+
+## Limits, stated plainly
+
+The three equipment manuals in the test (a belt conveyor, a forklift battery charging station and a rotary screw air compressor) were written for this project and their products do not exist; the project's own deployment guides and model cards are indexed alongside them. Thirty questions is a small set. The timings come from a laptop with desktop applications running, so they vary: the same prompt took between 16.8 s and 30.7 s to process in the model-only run, and the screenshots above were captured while the machine was short of memory, so their live timings are slower than the evaluation median. A 1.5B model at Q4 can still misread a table or merge two facts, which is why every statement points to the page to check.

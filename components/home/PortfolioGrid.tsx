@@ -57,7 +57,7 @@ export function PortfolioGrid({ locale, projects, filter = false, search = false
       )}
       {filter && <FilterFromHash />}
       {filter && <p className="pnote mb-6 text-center text-sm text-ink-400">{m.portfolio.securityNote}</p>}
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-testid="project-grid">
+      <div className="pgrid sm:grid-cols-2 lg:grid-cols-3" data-testid="project-grid">
         {projects.map((p, i) =>
           i < eager ? (
             // First row on the index page: no reveal transition and eager loading so the LCP card paints immediately.

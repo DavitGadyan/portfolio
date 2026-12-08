@@ -1,0 +1,80 @@
+---
+title: "EdgeVoice: comandos de voz sin conexión en Android con Whisper e INT8"
+coverAlt: "Portada de EdgeVoice, una foto generada de un teléfono Android sujeto a una máquina de envasado en una fábrica luminosa; el teléfono muestra la app real de EdgeVoice grabada en el emulador de Android, con la transcripción de Start recording, Stop the process a la espera de un sí hablado y Yes, confirm. Texto: Offline speech, Android. EdgeVoice. Voice commands that work with no network and never act on a guess. Whisper INT8: 61.5 MB, 5.5% WER. 24 of 24 test commands recognised. Galaxy S24 NPU: encoder in 21 ms"
+summary: "Quien maneja máquinas tiene las manos ocupadas y a menudo no tiene red. EdgeVoice es un componente de comandos de voz sin conexión para equipos: Silero VAD recorta la voz, Whisper tiny.en la transcribe en ONNX Runtime y una gramática fija de comandos decide qué hacer. Un comando peligroso necesita un \"sí\" hablado en 10 segundos, y la voz poco clara no hace nada. Construí una app Android en Kotlin y una versión de navegador sobre la misma canalización, y cuanticé el modelo a INT8: 61,5 MB en lugar de 230,9 MB, 5,5 % de tasa de error de palabras frente a 5,1 %, y la transcripción final llega en 797 ms en lugar de 1.387 ms. En la NPU de un Galaxy S24, perfilada con Qualcomm AI Hub, el codificador tarda 21 ms con todos los operadores en la NPU."
+description: "Comandos de voz sin conexión para equipos: Silero VAD, Whisper tiny.en en ONNX Runtime, cuantización INT8, app Android en Kotlin, QNN en una NPU Snapdragon y confirmación hablada."
+outcomes:
+  - "El control por voz funciona sin red: la detección de voz, la transcripción y la decisión del comando se ejecutan en el dispositivo, y el audio nunca sale de él."
+  - "Una palabra mal entendida no puede parar una máquina: un comando solo se ejecuta con una coincidencia clara, uno peligroso necesita además un \"sí\" hablado en 10 segundos, y en la prueba 16 de 16 frases ajenas no provocaron ninguna acción mientras se reconocían los 24 clips de comandos."
+  - "El modelo ocupa la cuarta parte y responde antes: INT8 lleva Whisper de 230,9 MB a 61,5 MB, y la transcripción final llega 797 ms después de que la persona deja de hablar en lugar de 1.387 ms, a cambio de 0,4 puntos de tasa de error de palabras (5,5 % frente a 5,1 %)."
+  - "El chip de IA del teléfono puede ejecutarlo: en un Galaxy S24, perfilado con Qualcomm AI Hub, todos los operadores del codificador y del decodificador se ejecutaron en la NPU, con 21,2 ms para el codificador y 1,9 ms por token decodificado."
+metrics:
+  - label: "Tamaño del modelo Whisper tras INT8"
+    before: "230,9 MB"
+    value: "61,5 MB"
+  - label: "Espera hasta la transcripción final"
+    before: "1.387 ms"
+    value: "797 ms"
+  - label: "Acciones ante 16 frases ajenas"
+    value: "0"
+  - label: "Codificador en la NPU de un Galaxy S24"
+    value: "21,2 ms"
+---
+
+## El problema
+
+En una planta, en un almacén o en un vehículo, el operario tiene las manos ocupadas y la red suele faltar o no estar permitida. Los servicios de voz en la nube no funcionan ahí, y además envían el audio fuera de la instalación. Una interfaz de voz para equipos tiene también una regla más dura que un asistente de voz: una palabra mal entendida nunca debe arrancar ni parar una máquina. Así que el modelo tiene que ser lo bastante pequeño para un teléfono, lo bastante rápido para parecer instantáneo y estar envuelto en una lógica que se niega a actuar sobre una suposición.
+
+## La app Android en uso
+
+<Screen src="/videos/edgevoice-android-demo.mp4" poster="/videos/edgevoice-android-demo.webp" ratio="720 / 1600" title="App Android de EdgeVoice en el emulador">
+
+### Una secuencia de comandos, de principio a fin
+
+La app reproduce clips de voz de prueba por el mismo camino que el micrófono: detección de actividad de voz, Whisper y la gramática de comandos. "Start recording" se ejecuta al momento. "Stop the process" es un comando peligroso, así que la app responde "di sí para confirmar o cancelar" y espera. "Yes, confirm" llega dentro del plazo y el proceso se detiene. Una petición de traducir una frase se rechaza con su motivo: el modelo solo entiende inglés.
+
+**Qué estás viendo.** Esta grabación es la app en Kotlin en el emulador de Android (perfil Pixel 7, x86), por eso la cabecera dice "Emulator" y los tiempos son los del emulador, unos 2,6 s por clip. No son cifras de un teléfono. El resultado en teléfono que aparece más abajo procede de una ejecución aparte en un Galaxy S24 mediante Qualcomm AI Hub.
+
+</Screen>
+
+## Qué construí
+
+**Una canalización que decide, no solo transcribe.** El audio se captura a 16 kHz en bloques de 320 ms. Silero VAD marca dónde empieza y dónde acaba la voz. Whisper tiny.en convierte la frase en texto, y una gramática fija con umbrales explícitos decide una de tres cosas: ejecutar el comando, pedir confirmación o ignorar. En la decisión no interviene ningún modelo de lenguaje, así que el comportamiento es predecible y se puede probar.
+
+![Tres pantallas de la app Android de EdgeVoice en el emulador. Primera: la cabecera (Whisper tiny.en, ONNX Runtime, INT8, CPU) y la transcripción Start recording con confianza 0,89 y el resultado Ran: Start recording. Segunda: Stop the process con confianza 0,99 y Waiting for yes, después Yes, confirm con confianza 0,81 y Ran: Stop the process. Tercera: Translate the sentence se rechaza porque Whisper tiny.en solo entiende inglés, la lista de clips de prueba reproducidos con voces sintéticas y el estado de la máquina Recording on, Process stopped](/images/portfolio/edgevoice-android-screens.jpg)
+
+**Un paso de confirmación justo con el hardware lento.** "Stop the process" necesita un "sí" hablado en 10 segundos. El plazo se cuenta desde el momento en que la persona empieza a hablar, no desde que el dispositivo termina de transcribir, así que un teléfono lento no puede dar por caducado un "sí" dicho a tiempo.
+
+**Una misma canalización en Android y en el navegador.** La app Android está hecha en Kotlin y Jetpack Compose. Las características log-mel, el detector de voz, el decodificador y la capa de comandos están portados a Kotlin y probados con los mismos vectores de prueba que la referencia en Python, así que ambos dan la misma respuesta. Una versión de navegador envía el micrófono por WebSocket al mismo núcleo, para enseñar el producto sin un teléfono.
+
+**Una cuantización que de verdad carga en un teléfono.** La exportación INT8 estándar cuantiza también las capas de convolución, y el ONNX Runtime de Android no tiene núcleo para ellas, así que el modelo no carga. Yo cuantizo solo los operadores MatMul, Gemm y Gather. Ese modelo carga en Android y además se comporta mejor con ruido: la tasa de error de palabras con ruido de voces pasó del 65 % con la exportación INT8 completa al 52 %.
+
+![Tabla de precisión y velocidad: Whisper tiny.en FP32 con 230,9 MB y una tasa de error de palabras del 5,1 % en silencio, 11,9 % con ruido blanco a 10 dB, 48,7 % con ruido de voces a 5 dB y un factor de tiempo real de 0,252; el modelo INT8 con 61,5 MB y 5,5 %, 12,6 %, 51,7 % y 0,167; ambos reconocen el 100 % de los 24 clips de comandos](/images/portfolio/edgevoice-accuracy.jpg)
+
+**Un streaming que no se queda atrás.** Whisper relee la frase mientras crece para mostrar una transcripción parcial, y una vez más para el texto final cuando la persona hace una pausa. En hardware débil la app se salta las transcripciones parciales en lugar de ponerlas en cola, así que la respuesta final nunca llega tarde por culpa de una vista previa.
+
+![Tabla de streaming por tamaño de bloque y detección de voz: con bloques de 320 ms y detección de voz activa, el modelo FP32 da su transcripción final en 1387 ms de mediana (2745 ms de p95) con un factor de tiempo real de 1,031, y el modelo INT8 en 797 ms de mediana (1514 ms de p95) con 0,592; también figuran las filas de bloques de 160 ms y 640 ms y de detección de voz desactivada](/images/portfolio/edgevoice-streaming.jpg)
+
+**El camino de la NPU Snapdragon, demostrado con un perfil.** Que un modelo cargue con el proveedor de Qualcomm no demuestra que se ejecute en la NPU. Compilé y perfilé los mismos ficheros ONNX en un Samsung Galaxy S24 alojado (Snapdragon 8 Gen 3) mediante Qualcomm AI Hub, y el registro guarda qué unidad ejecutó cada operador: 113 de 113 en el codificador y 192 de 192 en el decodificador se ejecutaron en la NPU. La app Android tiene una variante de compilación para este camino.
+
+## Resultados
+
+Medido en la máquina de desarrollo (Intel Core i5-1038NG7, ONNX Runtime en CPU, 2 hilos) con 100 frases de LibriSpeech test-clean, 678 s de voz, el mismo conjunto para los dos modelos.
+
+| Modelo | Tamaño | WER, silencio | WER, ruido blanco 10 dB | WER, voces 5 dB | Factor de tiempo real |
+|---|---|---|---|---|---|
+| FP32 | 230,9 MB | 5,1 % | 11,9 % | 48,7 % | 0,252 |
+| INT8 | **61,5 MB** | **5,5 %** | 12,6 % | 51,7 % | **0,167** |
+
+| Qué | Resultado |
+|---|---|
+| Transcripción final tras el fin de la voz, en streaming | **797 ms** de mediana con INT8, 1.387 ms con FP32 |
+| Factor de tiempo real en streaming | 0,59 con INT8, 1,03 con FP32 (FP32 no llega a tiempo real en esta CPU) |
+| Clips de comandos reconocidos | **24 / 24**, cuatro voces sintéticas |
+| Frases ajenas que provocaron una acción | **0 / 16** |
+| NPU del Galaxy S24, codificador (ventana de 30 s) | **21,2 ms** de mediana, 100 ejecuciones, 100 % de los operadores en la NPU |
+| NPU del Galaxy S24, decodificador | **1,9 ms** por token, 100 % de los operadores en la NPU |
+
+## Límites, dichos con claridad
+
+Las cifras del Galaxy S24 son un perfil de Qualcomm AI Hub de los dos modelos en un teléfono alojado, no la app funcionando en la mano de alguien, y la precisión en la NPU, donde el modelo se ejecuta en FP16, no se midió. La app Android solo se ha ejecutado en el emulador, así que no se afirma ningún tiempo en la CPU de un teléfono. La prueba de comandos usa voces sintéticas, más limpias que las de personas en un taller, y la prueba de ruido mezcla ruido blanco y de voces sobre grabaciones limpias en lugar de usar salas grabadas. El ruido de voces, otras personas hablando, es el caso difícil para un modelo tan pequeño. El modelo solo entiende inglés, y la app rechaza un comando de traducción indicando ese motivo en lugar de adivinar.

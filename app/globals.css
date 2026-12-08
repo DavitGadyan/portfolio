@@ -392,6 +392,10 @@ body {
   .psnip mark { background: rgba(255, 214, 0, .45); color: inherit; padding: 0 1px; }
   .pwrap:has(#f-security-compliance:checked) .pnote { display: block; }
 
+  /* Project cards: 7% wider than the text column and 5% more space between them (1.25rem -> 1.3125rem). The grid grows out of the
+     container on both sides and stops 10px short of each screen edge, so phones and tablets get as much of the 7% as fits. */
+  .pgrid { --pgrid-w: min(107%, calc(100vw - 1.25rem)); display: grid; gap: 1.3125rem; width: var(--pgrid-w); margin-inline: calc((100% - var(--pgrid-w)) / 2); }
+
   .pcard { position: relative; display: block; overflow: hidden; border-radius: 1rem; background: var(--color-ink-700); box-shadow: 0 10px 30px -18px rgba(33,33,33,.35); transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s; }
   .pcard:hover, .pcard:focus-within { transform: translateY(-6px); box-shadow: 0 28px 56px -22px rgba(33,33,33,.5); }
   .pcard__img { display: block; width: 100%; height: auto; transition: transform .7s cubic-bezier(.2,.7,.2,1); }

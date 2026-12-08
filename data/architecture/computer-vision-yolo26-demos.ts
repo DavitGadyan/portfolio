@@ -15,12 +15,12 @@ export const flow: Flow = {
       label: { en: 'Shared toolkit + YAML', es: 'Kit común + YAML' },
       notes: {
         en: [
-          'Video I/O, drawing, registration, zones and a training script shared by all three demos.',
-          'A new demo is mostly a run script and a YAML file.',
+          'Video I/O, drawing, registration, zones and a training script shared by all three systems.',
+          'A new use case is mostly a run script and a YAML file.',
         ],
         es: [
-          'Entrada y salida de vídeo, dibujo, registro, zonas y un script de entrenamiento comunes a las tres demos.',
-          'Una demo nueva es sobre todo un script de ejecución y un archivo YAML.',
+          'Entrada y salida de vídeo, dibujo, registro, zonas y un script de entrenamiento comunes a los tres sistemas.',
+          'Un caso de uso nuevo es sobre todo un script de ejecución y un archivo YAML.',
         ],
       },
     },

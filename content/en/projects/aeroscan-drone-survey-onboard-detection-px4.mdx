@@ -1,0 +1,103 @@
+---
+title: "AeroScan: Drone Survey AI Companion with PX4, Detection and Geotags"
+date: 2026-12-07
+lastmod: 2026-12-08
+cover: /images/portfolio/aeroscan-cover.jpg
+coverVideo: /videos/covers/aeroscan-live.mp4
+coverAlt: "AeroScan cover, a generated photo of a rugged laptop, a small survey drone and a controller on a table in a logistics yard; the laptop shows the real AeroScan ground station with the survey plan, the flown track and detection pins over a car park, the downlink camera and the telemetry. Text: Drone survey, onboard AI. AeroScan. Onboard detection that geotags what it sees and never flies the drone. PX4 SITL, MAVSDK, YOLO26n. Geotag error 0.23 m median, in sim. Stores offline, syncs on link-up"
+summary: "A survey drone is only useful if every detection lands in the right place on the map, even when the radio link drops, and if the AI can never touch the flight. AeroScan is the onboard software for that, built against the real PX4 autopilot in simulation. The companion computer uploads the survey, detects vehicles and people with YOLO26n on ONNX Runtime and geotags each detection with the drone's pose interpolated at the frame's timestamp. Events are stored on board and synced when the link returns, and people are pixelated. An offline ground station shows the plan, the track and the detections. Median geotag error is 0.23 m, and a camera clock that lags by half a second raises it to 1.57 m."
+description: "Drone survey companion computer: PX4 SITL, MAVSDK, YOLO26n on ONNX Runtime, pose-interpolated geotagging, store-and-forward sync, privacy pixelation, offline ground station in React."
+categories:
+  - computer-vision
+  - data-science-ml
+  - fullstack-uiux
+stack:
+  frontend:
+    - React, TypeScript ground station
+    - Offline map with plan, track and detection pins
+    - Downlink camera and telemetry panels
+  backend:
+    - Python companion application
+    - MAVSDK telemetry at 20 Hz, MAVLink
+    - FastAPI ground station service
+  ai:
+    - Ultralytics YOLO26n (COCO)
+    - ONNX Runtime on CPU
+    - Object inventory that merges repeated sightings
+  data:
+    - SQLite event store with an outbox
+    - Pose buffer with timestamp interpolation
+    - Pixel-to-ground geotagging
+  infra:
+    - PX4 SITL autopilot in Docker
+    - Internal network with no route to the internet
+  security:
+    - People pixelated before a crop is stored
+    - Perception never sends flight commands
+links: {}
+outcomes:
+  - "Detections land where the objects are: each camera frame is geotagged with the drone's pose interpolated at that frame's timestamp, which gives a median error of 0.23 m at 20 m altitude."
+  - "The cost of a bad camera clock is now a number: a camera that lags telemetry by 0.5 s moves geotags from 0.23 m to 1.57 m and stores 140 objects instead of 87, so time sync matters more than detector speed."
+  - "Nothing is lost when the link drops: events are stored on board and an event is marked as sent only after the ground station confirms receipt."
+  - "The AI cannot fly the drone: PX4 flies the uploaded plan and owns every failsafe, and the companion computer never sends a position or velocity command."
+metrics:
+  - label: "Geotag error, 0.5 s camera lag to synced"
+    before: "1.57 m"
+    value: "0.23 m"
+  - label: "Objects stored, 0.5 s lag to synced"
+    before: "140"
+    value: "87"
+  - label: "Camera frame to stored event"
+    value: "225 ms"
+  - label: "Flight commands sent by perception"
+    value: "0"
+featured: true
+order: 16
+---
+
+## The problem
+
+Inspection and survey flights produce hours of video that somebody has to watch afterwards. Running detection on the drone turns that into a list of objects with coordinates, but only if three things hold. Every detection must land in the right place on the map, which depends on knowing where the drone was at the exact moment of each frame. The radio link drops in the field, and data must survive that. And perception software must never be able to command the aircraft.
+
+## The ground station in use
+
+<Video src="/videos/aeroscan-demo.mp4" poster="/videos/aeroscan-demo.webp" ratio="16 / 10" title="AeroScan ground station walkthrough" caption="A simulated survey flight: the plan and the flown track over the site, the downlink camera, telemetry, the link going down while events are stored on board and coming back up, the synced detections with their coordinates, and the three scored missions. PX4 runs in simulation and every number is measured on the development machine." />
+
+## What I built
+
+**A companion computer next to a real autopilot.** PX4, the open-source autopilot, runs in software-in-the-loop simulation and flies the mission. The companion application talks to it over MAVLink with MAVSDK: it uploads a lawnmower survey plan, starts it and reads telemetry at 20 Hz. It runs YOLO26n on ONNX Runtime on the 5 Hz camera stream.
+
+![AeroScan ground station during a simulated flight: the survey map over a photographed car park with the dashed plan, the solid flown track, the vehicle position and white pins for synced detections; the downlink camera showing parked cars from above; telemetry with altitude 20.0 m, mission mode, battery 66%, waypoint 3 of 12 and 40 objects; switches for perception and the link; and the per-frame times for capture, detect, geotag and store](/images/portfolio/aeroscan-ground-station.jpg)
+
+**Geotags from the pose at the frame's own timestamp.** Telemetry goes into a pose buffer. Each camera frame is geotagged with the position and attitude interpolated at that frame's timestamp, never the latest pose, and never extrapolated more than 200 ms. A pixel is then projected to the ground. An inventory merges repeated sightings of the same object into one entry.
+
+![Synced detections table: one row per object with its crop, class and confidence, north and east offset in metres, latitude and longitude, altitude, yaw and the frame-to-event time](/images/portfolio/aeroscan-synced-detections.jpg)
+
+**Store on board, sync when the link is up.** Events and crops go to SQLite on the companion computer with an outbox. An event is marked as sent only after the ground station confirms it, and the retention policy never deletes unsent data. People are pixelated before a crop is written.
+
+**An offline ground station.** The map is the site photo itself, with no tiles from the internet. It shows the plan, the track, detection pins, the downlink camera and telemetry, and it has switches to turn perception off in flight and to take the link down, which is how the store-and-forward path is tested.
+
+**A scoring harness for flights.** Reference object positions are computed for the site, and each simulated flight is scored against them: objects found, geotag error, frame-to-event time, dropped frames and storage per flight hour. The same flight is repeated with a camera that lags telemetry by 0, 200 and 500 ms.
+
+![Missions table: three simulated flights with a camera delay of 0, 200 and 500 ms; found 84, 87 and 93 of 129 reference objects; median geotag error 0.23 m, 0.72 m and 1.57 m; p95 1.50 m, 2.47 m and 4.16 m; frame to event 225, 222 and 232 ms; dropped frames 45.0%, 57.6% and 55.7%](/images/portfolio/aeroscan-missions.jpg)
+
+## Results
+
+Simulation on the development machine: Intel Core i5-1038NG7, Docker, PX4 SITL, 20 m altitude, 4 m/s, 5 Hz camera.
+
+| Camera delay | Reference objects found | Objects stored | Geotag error, median | p95 | Frame to event, median | Frames dropped |
+|---|---|---|---|---|---|---|
+| 0 ms | 84 of 129 | **87** | **0.23 m** | 1.50 m | 225 ms | 45% |
+| 200 ms | 87 of 129 | 100 | 0.72 m | 2.47 m | 222 ms | 58% |
+| 500 ms | 93 of 129 | 140 | 1.57 m | 4.16 m | 232 ms | 56% |
+
+## What the flights showed
+
+- **Clock sync beats detector speed.** A camera clock that lags telemetry by half a second moves geotags by about 1.6 m and creates 53 extra objects, because the same car is stored again at a shifted position. More stored objects also match more reference points, so "found" rises with the delay while the map gets worse. The stored-object count shows the real cost.
+- **A top-down view confuses a general model.** The detector's label for a car seen from above changes with the car's heading in the image, so the reference had to cover 12 headings to score flights fairly.
+
+![Companion computer status and the safety and privacy rules: CPU and memory of the companion process, the note that the Jetson Orin Nano is not yet measured, and the rules: PX4 flies the uploaded survey and owns every failsafe, the companion never sends a position or velocity command, crops of people are pixelated before they are written, and events stay on board until the ground station confirms receipt](/images/portfolio/aeroscan-companion-safety.jpg)
+
+## Limits, stated plainly
+
+This is a simulation. The site is a photograph, not a 3D world, so there is no motion blur, wind or terrain. The laptop CPU could not keep up with the 5 Hz camera and dropped 45% of the frames with the synced camera; the Jetson build is not yet measured. The model is the general COCO-pretrained YOLO26n, not one trained on aerial images. Any real flight needs the operator's permissions, visual line of sight and a pilot who can take control at all times.
