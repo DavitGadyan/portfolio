@@ -18,6 +18,8 @@ import { Figure } from '@/components/content/Figure';
 import { MindMapLab } from '@/components/materials/MindMapLab';
 import { PipelineLab } from '@/components/materials/PipelineLab';
 import { pipelinesByMap, pipelineSetByMap } from '@/data/mindmaps/pipelines';
+import { boardsByMap, type Board } from '@/data/mindmaps/factory-board';
+import { FactoryBoard, type BoardView, type PartView } from '@/components/materials/FactoryBoard';
 import type { MindMapView, MindStrings } from '@/components/materials/MindMapFlow';
 
 const MATERIALS = '/materials/';
@@ -94,6 +96,26 @@ function mapView(x: MindMap, locale: Locale): MindMapView {
       ...(n.useCase ? { useCase: n.useCase[locale] } : {}), ...(n.ai ? { ai: n.ai[locale] } : {}), ...(n.commands ? { commands: n.commands } : {}),
       ...(n.facts ? { facts: n.facts.map((f) => ({ text: f.text[locale], at: f.at })) } : {}),
     })),
+  };
+}
+
+function boardView(b: Board, locale: Locale): BoardView {
+  const part = (p: Board['nodes'][number]): PartView => ({
+    id: p.id, g: p.g, icon: p.icon, x: p.x, y: p.y, w: p.w, h: p.h, label: p.label[locale], sub: p.sub[locale], what: p.what[locale], why: p.why[locale], tech: p.tech,
+    ...(p.topic ? { topic: p.topic, chips: p.chips } : {}), ...(p.dlq ? { dlq: true } : {}), ...(p.logo ? { logo: true } : {}), ...(p.design ? { design: true } : {}),
+    ...(p.comp ? { comp: true } : {}), ...(p.loop ? { loop: p.loop } : {}), ...(p.svc ? { svc: p.svc } : {}),
+  });
+  return {
+    W: b.W, H: b.H, base: withBasePath('/logos/'),
+    groups: Object.fromEntries(Object.entries(b.groups).map(([k, v]) => [k, v[locale]])) as BoardView['groups'],
+    nodes: b.nodes.map(part),
+    comps: Object.fromEntries(Object.entries(b.comps).map(([k, c]) => [k, {
+      x: c.x, y: c.y, w: c.w, h: c.h, title: c.title[locale], icon: c.icon, accent: c.accent, subs: c.subs.map(part), wires: c.wires,
+      labels: c.labels.map(([x, y, t]) => [x, y, t[locale]] as [number, number, string]), foot: c.foot[locale],
+    }])),
+    edges: b.edges.map((e) => ({ ...e, label: e.label?.[locale] })),
+    loops: b.loops.map((l) => ({ n: l.n, label: l.label[locale], text: l.text[locale], nodes: l.nodes })),
+    scenarios: b.scenarios.map((sc) => ({ id: sc.id, tone: sc.tone, label: sc.label[locale], title: sc.title[locale], steps: sc.steps.map((st) => ({ ...st, t: st.t[locale] })) })),
   };
 }
 
@@ -176,9 +198,10 @@ export function MindMapPage({ locale, id }: { locale: Locale; id: string }) {
             </ol>
             <MindMapLab view={mapView(x, locale)} t={t} />
           </div>
+          {boardsByMap[x.id] && <FactoryBoard view={boardView(boardsByMap[x.id], locale)} t={s.board} />}
           {pipelinesByMap[x.id] && (
             <PipelineLab
-              set={pipelineSetByMap[x.id] ?? 'pipe'}
+              set={pipelineSetByMap[x.id] === 'arch' ? 'arch' : 'pipe'}
               t={m.mindmaps[pipelineSetByMap[x.id] ?? 'pipe']}
               pipes={pipelinesByMap[x.id].map((q) => ({
                 id: q.id, tab: q.tab[locale], title: q.title[locale], intro: q.intro[locale],

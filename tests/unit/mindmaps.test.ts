@@ -6,8 +6,8 @@ import { childrenOf, layoutTree, NODE_H, NODE_W, ROOT_W } from '@/lib/mindmap/la
 
 describe('mind maps', () => {
   it('sections: every map sits in exactly one section, in study order, with an icon and both languages', () => {
-    expect(mindmapGroups.map((g) => g.id)).toEqual(['foundations', 'training', 'serving', 'ops', 'agents', 'data']);
-    expect(mindmapGroups.map((g) => g.maps)).toEqual([['llms', 'gpu'], ['posttrain'], ['serving'], ['llmops', 'gateway'], ['agentic'], ['snowflake', 'databricks']]);
+    expect(mindmapGroups.map((g) => g.id)).toEqual(['foundations', 'training', 'serving', 'ops', 'agents', 'delivery', 'data']);
+    expect(mindmapGroups.map((g) => g.maps)).toEqual([['llms', 'gpu'], ['posttrain'], ['serving'], ['llmops', 'gateway'], ['agentic'], ['codefactory'], ['snowflake', 'databricks']]);
     expect(ungroupedMaps).toEqual([]);
     const ids = mindmapGroups.flatMap((g) => g.maps);
     expect(new Set(ids).size).toBe(ids.length);

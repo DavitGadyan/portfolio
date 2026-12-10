@@ -11,19 +11,19 @@ const START = 21; // the root, eight branches and the twelve Cortex concepts ope
 const DBX_START = 19; // the root, eight branches and the ten platform capabilities open at start
 
 test.describe('mind maps', () => {
-  test('a folder tile on the Materials index, six sections in study order, each tile inside its section', async ({ page }) => {
+  test('a folder tile on the Materials index, seven sections in study order, each tile inside its section', async ({ page }) => {
     await page.goto('/materials/');
     const tile = page.locator('.tg__tile', { hasText: 'Mind Maps' });
-    await expect(tile).toContainText('9 maps');
+    await expect(tile).toContainText('10 maps');
     await tile.click();
     await page.waitForURL(/\/materials\/mindmaps\/$/);
     await expect(page.locator('h1')).toHaveText('Mind Maps');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/materials\/mindmaps\/$/);
     const groups = page.locator('.mmgroup');
-    await expect(groups).toHaveCount(6);
-    await expect(groups.locator('h2')).toHaveText(['1LLM foundations and hardware', '2Model training and alignment', '3LLM serving and inference', '4LLMOps and AI gateways', '5Agentic AI', '6Data and ML platforms']);
+    await expect(groups).toHaveCount(7);
+    await expect(groups.locator('h2')).toHaveText(['1LLM foundations and hardware', '2Model training and alignment', '3LLM serving and inference', '4LLMOps and AI gateways', '5Agentic AI', '6AI software delivery', '7Data and ML platforms']);
     await expect(groups.first().locator('h2 svg')).toHaveCount(1); // the section icon
-    await expect(page.locator('.tg__tile')).toHaveCount(9);
+    await expect(page.locator('.tg__tile')).toHaveCount(10);
     await expect(page.locator('#g-agents .tg__tile')).toContainText('9 branches · 63 concepts');
     await expect(page.locator('#g-serving .tg__tile')).toHaveCount(1);
     await expect(page.locator('#g-ops .tg__tile').first()).toContainText('LLMOps');
@@ -35,14 +35,14 @@ test.describe('mind maps', () => {
     await expect(data.nth(1).locator('img')).toHaveAttribute('src', /\/logos\/databricks\.svg$/);
     await data.first().click();
     await page.waitForURL(/\/materials\/mindmaps\/snowflake\/$/);
-    await expect(page.locator('.mmgroup__chip')).toHaveText('Section 6: Data and ML platforms'); // the way back to its section
+    await expect(page.locator('.mmgroup__chip')).toHaveText('Section 7: Data and ML platforms'); // the way back to its section
   });
 
   test('the Databricks map: the platform branch open at start, a figure with its lesson, nested folds, Spanish, no JavaScript', async ({ page, browser }) => {
     await page.goto('/materials/mindmaps/databricks/');
     await expect(page.locator('h1')).toHaveText(/Databricks Mind Map/);
     await expect(page.locator('link[rel="alternate"][hreflang="es"]')).toHaveAttribute('href', /\/es\/materials\/mindmaps\/databricks\/$/);
-    await expect(page.locator('.tg__tool')).toHaveCount(9); // the switcher lists every map
+    await expect(page.locator('.tg__tool')).toHaveCount(10); // the switcher lists every map
     await expect(page.locator('.tg__tool[aria-current="page"]')).toContainText('Databricks');
     const nodes = page.locator('.react-flow__node');
     await expect(nodes).toHaveCount(DBX_START, { timeout: 20_000 });
@@ -351,5 +351,38 @@ test.describe('mind maps', () => {
     await page.goto('/es/materials/mindmaps/agentic/');
     await expect(page.locator('.pl__h')).toHaveText('Arquitecturas de agentes, paso a paso');
     await expect(page.locator('.pl__calcl')).toHaveText('Traspaso');
+  });
+  test('AI Code Factory map: architecture board with overlays, loops and scenarios, then the loop flows, Spanish too', async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.goto('/materials/mindmaps/codefactory/');
+    await expect(page.locator('.mmgroup__chip')).toHaveText('Section 6: AI software delivery');
+    const fb = page.locator('.fb');
+    await fb.scrollIntoViewIfNeeded();
+    await expect(fb.locator('.fb__node')).toHaveCount(16);
+    await expect(fb.locator('.fb__node .fb__lp')).toHaveText(['1', '2', '3', '4']);
+    await fb.locator('.fb__node[data-id="prgate"]').click({ force: true }); // opens the PR checks overlay
+    await expect(fb.locator('.fb__ovl:not([hidden])')).toContainText('Inside PR checks');
+    await expect(fb.locator('.fb__node[data-id="prgate"]')).toHaveAttribute('aria-expanded', 'true');
+    await fb.locator('.fb__sub[data-id="c_risk"]').click({ force: true });
+    await expect(fb.locator('.fb__dh')).toHaveText('Risk assessment');
+    await page.keyboard.press('Escape');
+    await expect(fb.locator('.fb__ovl:not([hidden])')).toHaveCount(0);
+    await fb.getByRole('button', { name: 'Loop 2 · after deploy' }).click();
+    await expect(fb.locator('.fb__node[data-near]')).toHaveCount(5);
+    await fb.getByRole('button', { name: 'Malicious ticket' }).click();
+    await expect(fb.locator('.fb__log li').first()).toContainText('AB#4844');
+    await expect(fb.locator('.fb__sub[data-id="g_shield"][data-blocked]')).toHaveCount(1, { timeout: 10_000 });
+    await expect(fb.locator('.fb__log li')).toHaveCount(4, { timeout: 10_000 }); // one step every 1.5 s
+    const pl = page.locator('.pl');
+    await pl.scrollIntoViewIfNeeded();
+    await expect(pl.locator('.pl__h')).toHaveText('The factory loops, step by step');
+    await expect(pl.locator('.pl__tab')).toHaveText(['Ticket → PR', 'Loop 1 · PR checks', 'Loop 2 · after deploy', 'Loop 3 · maintenance', 'Loop 4 · knowledge']);
+    await pl.getByRole('tab', { name: 'Loop 1 · PR checks' }).click();
+    for (let i = 0; i < 7; i++) await pl.getByRole('button', { name: 'Next step' }).click();
+    await expect(pl.locator('.pl__count')).toHaveText('Step 8 of 12');
+    await expect(pl.locator('.pl__calc')).toContainText('MERGE_GATE_DECIDED: blocked');
+    await page.goto('/es/materials/mindmaps/codefactory/');
+    await expect(page.locator('.fb__h')).toHaveText('Diseño de arquitectura: la AI Code Factory en Azure');
+    await expect(page.locator('.pl__h')).toHaveText('Los bucles de la fábrica, paso a paso');
   });
 });

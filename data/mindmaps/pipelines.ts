@@ -1,6 +1,7 @@
 import type { Localized } from '@/lib/content/types';
 import { L, C } from './types';
 import { agenticPipelines } from './agentic-pipelines';
+import { factoryFlows } from './factory-flows';
 
 /**
  * Step-through training pipelines shown under a mind map (components/materials/PipelineLab.tsx): models, data and the
@@ -233,6 +234,6 @@ const rloo: Pipeline = {
 };
 
 /** Map id → its step-through pipelines (only maps that have some). */
-export const pipelinesByMap: Record<string, Pipeline[]> = { posttrain: [sft, rm, dpo, rlhf, rlvr, grpo, rloo], agentic: agenticPipelines };
-/** Which strings a map's diagrams use: training pipelines ("pipe", the default) or agent architectures ("arch": agent, lead, gate…). */
-export const pipelineSetByMap: Record<string, 'pipe' | 'arch'> = { agentic: 'arch' };
+export const pipelinesByMap: Record<string, Pipeline[]> = { posttrain: [sft, rm, dpo, rlhf, rlvr, grpo, rloo], agentic: agenticPipelines, codefactory: factoryFlows };
+/** Which strings a map's diagrams use: training pipelines ("pipe", the default), agent architectures ("arch": agent, lead, gate…) or the AI Code Factory loops ("factoryPipe": artifact, agent, check, gate…, drawn like training pipelines). */
+export const pipelineSetByMap: Record<string, 'pipe' | 'arch' | 'factoryPipe'> = { agentic: 'arch', codefactory: 'factoryPipe' };
