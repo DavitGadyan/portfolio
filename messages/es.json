@@ -249,8 +249,8 @@
     "videosDescription": "Cinco vídeos breves de David Gadyan, grabados para propuestas a clientes, uno por área: ciencia de datos y machine learning, IA generativa, trading algorítmico, marketing y ventas con IA, y SaaS y sistemas de IA full-stack construidos de principio a fin.",
     "quizzesTitle": "Quizzes de código: chuletas de JavaScript, React y SQL con quizzes de práctica",
     "quizzesDescription": "Tres mapas interactivos de sintaxis de David Gadyan para pruebas técnicas cronometradas: JavaScript, React y SQL de Snowflake. Cada mapa explica los patrones que más preguntan las pruebas e incluye un quiz de 20 preguntas tipo test, elegidas al azar y corregidas al final.",
-    "mindmapsTitle": "Mapas mentales: despliegue de LLM, inferencia, LLMOps, GPU, AI gateways, Snowflake y Databricks",
-    "mindmapsDescription": "Mapas mentales interactivos de David Gadyan, agrupados para preparar exámenes. Fundamentos de LLM y hardware: una chuleta de LLM (API frontier frente a modelos de pesos abiertos, densos y mixture of experts, dimensionado de VRAM, licencias) y un mapa de GPU (atención con Query, Key y Value, la caché KV, PCIe, NVLink, InfiniBand, RDMA y NCCL). Servir LLM e inferencia: vLLM, TensorRT-LLM, SGLang y Triton, continuous batching, PagedAttention, cuantización, decodificación especulativa con EAGLE-3, paralelismo, separación de prefill y decode con llm-d, y métricas de inferencia. LLMOps y gateways de IA: evaluación, observabilidad, guardrails, estrategias de despliegue, control de costes y gobernanza, además de LiteLLM, Bedrock, Azure API Management y otros gateways. Plataformas de datos: Snowflake y Databricks. Cada concepto con su caso de uso y el código que hay detrás.",
+    "mindmapsTitle": "Mapas mentales: despliegue de LLM, inferencia, LLMOps, GPU, AI gateways, orquestación de agentes, Snowflake y Databricks",
+    "mindmapsDescription": "Mapas mentales interactivos de David Gadyan, agrupados para preparar exámenes. Fundamentos de LLM y hardware: una chuleta de LLM (API frontier frente a modelos de pesos abiertos, densos y mixture of experts, dimensionado de VRAM, licencias) y un mapa de GPU (atención con Query, Key y Value, la caché KV, PCIe, NVLink, InfiniBand, RDMA y NCCL). Servir LLM e inferencia: vLLM, TensorRT-LLM, SGLang y Triton, continuous batching, PagedAttention, cuantización, decodificación especulativa con EAGLE-3, paralelismo, separación de prefill y decode con llm-d, y métricas de inferencia. LLMOps y gateways de IA: evaluación, observabilidad, guardrails, estrategias de despliegue, control de costes y gobernanza, además de LiteLLM, Bedrock, Azure API Management y otros gateways. IA agéntica: siete patrones de orquestación de agentes (constructor y verificador, carriles en paralelo, mejor de N, consejo de modelos, revisores especialistas, traspasos literales, el bucle del super equipo) con diagramas de arquitectura paso a paso. Plataformas de datos: Snowflake y Databricks. Cada concepto con su caso de uso y el código que hay detrás.",
     "modelsTitle": "Modelos 3D: arquitecturas de modelos que puedes explorar, empezando por PRAGMA",
     "modelsDescription": "Modelos 3D explorables de arquitecturas de machine learning, por David Gadyan, construidos a partir de las tablas y figuras de los propios artículos. Primer modelo: el backbone de PRAGMA, el modelo fundacional de Revolut para secuencias de eventos bancarios, con sus tres encoders, cada capa Transformer, las formas de los tensores y un diagrama 2D, en los tamaños S, M y L."
   },
@@ -370,6 +370,25 @@
     "loading": "Cargando el visor 3D…"
   },
   "mindmaps": {
+    "arch": {
+      "heading": "Arquitecturas de agentes, paso a paso",
+      "hint": "Elige un patrón y pulsa Siguiente o haz clic en una tarjeta para seguir una ejecución. Los valores son una ejecución ilustrativa, no una medición.",
+      "step": "Paso {n} de {m}",
+      "prev": "Paso anterior",
+      "next": "Paso siguiente",
+      "calc": "Traspaso",
+      "all": "Todos los pasos en texto",
+      "kinds": {
+        "data": "Artefacto",
+        "model": "Agente",
+        "frozen": "Agente líder",
+        "human": "Persona",
+        "verifier": "Verificador / evals",
+        "op": "Orquestación",
+        "loss": "Puerta",
+        "update": "Salida"
+      }
+    },
     "pipe": {
       "heading": "Pipelines de entrenamiento, paso a paso",
       "hint": "Elige un método y pulsa Siguiente o haz clic en una tarjeta para seguir el cálculo. Las cifras son un ejemplo resuelto, no una medición.",
@@ -394,7 +413,7 @@
     "open": "Abrir la carpeta",
     "count": "{n} mapas",
     "countOne": "1 mapa",
-    "intro": "Un mapa por tecnología que estudio, construido a partir de apuntes de curso o de la documentación de los propios proveedores, y nada más: qué es cada componente, cuándo se usa y dónde entra la IA. Los mapas se agrupan en cuatro secciones en orden de estudio: fundamentos de LLM y hardware, servir LLM e inferencia, LLMOps y gateways de IA, y después las plataformas de datos. Los mapas de inferencia y de LLMOps terminan con una rama de puntos clave para el examen. Despliega las ramas, pulsa un concepto para ver sus detalles o pasa al modo edición y reorganiza el mapa.",
+    "intro": "Un mapa por tecnología que estudio, construido a partir de apuntes de curso o de la documentación de los propios proveedores, y nada más: qué es cada componente, cuándo se usa y dónde entra la IA. Los mapas se agrupan en seis secciones en orden de estudio: fundamentos de LLM y hardware, entrenamiento y alineación de modelos, servir LLM e inferencia, LLMOps y gateways de IA, IA agéntica, y después las plataformas de datos. Los mapas de inferencia y de LLMOps terminan con una rama de puntos clave para el examen. Despliega las ramas, pulsa un concepto para ver sus detalles o pasa al modo edición y reorganiza el mapa.",
     "pick": "Elige un mapa",
     "concepts": "{n} conceptos",
     "branches": "{n} ramas",

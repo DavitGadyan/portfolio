@@ -6,8 +6,8 @@ import { childrenOf, layoutTree, NODE_H, NODE_W, ROOT_W } from '@/lib/mindmap/la
 
 describe('mind maps', () => {
   it('sections: every map sits in exactly one section, in study order, with an icon and both languages', () => {
-    expect(mindmapGroups.map((g) => g.id)).toEqual(['foundations', 'training', 'serving', 'ops', 'data']);
-    expect(mindmapGroups.map((g) => g.maps)).toEqual([['llms', 'gpu'], ['posttrain'], ['serving'], ['llmops', 'gateway'], ['snowflake', 'databricks']]);
+    expect(mindmapGroups.map((g) => g.id)).toEqual(['foundations', 'training', 'serving', 'ops', 'agents', 'data']);
+    expect(mindmapGroups.map((g) => g.maps)).toEqual([['llms', 'gpu'], ['posttrain'], ['serving'], ['llmops', 'gateway'], ['agentic'], ['snowflake', 'databricks']]);
     expect(ungroupedMaps).toEqual([]);
     const ids = mindmapGroups.flatMap((g) => g.maps);
     expect(new Set(ids).size).toBe(ids.length);
@@ -42,6 +42,18 @@ describe('mind maps', () => {
       }
       for (const id of m.openAtStart) expect(set.has(id)).toBe(true);
     }
+  });
+
+  it('Agent orchestration: nine branches, 63 concepts, the chooser open at start, the seven patterns numbered, every figure tied to its source', () => {
+    const a = mindmaps.find((m) => m.id === 'agentic')!;
+    expect(a.nodes).toHaveLength(63);
+    expect(a.nodes.filter((n) => !n.parent).map((b) => b.id)).toEqual(['pick', 'tax', 'p1', 'p2', 'p3', 'p4', 'p5', 'coord', 'p7']);
+    expect(a.openAtStart).toEqual(['pick']);
+    expect(a.nodes.filter((n) => n.parent === 'pick')).toHaveLength(6); // single thread + the five routes of the decision flow
+    for (const k of [1, 2, 3, 4, 5, 7]) expect(a.nodes.find((n) => n.id === `p${k}`)!.title.en).toMatch(new RegExp(`^${k}\\. `));
+    expect(a.nodes.find((n) => n.id === 'co-verbatim')!.title.en).toMatch(/^6\. /);
+    for (const n of a.nodes) for (const f of n.facts ?? []) expect(f.at).toMatch(/^[A-Z].*\(\d{4}\)$/); // author or publisher, title, year
+    expect(a.sections?.map((s) => s.id)).toEqual(['sec-choose', 'sec-cost', 'sec-super']);
   });
 
   it('Snowflake: eight branches, 73 concepts, the Cortex branch open at start with twelve AI concepts', () => {

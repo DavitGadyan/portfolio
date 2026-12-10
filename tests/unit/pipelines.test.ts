@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pipelinesByMap } from '@/data/mindmaps/pipelines';
+import { pipelinesByMap, pipelineSetByMap } from '@/data/mindmaps/pipelines';
 import { NH, NW, pipeLayout } from '@/components/materials/PipelineLab';
 
 /** Step-through training pipelines under a mind map: consistent references, bilingual text, and connectors that never cross a card. */
@@ -22,6 +22,11 @@ function sample(d: string): { x: number; y: number }[] {
 
 describe('training pipelines', () => {
   it('exist for the post-training map', () => expect(pipelinesByMap.posttrain.map((p) => p.id)).toEqual(['sft', 'rm', 'dpo', 'rlhf', 'rlvr', 'grpo', 'rloo']));
+  it('exist for the agent orchestration map, one architecture per pattern, drawn with the "arch" labels', () => {
+    expect(pipelinesByMap.agentic.map((p) => p.id)).toEqual(['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7']);
+    expect(pipelineSetByMap.agentic).toBe('arch');
+    expect(pipelineSetByMap.posttrain).toBeUndefined(); // training pipelines keep the default labels
+  });
   for (const p of all) {
     it(`${p.id}: references, bilingual text, one card per cell`, () => {
       const ids = new Set(p.nodes.map((n) => n.id));

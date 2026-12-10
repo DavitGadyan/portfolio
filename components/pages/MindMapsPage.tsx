@@ -17,7 +17,7 @@ import { TechIcon } from '@/components/materials/icons';
 import { Figure } from '@/components/content/Figure';
 import { MindMapLab } from '@/components/materials/MindMapLab';
 import { PipelineLab } from '@/components/materials/PipelineLab';
-import { pipelinesByMap } from '@/data/mindmaps/pipelines';
+import { pipelinesByMap, pipelineSetByMap } from '@/data/mindmaps/pipelines';
 import type { MindMapView, MindStrings } from '@/components/materials/MindMapFlow';
 
 const MATERIALS = '/materials/';
@@ -178,7 +178,8 @@ export function MindMapPage({ locale, id }: { locale: Locale; id: string }) {
           </div>
           {pipelinesByMap[x.id] && (
             <PipelineLab
-              t={m.mindmaps.pipe}
+              set={pipelineSetByMap[x.id] ?? 'pipe'}
+              t={m.mindmaps[pipelineSetByMap[x.id] ?? 'pipe']}
               pipes={pipelinesByMap[x.id].map((q) => ({
                 id: q.id, tab: q.tab[locale], title: q.title[locale], intro: q.intro[locale],
                 nodes: q.nodes.map((n) => ({ id: n.id, kind: n.kind, col: n.col, row: n.row, label: n.label[locale], value: n.value, note: n.note[locale] })),

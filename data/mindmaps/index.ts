@@ -8,6 +8,7 @@ import { gpu } from './gpu';
 import { serving } from './serving';
 import { llmops } from './llmops';
 import { posttrain } from './posttrain';
+import { agentic } from './agentic';
 
 export type { MindMap, MindNode, NodeKind, MapSection, MindMapGroup } from './types';
 export { NODE_KINDS } from './types';
@@ -16,7 +17,7 @@ export const mapPath = (id: string) => `${MINDMAPS_PATH}${id}/`;
 
 /**
  * The sections of /materials/mindmaps/, in study order: LLM foundations and hardware, model training and alignment,
- * serving, operations, then the data platforms. Every map belongs to exactly one section (tests/unit/mindmaps.test.ts).
+ * serving, operations, agentic AI, then the data platforms. Every map belongs to exactly one section (tests/unit/mindmaps.test.ts).
  */
 export const mindmapGroups: MindMapGroup[] = [
   { id: 'foundations', icon: 'microchip',
@@ -35,13 +36,17 @@ export const mindmapGroups: MindMapGroup[] = [
     title: L('LLMOps and AI gateways', 'LLMOps y gateways de IA'),
     intro: L('How an LLM application stays reliable in production: evaluation, observability, guardrails, releases, cost control and governance, then the gateway that puts keys, limits and routing in one place.', 'Cómo se mantiene fiable una aplicación con LLM en producción: evaluación, observabilidad, guardrails, despliegues, control de costes y gobernanza, y después el gateway que reúne claves, límites y enrutamiento.'),
     maps: ['llmops', 'gateway'] },
+  { id: 'agents', icon: 'bot',
+    title: L('Agentic AI', 'IA agéntica'),
+    intro: L('How several AI agents work together without wasting tokens: when one agent is enough, builder and verifier, parallel lanes, best of N with evals, a council of models, specialist reviewers, verbatim handoffs and the super team loop, with an architecture diagram for each.', 'Cómo trabajan juntos varios agentes de IA sin malgastar tokens: cuándo basta un agente, constructor y verificador, carriles en paralelo, mejor de N con evaluaciones, un consejo de modelos, revisores especialistas, traspasos literales y el bucle del super equipo, con un diagrama de arquitectura para cada uno.'),
+    maps: ['agentic'] },
   { id: 'data', icon: 'database',
     title: L('Data and ML platforms', 'Plataformas de datos y ML'),
     intro: L('Where the data behind the models lives: Snowflake and Databricks, from architecture to pipelines, AI functions and machine learning.', 'Dónde viven los datos detrás de los modelos: Snowflake y Databricks, desde la arquitectura hasta los pipelines, las funciones de IA y el machine learning.'),
     maps: ['snowflake', 'databricks'] },
 ];
 
-const all: MindMap[] = [snowflake, databricks, llms, gateway, gpu, serving, llmops, posttrain];
+const all: MindMap[] = [snowflake, databricks, llms, gateway, gpu, serving, llmops, posttrain, agentic];
 /** Every map, in section order (= order of the tiles and of the map switcher). */
 export const mindmaps: MindMap[] = mindmapGroups.flatMap((g) => g.maps.map((id) => all.find((m) => m.id === id)!));
 /** Maps that exist but sit in no section (must stay empty; the unit test checks it). */

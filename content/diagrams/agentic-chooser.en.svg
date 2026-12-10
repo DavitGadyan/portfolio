@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 350" width="100%" role="img" aria-label="Decision flow: simple tasks stay in a single thread, medium tasks use builder plus verifier, independent parts split into lanes, difficult tasks use best of N with deterministic tests or a council of models when open-ended; a large change then goes to a team of reviewers before shipping." style="height:auto;display:block">
+  <title>Choosing the right agent orchestration pattern</title>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#6f6f6f"/></marker></defs>
+  <rect x="20" y="165" width="110" height="50" rx="8" fill="#fff4e5" stroke="#d9822b" stroke-width="1.5"/>
+  <text x="75" y="195" text-anchor="middle" font-size="13" font-weight="600" fill="#313131">Task</text>
+  <path d="M130 190 L150 190" fill="none" stroke="#6f6f6f" stroke-width="1.5"/>
+  <path d="M150 60 L150 287" fill="none" stroke="#6f6f6f" stroke-width="1.5"/>
+  <path d="M150 60 L398 60" fill="none" stroke="#6f6f6f" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="275" y="53" text-anchor="middle" font-size="12" font-weight="500" fill="#6f6f6f">Simple</text>
+  <path d="M150 125 L398 125" fill="none" stroke="#6f6f6f" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="275" y="118" text-anchor="middle" font-size="12" font-weight="500" fill="#6f6f6f">Medium</text>
+  <path d="M150 190 L398 190" fill="none" stroke="#6f6f6f" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="275" y="183" text-anchor="middle" font-size="12" font-weight="500" fill="#6f6f6f">Independent parts</text>
+  <path d="M150 287 L250 287" fill="none" stroke="#6f6f6f" stroke-width="1.5"/>
+  <text x="198" y="280" text-anchor="middle" font-size="12" font-weight="500" fill="#6f6f6f">Difficult</text>
+  <path d="M250 255 L250 320" fill="none" stroke="#6f6f6f" stroke-width="1.5"/>
+  <path d="M250 255 L398 255" fill="none" stroke="#6f6f6f" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="325" y="248" text-anchor="middle" font-size="12" font-weight="500" fill="#6f6f6f">Deterministic tests</text>
+  <path d="M250 320 L398 320" fill="none" stroke="#6f6f6f" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="325" y="313" text-anchor="middle" font-size="12" font-weight="500" fill="#6f6f6f">Open-ended</text>
+  <rect x="400" y="38" width="230" height="44" rx="8" fill="#f3f4f6" stroke="#8b95a3" stroke-width="1.5"/>
+  <text x="515" y="65" text-anchor="middle" font-size="13" font-weight="600" fill="#313131">Single thread</text>
+  <path d="M630 60 L655 60" fill="none" stroke="#6f6f6f" stroke-width="1.5"/>
+  <rect x="400" y="103" width="230" height="44" rx="8" fill="#e8f2fb" stroke="#0078D4" stroke-width="1.5"/>
+  <text x="515" y="130" text-anchor="middle" font-size="13" font-weight="600" fill="#313131">1. Builder + verifier</text>
+  <path d="M630 125 L655 125" fill="none" stroke="#6f6f6f" stroke-width="1.5"/>
+  <rect x="400" y="168" width="230" height="44" rx="8" fill="#e8f2fb" stroke="#0078D4" stroke-width="1.5"/>
+  <text x="515" y="195" text-anchor="middle" font-size="13" font-weight="600" fill="#313131">2. Split into lanes</text>
+  <path d="M630 190 L655 190" fill="none" stroke="#6f6f6f" stroke-width="1.5"/>
+  <rect x="400" y="233" width="230" height="44" rx="8" fill="#e8f2fb" stroke="#0078D4" stroke-width="1.5"/>
+  <text x="515" y="260" text-anchor="middle" font-size="13" font-weight="600" fill="#313131">3. Best of N</text>
+  <path d="M630 255 L655 255" fill="none" stroke="#6f6f6f" stroke-width="1.5"/>
+  <rect x="400" y="298" width="230" height="44" rx="8" fill="#e8f2fb" stroke="#0078D4" stroke-width="1.5"/>
+  <text x="515" y="325" text-anchor="middle" font-size="13" font-weight="600" fill="#313131">4. Council of models</text>
+  <path d="M630 320 L655 320" fill="none" stroke="#6f6f6f" stroke-width="1.5"/>
+  <path d="M655 60 L655 320" fill="none" stroke="#6f6f6f" stroke-width="1.5"/>
+  <path d="M655 190 L683 190" fill="none" stroke="#6f6f6f" stroke-width="1.5" marker-end="url(#a)"/>
+  <rect x="685" y="168" width="140" height="44" rx="22" fill="#fff4e5" stroke="#d9822b" stroke-width="1.5"/>
+  <text x="755" y="195" text-anchor="middle" font-size="13" font-weight="600" fill="#313131">Large change?</text>
+  <path d="M755 168 L755 60 L838 60" fill="none" stroke="#6f6f6f" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="790" y="52" text-anchor="middle" font-size="12" font-weight="500" fill="#6f6f6f">Yes</text>
+  <rect x="840" y="38" width="200" height="44" rx="8" fill="#e8f2fb" stroke="#0078D4" stroke-width="1.5"/>
+  <text x="940" y="65" text-anchor="middle" font-size="13" font-weight="600" fill="#313131">5. Team of reviewers</text>
+  <path d="M825 190 L878 190" fill="none" stroke="#6f6f6f" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="850" y="182" text-anchor="middle" font-size="12" font-weight="500" fill="#6f6f6f">No</text>
+  <path d="M940 82 L940 166" fill="none" stroke="#6f6f6f" stroke-width="1.5" marker-end="url(#a)"/>
+  <rect x="880" y="168" width="120" height="44" rx="8" fill="#e9f6ec" stroke="#2e8b57" stroke-width="1.5"/>
+  <text x="940" y="195" text-anchor="middle" font-size="13" font-weight="600" fill="#313131">Ship</text>
+</svg>

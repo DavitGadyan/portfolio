@@ -61,7 +61,7 @@ export function pipeLayout(nodes: { id: string; col: number; row: number }[], ed
  * numbers. Plain HTML + SVG, no graph library; wide pipelines scroll sideways on phones. Every step is also printed as text
  * in a <details> block, so the content reads without JavaScript.
  */
-export function PipelineLab({ pipes, t }: { pipes: PipeView[]; t: PipeStrings }) {
+export function PipelineLab({ pipes, t, set = 'pipe' }: { pipes: PipeView[]; t: PipeStrings; /** "arch": agent architectures (plain-text labels, a solid lead card) instead of training pipelines. */ set?: 'pipe' | 'arch' }) {
   const uid = useId();
   const [tab, setTab] = useState(0);
   const [step, setStep] = useState(0);
@@ -98,7 +98,7 @@ export function PipelineLab({ pipes, t }: { pipes: PipeView[]; t: PipeStrings })
   const go = (i: number) => setStep(Math.max(0, Math.min(p.steps.length - 1, i)));
 
   return (
-    <section className="pl" aria-labelledby={`${uid}-h`}>
+    <section className="pl" data-set={set} aria-labelledby={`${uid}-h`}>
       <h2 id={`${uid}-h`} className="pl__h">{t.heading}</h2>
       <p className="pl__hint">{t.hint}</p>
       <div className="pl__tabs" role="tablist" aria-label={t.heading}>

@@ -11,19 +11,20 @@ const START = 21; // the root, eight branches and the twelve Cortex concepts ope
 const DBX_START = 19; // the root, eight branches and the ten platform capabilities open at start
 
 test.describe('mind maps', () => {
-  test('a folder tile on the Materials index, five sections in study order, each tile inside its section', async ({ page }) => {
+  test('a folder tile on the Materials index, six sections in study order, each tile inside its section', async ({ page }) => {
     await page.goto('/materials/');
     const tile = page.locator('.tg__tile', { hasText: 'Mind Maps' });
-    await expect(tile).toContainText('8 maps');
+    await expect(tile).toContainText('9 maps');
     await tile.click();
     await page.waitForURL(/\/materials\/mindmaps\/$/);
     await expect(page.locator('h1')).toHaveText('Mind Maps');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/materials\/mindmaps\/$/);
     const groups = page.locator('.mmgroup');
-    await expect(groups).toHaveCount(5);
-    await expect(groups.locator('h2')).toHaveText(['1LLM foundations and hardware', '2Model training and alignment', '3LLM serving and inference', '4LLMOps and AI gateways', '5Data and ML platforms']);
+    await expect(groups).toHaveCount(6);
+    await expect(groups.locator('h2')).toHaveText(['1LLM foundations and hardware', '2Model training and alignment', '3LLM serving and inference', '4LLMOps and AI gateways', '5Agentic AI', '6Data and ML platforms']);
     await expect(groups.first().locator('h2 svg')).toHaveCount(1); // the section icon
-    await expect(page.locator('.tg__tile')).toHaveCount(8);
+    await expect(page.locator('.tg__tile')).toHaveCount(9);
+    await expect(page.locator('#g-agents .tg__tile')).toContainText('9 branches · 63 concepts');
     await expect(page.locator('#g-serving .tg__tile')).toHaveCount(1);
     await expect(page.locator('#g-ops .tg__tile').first()).toContainText('LLMOps');
     const data = page.locator('#g-data .tg__tile');
@@ -34,14 +35,14 @@ test.describe('mind maps', () => {
     await expect(data.nth(1).locator('img')).toHaveAttribute('src', /\/logos\/databricks\.svg$/);
     await data.first().click();
     await page.waitForURL(/\/materials\/mindmaps\/snowflake\/$/);
-    await expect(page.locator('.mmgroup__chip')).toHaveText('Section 5: Data and ML platforms'); // the way back to its section
+    await expect(page.locator('.mmgroup__chip')).toHaveText('Section 6: Data and ML platforms'); // the way back to its section
   });
 
   test('the Databricks map: the platform branch open at start, a figure with its lesson, nested folds, Spanish, no JavaScript', async ({ page, browser }) => {
     await page.goto('/materials/mindmaps/databricks/');
     await expect(page.locator('h1')).toHaveText(/Databricks Mind Map/);
     await expect(page.locator('link[rel="alternate"][hreflang="es"]')).toHaveAttribute('href', /\/es\/materials\/mindmaps\/databricks\/$/);
-    await expect(page.locator('.tg__tool')).toHaveCount(8); // the switcher lists every map
+    await expect(page.locator('.tg__tool')).toHaveCount(9); // the switcher lists every map
     await expect(page.locator('.tg__tool[aria-current="page"]')).toContainText('Databricks');
     const nodes = page.locator('.react-flow__node');
     await expect(nodes).toHaveCount(DBX_START, { timeout: 20_000 });
@@ -327,5 +328,28 @@ test.describe('mind maps', () => {
     await expect(pl.locator('.pl__node', { hasText: 'Critic' })).toHaveCount(0); // GRPO has no critic
     await page.goto('/es/materials/mindmaps/posttrain/');
     await expect(page.locator('.pl__h')).toHaveText('Pipelines de entrenamiento, paso a paso');
+  });
+  test('agent orchestration map: the chooser open at start, two figures, step-through architectures, Spanish too', async ({ page }) => {
+    await page.goto('/materials/mindmaps/agentic/');
+    await expect(page.locator('h1')).toContainText('7 Agent Orchestration Patterns');
+    await expect(page.locator('.mmgroup__chip')).toHaveText('Section 5: Agentic AI');
+    await expect(page.locator('#sec-choose svg[role="img"]')).toHaveCount(1);
+    await expect(page.locator('#sec-super svg[role="img"]')).toHaveCount(1);
+    await expect(page.locator('#sec-cost table tbody tr')).toHaveCount(8);
+    const pl = page.locator('.pl');
+    await pl.scrollIntoViewIfNeeded();
+    await expect(pl).toHaveAttribute('data-set', 'arch');
+    await expect(page.locator('.pl__h')).toHaveText('Agent architectures, step by step');
+    await expect(pl.locator('.pl__tab')).toHaveText(['1. Builder + verifier', '2. Lanes', '3. Best of N', '4. Council', '5. Reviewers', '6. Verbatim', '7. Super team']);
+    await expect(pl.locator('.pl__node[data-kind="model"] .pl__kind').first()).toHaveText('Agent');
+    await pl.getByRole('tab', { name: '6. Verbatim' }).click();
+    await expect(pl.locator('.pl__count')).toHaveText('Step 1 of 6');
+    for (let i = 0; i < 2; i++) await pl.getByRole('button', { name: 'Next step' }).click();
+    await expect(pl.locator('.pl__calc')).toContainText('lost: BOM, ISO dates, 50,000-row limit');
+    await pl.getByRole('tab', { name: '7. Super team' }).click();
+    await expect(pl.locator('.pl__node[data-kind="frozen"] .pl__kind')).toHaveText('Lead agent');
+    await page.goto('/es/materials/mindmaps/agentic/');
+    await expect(page.locator('.pl__h')).toHaveText('Arquitecturas de agentes, paso a paso');
+    await expect(page.locator('.pl__calcl')).toHaveText('Traspaso');
   });
 });

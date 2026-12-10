@@ -22,7 +22,7 @@ describe('materials search index', () => {
       }
       expect(idx.filter((e) => e.kind === 'video')).toHaveLength(5);
       expect(idx.filter((e) => e.kind === 'model').map((e) => e.href)).toEqual([locale === 'es' ? '/es/materials/models/pragma/' : '/materials/models/pragma/']);
-      expect(idx.filter((e) => e.kind === 'mindmap')).toHaveLength(73 + 88 + 94 + 84 + 85 + 88 + 84 + 96); // Snowflake + Databricks + LLM + AI gateway + GPU + serving + LLMOps + post-training concepts
+      expect(idx.filter((e) => e.kind === 'mindmap')).toHaveLength(73 + 88 + 94 + 84 + 85 + 88 + 84 + 96 + 63); // Snowflake + Databricks + LLM + AI gateway + GPU + serving + LLMOps + post-training + agent orchestration concepts
     }
     const en = buildSearchIndex('en');
     expect(en.find((e) => e.id === 'snowflake:feat-time-travel')?.href).toBe('/materials/mindmaps/snowflake/#c-feat-time-travel');

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1190 230" width="100%" role="img" aria-label="Bucle del super equipo: un líder con traspasos literales ejecuta un consejo de modelos para el diseño, carriles más un verificador para construir y comprobar, y después un equipo de tres a cuatro revisores distintos; los hallazgos bloqueantes vuelven a la etapa de construcción y revisores nuevos repasan hasta que todos aprueban y se publica." style="height:auto;display:block">
+  <title>El bucle del super equipo</title>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#6f6f6f"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2f7cf6"/></marker></defs>
+  <rect x="20" y="80" width="217" height="64" rx="10" fill="#eef0ff" stroke="#4f46e5" stroke-width="1.5"/>
+  <text x="128.5" y="107" text-anchor="middle" font-size="14" font-weight="700" fill="#4f46e5">Líder del super equipo</text>
+  <text x="128.5" y="128" text-anchor="middle" font-size="11.5" font-weight="500" fill="#6f6f6f">traspasos literales</text>
+  <path d="M237 112 L267 112" fill="none" stroke="#6f6f6f" stroke-width="1.5" marker-end="url(#a)"/>
+  <rect x="269" y="80" width="245" height="64" rx="10" fill="#f3f4f6" stroke="#8b95a3" stroke-width="1.5"/>
+  <text x="391.5" y="107" text-anchor="middle" font-size="14" font-weight="700" fill="#313131">Consejo de modelos</text>
+  <text x="391.5" y="128" text-anchor="middle" font-size="11.5" font-weight="500" fill="#6f6f6f">proponer, votar a ciegas, fusionar</text>
+  <text x="391.5" y="66" text-anchor="middle" font-size="12.5" font-weight="600" fill="#6f6f6f">1. Diseño</text>
+  <path d="M514 112 L544 112" fill="none" stroke="#6f6f6f" stroke-width="1.5" marker-end="url(#a)"/>
+  <rect x="546" y="80" width="252" height="64" rx="10" fill="#f3f4f6" stroke="#8b95a3" stroke-width="1.5"/>
+  <text x="672.0" y="107" text-anchor="middle" font-size="14" font-weight="700" fill="#313131">Carriles + verificador</text>
+  <text x="672.0" y="128" text-anchor="middle" font-size="11.5" font-weight="500" fill="#6f6f6f">archivos disjuntos + revisión nueva</text>
+  <text x="672.0" y="66" text-anchor="middle" font-size="12.5" font-weight="600" fill="#6f6f6f">2. Construir + comprobar</text>
+  <path d="M798 112 L828 112" fill="none" stroke="#6f6f6f" stroke-width="1.5" marker-end="url(#a)"/>
+  <rect x="830" y="80" width="191" height="64" rx="10" fill="#f3f4f6" stroke="#8b95a3" stroke-width="1.5"/>
+  <text x="925.5" y="107" text-anchor="middle" font-size="14" font-weight="700" fill="#313131">Equipo de revisores</text>
+  <text x="925.5" y="128" text-anchor="middle" font-size="11.5" font-weight="500" fill="#6f6f6f">de 3 a 4 roles distintos</text>
+  <text x="925.5" y="66" text-anchor="middle" font-size="12.5" font-weight="600" fill="#6f6f6f">3. Revisión especialista</text>
+  <path d="M1021 112 L1051 112" fill="none" stroke="#6f6f6f" stroke-width="1.5" marker-end="url(#a)"/>
+  <rect x="1053" y="80" width="117" height="64" rx="10" fill="#e9f6ec" stroke="#2e8b57" stroke-width="1.5"/>
+  <text x="1111.5" y="107" text-anchor="middle" font-size="14" font-weight="700" fill="#2e8b57">Publicar</text>
+  <text x="1111.5" y="128" text-anchor="middle" font-size="11.5" font-weight="500" fill="#6f6f6f">todos aprueban</text>
+  <path d="M925.5 144 L925.5 186 L672.0 186 L672.0 147" fill="none" stroke="#2f7cf6" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#b)"/>
+  <text x="798.75" y="210" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2f7cf6">Arreglar los hallazgos bloqueantes y repetir con revisores nuevos</text>
+</svg>
