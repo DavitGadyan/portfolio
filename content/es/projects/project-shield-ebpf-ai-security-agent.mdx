@@ -1,7 +1,7 @@
 ---
 title: "Project Shield: agente de IA que bloquea ataques en servidores Linux"
 coverAlt: "Portada de Project Shield, una ilustración generada: el título Project Shield, AI security agent for Linux servers, un pasillo oscuro de centro de datos donde un escudo hexagonal luminoso delante de un servidor abierto detiene rayos rojos de ataque, y un monitor sobre la mesa con un panel de seguridad que muestra un flujo de eventos, un árbol de procesos y una alerta BLOCKED (las cifras de esa pantalla son decorativas)"
-summary: "Una plataforma que protege servidores Linux en tiempo de ejecución, en la que 24 programas eBPF en Rust vigilan el kernel y un agente de IA sobre Claude investiga cada alerta y propone el arreglo más acotado. Una persona lo aprueba y se activa sin reiniciar la aplicación. En las pruebas bloqueó 6 de 6 tipos de ataque sin falsos positivos, por unos 6 céntimos por investigación."
+summary: "Los equipos de seguridad reciben alertas, pero convertir una en un arreglo seguro sigue pidiendo trabajo manual, un cambio de código y un despliegue mientras el ataque continúa. Por eso 24 programas eBPF en Rust vigilan el kernel, un agente de IA sobre Claude propone el arreglo más acotado y una persona lo aprueba sin reiniciar la aplicación. En el laboratorio bloqueó 6 de 6 tipos de ataque sin falsos positivos, por unos 6 céntimos por investigación."
 description: "Protección de Linux en el kernel con eBPF y Rust, un investigador de IA sobre Claude que propone arreglos acotados y escudos firmados que se activan sin reiniciar."
 outcomes:
   - "Bloqueó 6 de 6 tipos de ataque en el laboratorio tras la aprobación, con 0 falsos positivos en el tráfico legítimo."
@@ -11,9 +11,20 @@ outcomes:
   - "La IA solo propone. Aprueba otra persona, y el agente se negó a arreglar 1 fallo que ninguna regla segura podía frenar."
 ---
 
-## El problema
+## El encargo
 
-Los equipos de seguridad reciben alertas, pero alguien tiene que averiguar qué ha pasado y escribir un arreglo a mano, a menudo mientras el ataque sigue en curso. Parchear la aplicación supone un cambio de código, una revisión y un nuevo despliegue, y las reglas genéricas de cortafuegos o no ven el ataque o rompen el tráfico normal. Project Shield cierra ese ciclo en el propio servidor, porque ve el ataque en el kernel, un agente de IA propone un arreglo acotado y una persona lo despliega en segundos sin reiniciar nada.
+Los equipos de seguridad reciben alertas de sus servidores Linux, pero alguien tiene que averiguar qué ha pasado y escribir un arreglo a mano, a menudo mientras el ataque sigue en curso, así que necesitan un arreglo acotado que una persona pueda desplegar en segundos.
+
+## Lo que tenía que averiguar
+
+- **¿Qué no puede hacer un arreglo?** Reiniciar la aplicación ni romper el tráfico normal, porque un parche supone un cambio de código, una revisión y un nuevo despliegue, y las reglas genéricas de cortafuegos o no ven el ataque o bloquean peticiones legítimas.
+- **¿Dónde se ve el ataque?** En el kernel, que muestra cada inicio de programa, cambio de fichero, conexión saliente y cambio de privilegios, en el host y en cada contenedor.
+- **¿Quién puede activar un arreglo?** Una persona, y no la que lo creó, mientras las herramientas del agente de IA siguen siendo de solo lectura, así que puede proponer un escudo pero nunca aprobarlo, firmarlo ni desplegarlo.
+- **¿Cómo se sabe que un arreglo es seguro antes de que bloquee nada?** Se repite contra los ataques registrados y el tráfico legítimo, y después funciona en modo sombra, donde solo informa de lo que bloquearía.
+
+## Dónde estaba el problema de verdad
+
+Lo que faltaba no eran las alertas, porque ya llegan. Lo lento era el paso manual entre una alerta y un arreglo, porque los dos arreglos de siempre fallan con prisa, un parche pide una revisión y un despliegue mientras el ataque sigue, y una regla genérica o no ve el ataque o rompe el tráfico normal. Por eso Project Shield cierra ese ciclo en el propio servidor: ve el ataque en el kernel, un agente de IA propone el escudo más acotado, las pruebas de repetición lo comprueban contra tráfico legítimo y una persona lo despliega sin reiniciar nada.
 
 ## El producto en uso
 
@@ -72,7 +83,7 @@ Medidos en un servidor real con Ubuntu 24.04 y el kernel Linux 7.0.
 | Verificador del kernel | **24 / 24** programas eBPF aceptados |
 | Latencia de la API | de 1 a 3 ms de mediana |
 
-## Problemas resueltos por el camino
+## Qué falló y cómo lo arreglé
 
 - **El kernel 7.0 rompió la captura de argumentos.** Los monitores de líneas de comandos y rutas dejaron de dispararse, y solo se registraron 2 de 228 inicios de programa. Lo rastreé con bpftrace y moví esas sondas al hook de syscalls en bruto, que el daemon elige ahora automáticamente.
 - **El seguimiento de bifurcaciones se rompió.** El kernel 7.0 movió un campo del registro de fork, así que el desplazamiento se lee ahora al arrancar desde el propio fichero de formato del kernel.
@@ -81,10 +92,16 @@ Medidos en un servidor real con Ubuntu 24.04 y el kernel Linux 7.0.
 - **La IA se inventaba arreglos.** Cuando su investigación no encontraba un arreglo seguro, el paso siguiente seguía obligado a producir uno, y ahora respeta ese veredicto.
 - **Coste.** Pasar el agente de Opus a Sonnet con esfuerzo medio redujo a la mitad el coste por investigación sin perder nada en los tests. Los tokens se registran por llamada, así que el coste se mide, no se estima.
 
-## Límites, dichos con claridad
+## Riesgos y compromisos
+
+La salvaguarda principal es que la IA nunca actúa sola, porque una persona distinta aprueba cada escudo y este funciona en modo sombra antes de bloquear nada. Los límites que quedan son estos.
 
 - En este kernel, aplicar un escudo consiste en detener el proceso infractor antes de que la acción se complete, o en rechazar la conexión de red, y todavía no hay una variante con BPF-LSM.
 - No están construidos los escudos de red IPv6 ni la gestión de varios hosts.
 - En el entorno de desarrollo el TPM es software (swtpm), así que sus evidencias se etiquetan como tales y no son una raíz de confianza de hardware.
 - Si el daemon se detiene, la monitorización y la aplicación se detienen con él, lo cual es una elección deliberada de fallo abierto. Los escudos activos se restauran y se vuelven a verificar al reiniciar.
 - Las capturas y el vídeo proceden de los servicios vulnerables a propósito del Attack Lab, con algunos detalles difuminados.
+
+## Cómo se mide el éxito
+
+Cada escudo se prueba antes de confiar en él, primero repitiéndolo contra ataques registrados y tráfico legítimo y después en modo sombra, y el Attack Lab recorre cada escenario de punta a punta, desde el ataque hasta un segundo ataque bloqueado. Los tests de extremo a extremo usan ataques reales sobre un kernel real, los tokens se registran por llamada para que el coste por investigación sea medido, y en un servidor en marcha la consola sigue los eventos por segundo, los eventos perdidos, las alertas abiertas y los escudos activos.

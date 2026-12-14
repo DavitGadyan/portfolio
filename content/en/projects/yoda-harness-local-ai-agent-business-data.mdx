@@ -5,7 +5,7 @@ lastmod: 2026-12-13
 cover: /images/portfolio/yoda-cover.jpg
 coverVideo: /videos/covers/yoda-cli.mp4
 coverAlt: "yoda harness cover: the label AI agent harness, self-hosted, open-source Qwen, the title yoda harness and the line Ask your business data in plain English, from the terminal, above a real terminal window where yoda has answered the question about total revenue by sales channel (Store $392,413.70, Online $287,172.70, Wholesale $71,123.04) with the SQL it ran; below, three chips: 46 of 49 demo questions right, 25 of 26 attacks stopped, One GPU, no cloud AI"
-summary: "yoda harness is a command-line AI agent that answers business questions from a company's Excel, CSV and databases, with an open-source Qwen model on the company's machine so no data leaves it. Each answer shows the figures and the SQL behind them, and the demo question set went from 65% to 46 of 49 correct, at 2.6 s per question."
+summary: "A company owner wants to ask business questions of their own Excel, CSV and databases without SQL and without sending data out. My first agent got 65% right, and the evals showed the fix was context and control rather than a bigger model, so the same open-source Qwen model on the company's machine now gets 46 of 49 right at 2.6 s, with the figures and SQL behind every answer."
 description: "Self-hosted AI agent harness for business data: Qwen2.5-7B on vLLM or Ollama, LangChain Deep Agents, read-only DuckDB warehouse, guardrails gateway, built-in evals, LoRA from feedback."
 categories:
   - ai-agents
@@ -50,9 +50,28 @@ featured: true
 order: 8
 ---
 
-## The problem
+## The ask
 
-In a small or mid-sized company the everyday data is spread out, with sales in an Excel workbook, customers in a CSV export, stock in a SQLite file and orders in the web shop's database. The owner wants to ask "which channel brought the most revenue?", but nobody writes SQL, and hosted AI tools mean sending customer and financial data to a third party. The answer has to come from the company's own machine and show how it was computed.
+The owner of a small or mid-sized company wants to ask "which channel brought the most revenue?" and get the figure, but nobody there writes SQL, and the answer has to come from the company's own machine and show how it was computed.
+
+## What I needed to find out
+
+- **Where does the data live?** Spread out, with sales in an Excel workbook, customers in a CSV export, stock in a SQLite file and orders in the web shop's database.
+- **Can it go to a hosted AI tool?** No, because that means sending customer and financial data to a third party, so the model has to run next to the data.
+- **What machine will it run on?** Anything from an NVIDIA GPU to Apple Silicon or a CPU-only machine, so yoda picks the runtime from the hardware.
+- **How does the owner know an answer is right?** Every answer shows the figures, the table and the SQL, and an eval counts it as correct only when the query result and the figures in the text both match.
+
+## Finding the real problem
+
+My first version was a tool-calling agent on a 7B model, and it got 65% of the demo questions right at 6.8 s each. A bigger model is the usual answer to that, but the evals pointed somewhere else, because the failures were specific and repeatable:
+
+- "Last year" was computed wrong.
+- A `YYYY-MM` column was mistyped.
+- Category values were hidden from the model.
+- MySQL functions failed on DuckDB.
+- The model did percentages in its head.
+
+So the problem was context and control, not model size. Each failure became a fix in the prompt, the catalog or the gateway, and a fixed loop in front of the agent took the same 7B model to 46 of 49 at 2.6 s.
 
 ## The product in use
 
@@ -120,21 +139,11 @@ Measured on 12 December 2026 on an RTX 4090 Laptop GPU (16 GB) with Qwen2.5-7B-I
 | One wrong answer fixed, then the question reworded twice | both use the corrected query |
 | LoRA on a 0.5B model, 22 question and SQL pairs, 62 s of training | held-out score 2 / 27 to 6 / 27 |
 
-The evals also showed what to fix:
-
-- "Last year" was computed wrong.
-- A `YYYY-MM` column was mistyped.
-- Category values were hidden from the model.
-- MySQL functions failed on DuckDB.
-- The model did percentages in its head.
-
-Each became a fix in the prompt, the catalog or the gateway.
-
-## The trade-off I chose
+## Risks and trade-offs
 
 I put a fixed loop first and the agent second. A tool-calling agent is the more flexible design, but with a 7B model it was less accurate and slower on these questions, at 65% and 6.8 s against 78% and 5.2 s for the fixed loop, and it ignored hints the loop followed. So `auto` mode runs the loop and calls the agent only when it fails, and the cost is that open-ended, multi-step work takes the slower path.
 
-## Limits, stated plainly
+What the numbers above do not show:
 
 - The 94% is on the project's demo question set, and the prompts were fixed by looking at its failures, held-out part included. So it is a demo-set result, not an accuracy estimate for another company's data, and a second, unseen suite is planned.
 - Three questions still fail.
@@ -143,3 +152,7 @@ I put a fixed loop first and the agent second. A tool-calling agent is the more 
 - The 7B model was not fine-tuned, since the LoRA run used a 0.5B model.
 - Tokens per second and throughput under load were not measured.
 - The data is a generated demo shop.
+
+## How success is measured
+
+Every change to a prompt, the model or the harness is scored by `yoda eval run` before it is kept, with separate suites for guardrails and learning. The early signals are whether the SQL is right, whether the answer is right and how many attacks are stopped, while what the owner feels is a correct answer with its SQL in a few seconds. The next step is a second, unseen question suite, because the current one was used to fix the prompts.

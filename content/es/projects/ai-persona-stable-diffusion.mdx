@@ -1,7 +1,7 @@
 ---
 title: "Pipeline de contenido con persona de IA (Stable Diffusion)"
 coverAlt: "Retrato fotorrealista generado por IA de una mujer con el pelo rosa sobre fondo blanco"
-summary: "Una persona de IA fotorrealista al estilo de Aitana Lopez para un cliente de redes sociales, creada con el fine-tuning de Stable Diffusion en Automatic1111 sobre una NVIDIA 2080 Ti local. Preparé el dataset, entrené el modelo y llevé un pipeline de contenido diario que producía imágenes coherentes y fieles a la marca para hacer crecer la base de seguidores."
+summary: "Un cliente de redes sociales quería una persona de IA fotorrealista al estilo de Aitana Lopez, con imágenes nuevas cada día para hacer crecer la base de seguidores. Un modelo de serie da una cara convincente una vez, pero no la misma cara bajo demanda, así que preparé un dataset, hice fine-tuning de Stable Diffusion en Automatic1111 sobre una NVIDIA 2080 Ti local y llevé un pipeline diario de imágenes coherentes y fieles a la marca."
 description: "Pipeline de contenido con persona de IA: Stable Diffusion ajustado con Automatic1111 en una GPU NVIDIA 2080 Ti local e imágenes fotorrealistas diarias para redes sociales."
 outcomes:
   - "Imágenes nuevas cada día con 1 modelo ajustado, para mantener la cuenta activa y hacer crecer la base de seguidores."
@@ -10,9 +10,19 @@ outcomes:
   - "Un modelo de serie da una cara convincente una vez. El modelo ajustado repite la misma cara bajo demanda."
 ---
 
-## El problema
+## El encargo
 
-El contenido generado por IA se había convertido en un mercado propio, y el cliente quería una persona virtual al estilo de Aitana Lopez (@fit_aitana), un personaje fotorrealista cuyas imágenes pudieran publicarse cada día para construir una audiencia. Un modelo de serie puede producir una cara convincente una vez, pero lo difícil es conseguir la misma cara, con la misma estética, bajo demanda.
+El contenido generado por IA se había convertido en un mercado propio, y el cliente quería una persona virtual al estilo de Aitana Lopez (@fit_aitana), un personaje fotorrealista cuyas imágenes pudieran publicarse cada día para construir una audiencia.
+
+## Lo que tenía que averiguar
+
+- **¿Qué necesita la cuenta?** Imágenes realistas y atractivas con una cadencia diaria fija, para mantenerla activa y en crecimiento.
+- **¿Qué tiene que mantenerse igual de una imagen a otra?** La cara y la estética, porque una persona virtual que cambia de cara deja de ser la misma persona.
+- **¿Dónde deben hacerse el entrenamiento y la generación?** En casa, en una máquina local con una NVIDIA 2080 Ti, lo que mantiene cortos los tiempos de respuesta.
+
+## Dónde estaba el problema de verdad
+
+Un modelo de serie puede producir una cara convincente una vez, así que el realismo nunca fue lo difícil. Lo difícil es conseguir la misma cara, con la misma estética, bajo demanda, y por eso el trabajo se centró en un dataset que define el aspecto de la persona y en un modelo ajustado con él.
 
 ## Qué construí
 
@@ -21,6 +31,10 @@ El contenido generado por IA se había convertido en un mercado propio, y el cli
 - Un modelo de Stable Diffusion ajustado con fine-tuning sobre ese dataset, con la 2080 Ti para los entrenamientos.
 - Una rutina de generación diaria que producía imágenes realistas y atractivas con una cadencia fija para mantener la cuenta activa y en crecimiento.
 
-## Cómo se entregó
+## Cómo se puso en marcha
 
 Fui el único responsable de las cuatro fases: configuración del entorno, preparación de datos, entrenamiento del modelo y generación continua. Toda la pila corría en una sola GPU local, lo que acortó los tiempos de respuesta, de modo que los cambios en la estética se podían probar y regenerar el mismo día.
+
+## Cómo se mide el éxito
+
+El éxito se contaba en lo que necesita la cuenta: imágenes nuevas con la cadencia diaria, la misma cara en todas ellas y lo rápido que un cambio de estética llega a las imágenes nuevas.

@@ -5,7 +5,7 @@ lastmod: 2026-11-05
 cover: /images/portfolio/carelens-cover.jpg
 coverVideo: /videos/covers/carelens.mp4
 coverAlt: "CareLens cover: \"Healthcare AI, safe on Kubernetes\", clinical PDFs to reviewed, structured data, with the tags Claude AI, Azure + Terraform and HIPAA, SOC 2, GDPR next to a glass document guarded by a shield"
-summary: "A HIPAA-aware product that turns clinical PDFs into FHIR-style records with Claude and runs on a production Kubernetes platform. PHI is redacted before any AI call, a reviewer approves every result, and every access lands in a hash-chained audit log. Releases roll back on their own, and the controls are mapped to HIPAA, SOC 2 and GDPR."
+summary: "Regulated teams need more than an AI demo that works on a laptop, they need privacy before the model sees anything, an approval step, an audit trail and safe releases. CareLens turns clinical PDFs into FHIR-style records with Claude only after PHI redaction, with a reviewer approving every result, a hash-chained audit log and canary releases that roll back on their own, all mapped to HIPAA, SOC 2 and GDPR."
 description: "Clinical PDFs to FHIR-style data with Claude on a production Kubernetes platform: PHI redaction, human review, hash-chained audit, canary releases, GitOps and Terraform for AKS."
 categories:
   - cloud-devops-llmops
@@ -50,9 +50,21 @@ featured: true
 order: 27
 ---
 
-## The problem
+## The ask
 
-Most AI demos stop at "it works on my laptop", while regulated work needs the rest, which means privacy before the model sees anything, an approval step, an audit trail, monitoring, backups and safe releases. Kubernetes and Azure job posts ask for the same in platform terms: a private AKS with Key Vault, Terraform environments with approval gates, scanned CI/CD and releases that roll back on their own, and many add "replace the external PDF service with in-cluster processing". CareLens is one codebase that shows all of it working on a healthcare workload, so that a project starts with features and not with plumbing.
+Regulated work needs more than an AI demo that runs on a laptop, and Kubernetes and Azure job posts ask for the same in platform terms: a private AKS with Key Vault, Terraform environments with approval gates, scanned CI/CD and releases that roll back on their own. CareLens is one codebase that shows all of it working on a healthcare workload, so that a project starts with features and not with plumbing.
+
+## What I needed to find out
+
+- **What must happen before the model sees a document?** Privacy comes first, so Safe Harbor identifiers are replaced with stable placeholders and the result is scanned again before any call.
+- **Who decides whether a result is right?** A reviewer, who approves or rejects every result, and the uploader cannot approve their own work.
+- **How does anyone prove later what happened?** Through an append-only audit table, hash-chained with SHA-256, that records every login, PHI view, upload, review, erasure and Copilot tool call.
+- **Where are the PDFs processed?** In the cluster, because many job posts add "replace the external PDF service with in-cluster processing".
+- **What happens when a release goes wrong?** It rolls back on its own, since the API canary needs 5xx under 2 % and p95 under 1 s at every step.
+
+## Finding the real problem
+
+Most AI demos stop at the model call, at "it works on my laptop", while regulated work needs the rest, which means privacy before the model sees anything, an approval step, an audit trail, monitoring, backups and safe releases. So I treated the extraction by Claude as one step inside a platform, and put the design effort into what happens before it, after it and around every release.
 
 ## The product in use
 
@@ -101,6 +113,14 @@ Validated Terraform describes a private AKS behind Azure Firewall and an Applica
 
 A control matrix maps each HIPAA technical safeguard, SOC 2 criterion and GDPR article to the code or configuration that implements it. "HIPAA-ready" means that those technical safeguards are mapped, and it is not a certification.
 
+## Risks and trade-offs
+
+The model never sees raw PHI, and when the second scan still finds an identifier the call is blocked and the document goes to a person, which trades some manual work for keeping identifiers out of every model call. Every extracted record stays unapproved until a reviewer signs it off. The demo was recorded with the offline extractor because no API key was available at recording time, which is why the summary card reads "Mock extraction". The pipeline, PHI removal, review and audit are real, and the sample patient data is synthetic.
+
+## How success is measured
+
+Once it runs, the platform watches the error ratio and p95 through recording rules, and the same numbers decide every canary step, while the audit chain is checked every 30 minutes and alerts cover extraction failures, LLM errors and spend spikes. Before anything ships, the quality gates below must pass, and what a clinical team feels is a reviewed record with a source quote behind every value.
+
 ## Where it stands
 
 The quality gates at the time of writing:
@@ -111,4 +131,4 @@ The quality gates at the time of writing:
 - Checkov 0 failed of 2,140 checks, Trivy 0 fixable HIGH/CRITICAL and a clean Gitleaks history.
 - `terraform validate` for all three environments.
 
-The demo was recorded with the offline extractor because no API key was available at recording time, which is why the summary card reads "Mock extraction". The pipeline, PHI removal, review and audit are real, and the sample patient data is synthetic. Next come the kind cluster demos end to end and the first Terraform apply.
+Next come the kind cluster demos end to end and the first Terraform apply.

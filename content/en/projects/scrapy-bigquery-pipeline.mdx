@@ -5,7 +5,7 @@ lastmod: 2026-10-29
 client: Josh
 cover: /images/portfolio/scrapy+python.jpg
 coverAlt: "Scrapy logo with a green ring and putty knife next to the Python logo"
-summary: "A web scraper that collects damaged-car listings from a site with no usable API, reading its target URLs from a BigQuery table and writing the records back into several BigQuery tables. I built it in Python with Scrapy for a private client, and it runs in the cloud 24/7 as a bot."
+summary: "A private client needed damaged-car listings from a site with no usable API, kept fresh in BigQuery, where the list of target URLs already lived. A one-off scrape or a CSV export would not do, so I built a Python Scrapy bot that reads its URLs from a BigQuery table, writes the records into several BigQuery tables and runs in the cloud 24/7."
 description: "Scrapy web-scraping pipeline in Python that reads target URLs from BigQuery and writes damaged-car listings back to BigQuery tables, deployed to the cloud to run 24/7."
 categories:
   - databases-data-eng
@@ -32,9 +32,15 @@ outcomes:
 featured: false
 ---
 
-## The problem
+## The ask
 
-The client needed structured data on damaged cars from a listings website that had no proper API. The list of pages to scrape already lived in BigQuery and the records had to go back there, so a one-off scrape or a CSV export would not do. The scraper had to run all the time and keep the tables fresh.
+The client needed structured data on damaged cars from a listings website that had no proper API, delivered into the BigQuery tables they already use.
+
+## What I needed to find out
+
+- **Where does the work start and end?** In BigQuery, because the list of pages to scrape already lived there and the records had to go back there.
+- **Is one scrape enough?** No, a one-off scrape or a CSV export would not do, because the scraper had to run all the time and keep the tables fresh.
+- **How do the targets change?** Through a table and not the code, so the URL list can change without a new release of the spider.
 
 ## What I built
 
@@ -46,3 +52,7 @@ The client needed structured data on damaged cars from a listings website that h
 ## Data and infrastructure
 
 BigQuery was both the source and the destination. The URL queue sits in a table, so the targets can change without touching the code, and the results go straight into BigQuery, where they can be queried as soon as the spider finishes a page. Because the bot runs in the cloud, nobody has to start it by hand.
+
+## How success is measured
+
+Success is that the tables stay fresh with nobody touching the bot, with each scraped page queryable in BigQuery straight away and every change of target made in the table instead of the code.

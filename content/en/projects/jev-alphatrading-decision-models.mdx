@@ -5,7 +5,7 @@ lastmod: 2026-11-21
 cover: /images/portfolio/jev-cover-light.jpg
 coverVideo: /videos/covers/jev-results-window.mp4
 coverAlt: "Jev AlphaTrading cover on a light background: the title Jev AlphaTrading, the line Jev 1.14 and Microsoft Decision-1.1, tested honestly after costs, three results (63% lower loss per trade with RLVR, drawdown halved and held on unseen 2025, 837 automated tests) beside two windows with the real backtest page and the learning-loop page"
-summary: "A crypto trading research platform built on two decision models, Jev 1.14 and Microsoft Decision-1.1, in which a rule engine finds day-trading setups on 1-minute candles and the model judges each one. Every backtest charges fees and slippage, and the first change accepted by the self-learning loop cut the loss per trade by 63% and halved the drawdown."
+summary: "A trader wanted a day-trading strategy that a machine can decide, test and improve, and to know whether new decision models add value on top of rules. The backtests showed the models confirmed every setup and costs were eating the edge, so the self-learning loop's first accepted change was a cost gate on the stop, which cut the loss per trade by 63% and halved the drawdown."
 description: "Crypto trading research with Jev 1.14 and Microsoft Decision-1.1: rule engine, 1-minute backtests after costs, an RLVR self-learning loop and live paper trading."
 categories:
   - ai-agents
@@ -43,9 +43,20 @@ featured: true
 order: 9
 ---
 
-## The problem
+## The ask
 
-A trader wanted a discretionary day-trading strategy turned into something a machine can decide, test and improve, and also wanted to know whether the new decision models, which return typed decisions with probabilities instead of prose, add value on top of rules. Crypto makes this hard, because costs of about 0.22% a round trip eat small edges, and a backtest that peeks at the future or is tuned on the data it reports on always looks good.
+A trader wanted a discretionary day-trading strategy turned into something a machine can decide, test and improve, and also wanted to know whether the new decision models, which return typed decisions with probabilities instead of prose, add value on top of rules.
+
+## What I needed to find out
+
+- **What counts as a real result?** One that survives costs, because in crypto costs of about 0.22% a round trip eat small edges, and that beats buy-and-hold and random entries on data nothing was chosen on.
+- **Which parts are rules and which need a model?** Anything that can be computed exactly, such as trends, levels and reward-to-risk, stays in a deterministic engine, and the decision model only answers the questions that need judgment.
+- **How do we stop the backtest from fooling us?** A backtest that peeks at the future or is tuned on the data it reports on always looks good, so fills, data splits and the number of evaluations all had to be fixed in advance.
+- **Could the model simply remember the market?** Only if it knew the coin and the date, so it sees an anonymised state with no coin, date or price.
+
+## Finding the real problem
+
+The expected answer was that a decision model would pick the good setups, but both models confirmed every setup the engine passed them, and their probabilities did not separate winners from losers. The trades were losing for a simpler reason, since the entries had no edge after costs, which meant the useful question was which trades were too small to pay their costs. That is what the learning loop found, and its first accepted change was a gate on the stop size relative to the round-trip cost, not a better model.
 
 ## What I built
 
@@ -92,3 +103,7 @@ The data is split once and frozen, so development is 2021–2024 with 40 evaluat
 The trend rule now trades on paper inside the API, where it decides once a day from closed Binance bars with the code the backtest used, fills at the live price and charges fees. The forward period from 12 September 2026 was never used in research, and over those 67 days the rule returned −1.9% while buy-and-hold lost 24.2%, with a maximum drawdown of −9%. It has run live since 18 November 2026.
 
 This is a research platform, not financial advice. It measured honestly, reduced losses and found what does not work, and it does not claim a profitable day-trading strategy.
+
+## How success is measured
+
+Every decision is scored by its realised result after fees, a number code can check, and every backtest is compared with buy-and-hold and with random entries. The frozen split keeps the evidence honest, with development and validation years, one look at the test year and a ledger that counts every evaluation, while paper trading on a forward period never used in research is the result a trader actually feels.

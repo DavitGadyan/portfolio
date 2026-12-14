@@ -1,7 +1,7 @@
 ---
 title: "Aplicación web de análisis de clústeres en Python"
 coverAlt: "Aplicación web de clustering: CSV cargado, grafo de fuerzas D3 con clústeres coloreados y leyenda de histograma"
-summary: "Una herramienta de clustering sin código hecha para Reuben Vandeventer y propiedad de SecondSight. Los analistas suben un archivo CSV o XLSX, eligen una columna de registro y tres dimensiones, y ejecutan DBSCAN, MeanShift o MST. Después exploran el resultado en un grafo interactivo en D3 y exportan los IDs de clúster a Excel. Se desplegó en Heroku."
+summary: "El cliente quería que analistas que entienden el clustering pero no Python pudieran agrupar sus propios datos, así que esta herramienta sin código, hecha para Reuben Vandeventer y propiedad de SecondSight, recibe un CSV o XLSX, una columna de registro y tres dimensiones. Ejecuta DBSCAN, MeanShift o MST con los hiperparámetros en la interfaz, muestra el resultado en un grafo interactivo en D3 y exporta los IDs de clúster a Excel, todo en Heroku."
 description: "Aplicación web de clustering autoservicio: carga CSV/XLSX, DBSCAN, MeanShift y MST en Python, grafo de fuerzas interactivo en D3, exportación a Excel, desplegada en Heroku."
 outcomes:
   - "Código necesario para ejecutar el clustering: Python → ninguno. Los analistas ajustan los hiperparámetros en la interfaz."
@@ -11,9 +11,15 @@ outcomes:
   - "De la hoja de cálculo al grafo interactivo en D3 y a los IDs de clúster exportados, todo en el navegador."
 ---
 
-## El problema
+## El encargo
 
-El clustering es útil para más gente de la que sabe programarlo. El cliente quería una herramienta para un analista que entiende las técnicas de clustering pero no Python, y que debía poder cargar un conjunto de datos, probar varios algoritmos, ver la estructura y llevarse el resultado en una hoja de cálculo. También tenía que ser lo bastante flexible para ingenieros de ML. El producto se construyó para Reuben Vandeventer y es propiedad de SecondSight, que posee todos los derechos.
+El clustering es útil para más gente de la que sabe programarlo, así que el cliente quería una herramienta para un analista que entiende las técnicas de clustering pero no Python. El producto se construyó para Reuben Vandeventer y es propiedad de SecondSight, que posee todos los derechos.
+
+## Lo que tenía que averiguar
+
+- **¿Qué necesita hacer el analista?** Cargar un conjunto de datos, probar varios algoritmos, ver la estructura y llevarse el resultado en una hoja de cálculo.
+- **¿Quién más lo usa?** Ingenieros de ML, así que tenía que ser lo bastante flexible para ellos, con los hiperparámetros de cada algoritmo a la vista en la interfaz.
+- **¿Dónde funciona?** En el navegador, sin ninguna instalación local, para que el cliente comparta un enlace y no instale nada.
 
 ## Qué construí
 
@@ -23,6 +29,10 @@ El clustering es útil para más gente de la que sabe programarlo. El cliente qu
 - Exportación del conjunto de datos enriquecido a CSV o Excel, con columnas nuevas que guardan los IDs de clúster y otra información útil para análisis posteriores.
 - Despliegue en Heroku, para que el cliente pudiera usar la aplicación desde el navegador sin ninguna instalación local.
 
-## Cómo se entregó
+## Cómo se puso en marcha
 
 Todo el producto funciona como una única aplicación web, con la carga, la normalización, el clustering y el renderizado del grafo detrás de una sola URL. Heroku mantuvo la operación sencilla para un equipo pequeño, ya que no había servidores que administrar y el cliente podía compartir un enlace. La demo original en Heroku ya se ha retirado.
+
+## Cómo se mide el éxito
+
+El éxito era lo que un analista podía hacer solo, pasar de una hoja de cálculo subida a un grafo y a un archivo exportado con los IDs de clúster sin escribir nada de Python, y que el cliente pudiera compartir la herramienta con un enlace.

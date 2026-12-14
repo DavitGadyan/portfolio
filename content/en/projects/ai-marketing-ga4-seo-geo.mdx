@@ -4,7 +4,7 @@ date: 2026-08-29
 lastmod: 2026-10-29
 cover: /images/portfolio/ai-marketing-card.png
 coverAlt: "Dark word cloud around AI Marketing with SEO, GEO, AEO, GA4, ROI and ROAS"
-summary: "I rebuilt conversion tracking for a B2B site so that every enquiry is counted and traced to the click that paid for it, using GA4, GTM, Google Ads click IDs, a FastAPI audit crawler and technical SEO. Measured contact routes went from 0/3 to 3/3, page weight from 11.58 MB to 1.21 MB and indexable pages from 1 to 116."
+summary: "A B2B site had analytics installed but could not tell whether its traffic brought customers, because every contact route bypassed it and created no page view. I added GA4 and GTM events on each route, Google Ads click-ID capture and conversion import, and technical SEO, so measured contact routes went from 0/3 to 3/3, page weight from 11.58 MB to 1.21 MB and indexable pages from 1 to 116."
 description: "Conversion tracking and technical SEO rebuild: GA4, GTM, Google Ads click-ID attribution, FastAPI audit crawler on PostgreSQL, Playwright checks, schema.org for AI answer engines."
 categories:
   - ai-marketing
@@ -41,9 +41,19 @@ featured: true
 order: 28
 ---
 
-## The problem
+## The ask
 
-Most businesses know how many people visit their website, but few know how many of them tried to get in touch or which ad brought them. On this B2B site analytics was installed, yet every real contact route bypassed it, because the form posted to an external handler, the buttons only scrolled the page and the links went out to LinkedIn and WhatsApp. None of these creates a page view, so none was recorded, and the business could not tell whether its traffic brought customers.
+Most businesses know how many people visit their website, but few know how many of them tried to get in touch or which ad brought them, and this B2B business needed to know whether its traffic brought customers.
+
+## What I needed to find out
+
+- **What counts as an enquiry?** A contact through any of the three routes, meaning the off-site form, the scroll buttons and the links out to LinkedIn and WhatsApp.
+- **What should paid spend be judged on?** Enquiries and not clicks, so each enquiry has to trace back to the exact paid click.
+- **Where do the conversions need to go?** Into Google Ads, Meta and LinkedIn, so the ad platforms have real enquiries to optimise toward.
+
+## Finding the real problem
+
+Analytics was installed and recorded no enquiries at all, which could easily read as a site that brings no customers. The real cause was that every contact route bypassed it, because the form posted to an external handler, the buttons only scrolled the page and the links went out to other sites. None of these creates a page view, so none was recorded, and the fix was an event on each route rather than a new analytics tool.
 
 ## What I built
 
@@ -65,6 +75,10 @@ Most businesses know how many people visit their website, but few know how many 
 The ad platforms now have real enquiries to optimise toward, and the owner gets a straight answer on what the spend returned.
 
 I work the same way on every engagement. I start with an audit and a plain-language report you can verify yourself, then I fix where money is being lost, and after that I automate the marketing flow with AI, with a human approving each final decision.
+
+## How success is measured
+
+Each event is verified in DebugView and confirmed by Playwright checks that it fires, and the audit engine keeps the measurement facts in PostgreSQL with their provenance and history, so every change can be compared with what came before. What the owner feels shows up later in the ad platforms, which now judge spend on imported enquiries instead of clicks.
 
 ## Video
 

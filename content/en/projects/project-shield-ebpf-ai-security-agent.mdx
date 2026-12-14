@@ -5,7 +5,7 @@ lastmod: 2026-12-01
 cover: /images/portfolio/project-shield-cover.jpg
 coverVideo: /videos/covers/project-shield.mp4
 coverAlt: "Project Shield cover, a generated illustration: the title Project Shield, AI security agent for Linux servers, a dark data center aisle where a glowing hexagonal shield in front of an open server stops red attack beams, and a desk monitor with a security dashboard showing an event stream, a process tree and a BLOCKED alert (the figures on that screen are decorative)"
-summary: "A runtime protection platform for Linux servers, where 24 Rust eBPF programs watch the kernel and an AI agent on Claude investigates each alert and proposes the narrowest fix. A person approves it, and it goes live without restarting the app. In testing it blocked 6 of 6 attack types with zero false positives, for about 6 cents per investigation."
+summary: "Security teams get alerts, but turning one into a safe fix still takes manual work, a code change and a redeploy while the attack runs. So 24 Rust eBPF programs watch the kernel, an AI agent on Claude proposes the narrowest fix and a person approves it with no app restart. In the lab it blocked 6 of 6 attack types with zero false positives, at about 6 cents per investigation."
 description: "Kernel-level Linux protection with eBPF and Rust, an AI investigator on Claude that proposes narrow fixes, and signed, human-approved shields that go live without a restart."
 categories:
   - security-compliance
@@ -47,9 +47,20 @@ featured: true
 order: 32
 ---
 
-## The problem
+## The ask
 
-Security teams get alerts, but someone still has to work out what happened and write a fix by hand, often while the attack is still running. Patching the app means a code change, a review and a redeploy, and generic firewall rules either miss the attack or break normal traffic. Project Shield closes that loop on the server itself, because it sees the attack in the kernel, an AI agent proposes a narrow fix, and a person deploys it in seconds with no restart.
+Security teams get alerts on their Linux servers, but someone still has to work out what happened and write a fix by hand, often while the attack is still running, so they need a narrow fix that a person can deploy in seconds.
+
+## What I needed to find out
+
+- **What must a fix not do?** Restart the app or break normal traffic, because a patch means a code change, a review and a redeploy, and generic firewall rules either miss the attack or block legitimate requests.
+- **Where can the attack be seen?** In the kernel, which shows every program start, file change, outbound connection and privilege change, on the host and in each container.
+- **Who may switch a fix on?** A person, and not the one who created it, while the AI agent's tools stay read-only, so it can submit a shield but never approve, sign or deploy one.
+- **How does anyone know a fix is safe before it blocks anything?** It is replayed against recorded attacks and legitimate traffic, then runs in shadow mode, where it only reports what it would block.
+
+## Finding the real problem
+
+Getting alerts was not the gap, since they already arrive. The slow part was the manual step between an alert and a fix, because the two usual fixes both fail under pressure, a patch takes a review and a redeploy while the attack runs, and a generic rule either misses the attack or breaks normal traffic. So Project Shield closes that loop on the server itself: it sees the attack in the kernel, an AI agent proposes the narrowest shield, replay tests check it against legitimate traffic, and a person deploys it with no restart.
 
 ## The product in use
 
@@ -108,7 +119,7 @@ Measured on a real Ubuntu 24.04 server running Linux kernel 7.0.
 | Kernel verifier | **24 / 24** eBPF programs accepted |
 | API latency | 1 to 3 ms median |
 
-## Problems solved along the way
+## What went wrong and how I fixed it
 
 - **Kernel 7.0 broke argument capture.** Monitors for command lines and file paths stopped firing, and only 2 of 228 program starts were recorded. I traced it with bpftrace and moved those probes to the raw syscall hook, which the daemon now picks automatically.
 - **Fork tracking broke.** Kernel 7.0 moved a field in the fork record, so the offset is now read from the kernel's own format file at startup.
@@ -117,10 +128,16 @@ Measured on a real Ubuntu 24.04 server running Linux kernel 7.0.
 - **The AI was inventing fixes.** When its investigation found no safe fix, the next step was still forced to produce one, and now it respects that verdict.
 - **Cost.** Moving the agent from Opus to Sonnet at medium effort halved the cost per investigation with no loss on the test suite. Tokens are logged per call, so the cost is measured, not estimated.
 
-## Limits, stated plainly
+## Risks and trade-offs
+
+The main safeguard is that the AI never acts alone, because a different person approves each shield and it runs in shadow mode before it blocks anything. The limits that remain are these.
 
 - On this kernel, enforcement stops the offending process before the action completes, or refuses the network connection, and a BPF-LSM variant is not implemented yet.
 - IPv6 network shields and multi-host management are not built.
 - In the development stack the TPM is software (swtpm), so its evidence is labelled as such and is not a hardware root of trust.
 - If the daemon stops, monitoring and enforcement stop with it, which is a deliberate fail-open choice. Active shields are restored and re-verified on restart.
 - The screenshots and video come from the Attack Lab's deliberately vulnerable services, with some details blurred.
+
+## How success is measured
+
+Every shield is tested before it is trusted, first by the replay against recorded attacks and legitimate traffic and then in shadow mode, and the Attack Lab runs each scenario end to end, from the attack to a blocked second attack. The end-to-end tests use real attacks on a real kernel, tokens are logged per call so the cost per investigation is measured, and on a live server the console tracks events per second, dropped events, open alerts and active shields.

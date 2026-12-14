@@ -5,7 +5,7 @@ lastmod: 2026-10-29
 client: Felix Forsgren
 cover: /images/portfolio/kpis.jpg
 coverAlt: "Hand touching a KPI icon among hexagonal chart, target and people symbols over a laptop"
-summary: "Marketing measurement for a company that wanted to know how much its campaigns lift performance. I defined the KPIs, pulled the data from the Meta, Google Ads, Stripe and Google Analytics APIs in Python, computed the metrics and shipped an interactive Plotly Dash dashboard that shows each KPI over time and by sector, with filters."
+summary: "The company wanted to know whether its marketing campaigns boost performance and by how much. The data was spread over 4 sources, but the deeper gap was that nobody had defined performance, so I agreed a KPI framework first, then pulled Meta, Google Ads, Stripe and Google Analytics data in Python into one Plotly Dash dashboard that shows each KPI over time and by sector."
 description: "Marketing KPI programme: KPI design, data extraction from the Meta, Google Ads, Stripe and Google Analytics APIs in Python, and an interactive Plotly Dash dashboard with filters."
 categories:
   - ai-marketing
@@ -33,18 +33,32 @@ outcomes:
 featured: false
 ---
 
-## The problem
+## The ask
 
-After a few years in operation, the company wanted a straight answer to a hard question, which was whether its marketing campaigns boost performance and by how much. The evidence was scattered across ad platforms, a payment provider and web analytics that did not talk to each other, and nobody had yet defined how performance should be measured. The details of the business stay confidential, so only the approach is described here.
+After a few years in operation, the company wanted a straight answer to a hard question, which was whether its marketing campaigns boost performance and by how much. The details of the business stay confidential, so only the approach is described here.
+
+## What I needed to find out
+
+- **Where does the evidence live?** In ad platforms, a payment provider and web analytics that did not talk to each other.
+- **What does performance mean here?** Nobody had defined it yet, so the first job was a KPI framework agreed with the client.
+- **Which data does each KPI need?** The data audit asked whether the company already stores it and where, and if not, which external source can supply it.
+
+## Finding the real problem
+
+Scattered data looked like the problem, and a dashboard looked like the fix. But a dashboard built first would have shown whatever the data made easy to show, because nobody had decided what performance meant, so the missing definition was the real gap and the KPI framework had to come before any code.
 
 ## What I built
 
 - A KPI framework agreed with the client, so every metric answers a concrete question about campaign impact.
-- A data audit that asked which data each KPI needs, whether the company already stores it and where, and if not, which external source can supply it.
+- A data audit that mapped each KPI to the data it needs and to where that data lives.
 - Extraction code in Python for the Facebook/Meta API, the Google Ads API, the Stripe API and Google Analytics, which took dozens of pages of API documentation.
 - Data wrangling and KPI calculation that reconciled the sources into one consistent set of metrics.
 - An interactive Plotly Dash web application that shows each KPI over time and within specific sectors, driven by dropdowns and input fields.
 
-## How it was delivered
+## How it was rolled out
 
 I ran the work in stages and did not start with the dashboard. KPI definition came first, followed by the data audit, extraction and calculation, and only then came the application. As a result the final app answers the questions the client asked, not the ones the data made easy.
+
+## How success is measured
+
+Each KPI in the framework is tied to a concrete question about campaign impact, so the dashboard is the tracking tool itself, and the client follows every metric over time and by sector with the filters instead of reading four separate sources.

@@ -5,7 +5,7 @@ lastmod: '2026-10-29'
 client: Andrew Miles
 cover: /images/portfolio/bert_nyc_orgs.png
 coverAlt: "Flow diagram of NYC firm records passing through GPT-4 and BERT to industry labels"
-summary: "A pipeline that gives NAICS/SIC industry codes to New York firms that had no labels. Fuzzy name and location matching against registries recovers the known codes, GPT-4 few-shot labelling grows the training set with no manual annotation, and a BERT classifier, compared with SVM and Random Forest, predicts the rest. QA reviews and a replication package are included."
+summary: "The client had New York firm records with no industry labels and needed a NAICS/SIC code for every firm, with manual annotation ruled out. The real gap was the missing training set, so fuzzy registry matching recovered the known codes, GPT-4 few-shot labelling grew the set, and a BERT classifier, chosen over SVM and Random Forest, predicts the rest, taking coded firms from none to every firm."
 description: "NAICS/SIC classification for unlabelled NYC firms: fuzzy registry matching, GPT-4 few-shot labelling and a BERT classifier in Python, with QA controls and a replication package."
 categories:
   - data-science-ml
@@ -35,9 +35,20 @@ outcomes:
 featured: false
 ---
 
-## The problem
+## The ask
 
-The client had records of New York firms with no industry labels at all, where each record held only a name, an owner, an address, zip code, city and state, and establishment or dissolution years. They needed NAICS/SIC codes for every firm, and manual annotation was not an option at that volume.
+The client had records of New York firms with no industry labels at all, and they needed NAICS/SIC codes for every firm.
+
+## What I needed to find out
+
+- **What does each record hold?** Only a name, an owner, an address, zip code, city and state, and establishment or dissolution years.
+- **Can people label the records?** No, manual annotation was not an option at that volume.
+- **How does anyone trust a code?** Random manual reviews check both the registry matches and the model's predictions.
+- **Who has to run it again?** The client's stakeholders, so the deliverable had to be a pipeline they can rerun, not predictions alone.
+
+## Finding the real problem
+
+A classifier is the obvious tool for assigning industry codes, but a classifier needs labelled examples and there were none, so the real problem was building a training set without annotating anything by hand. Part of the answer already existed, because a firm that appears in a secondary registry can be matched by name and address and its known code recovered with plain matching and no model. Those matches, expanded with GPT-4 few-shot labelling, became the training set, and a BERT classifier trained on it then predicts the firms that no registry covers.
 
 ## What I built
 
@@ -47,6 +58,10 @@ The client had records of New York firms with no industry labels at all, where e
 - QA controls in the form of random manual reviews of both the registry matches and the model's predictions, to keep data quality high.
 - Full documentation and a replication package that cover the matching logic, the labelling strategy and the training and inference workflows.
 
-## How it was delivered
+## How it was rolled out
 
 I was the sole engineer, and I did not hand over predictions alone but a pipeline the client's stakeholders can rerun. The documentation and replication package reproduce the matching, the labelling and the model training and inference end to end.
+
+## How success is measured
+
+The three models were compared on accuracy and inference cost before BERT was chosen, and quality is then checked by random manual reviews of the matches and the predictions. What the client gets in the end is a code for every firm and a workflow their stakeholders can rerun.

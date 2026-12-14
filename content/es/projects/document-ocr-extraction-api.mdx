@@ -1,7 +1,7 @@
 ---
 title: "API de OCR y extracción de datos de documentos"
 coverAlt: "Portátil isométrico con un marco de escaneo OCR y una flecha desde una fila de archivadores"
-summary: "Una API REST de OCR y extracción de campos para Sick.org/Curogram, una plataforma sanitaria de citas donde los permisos de conducir y las tarjetas de seguro se tecleaban a mano. Prototipé detectores YOLO y modelos de OCR más NLP con AWS Textract, Comprehend y Rekognition, que tardaban unos 10 segundos por imagen, y entregué Textract más regex, por debajo de 5 segundos."
+summary: "Sick.org/Curogram necesitaba leer automáticamente los permisos de conducir y las tarjetas de seguro que llegan con cada reserva, porque teclearlos a mano ya no daba abasto. Mis prototipos con detectores YOLO y OCR más NLP sobre AWS Textract, Comprehend y Rekognition tardaban unos 10 segundos por imagen, demasiado para el flujo de reservas, así que entregué Textract más regex tras una API REST, por debajo de 5 segundos."
 description: "API REST que extrae campos de permisos de conducir y tarjetas de seguro con AWS Textract y regex en menos de 5 segundos, tras evaluar prototipos con YOLO, Comprehend y Rekognition."
 outcomes:
   - "Tiempo por imagen: unos 10 s con los primeros prototipos → menos de 5 s con Textract más regex."
@@ -9,9 +9,19 @@ outcomes:
   - "El servicio absorbe el volumen creciente de solicitudes de reserva con el que la entrada manual no daba abasto."
 ---
 
-## El problema
+## El encargo
 
-Sick.org / Curogram ayuda a los pacientes a reservar citas con médicos y pruebas. Cada reserva llega con documentos, normalmente un permiso de conducir y una tarjeta de seguro, y sus datos había que teclearlos a mano en el sistema de Curogram. A medida que crecía la base de usuarios, la entrada manual no daba abasto con el volumen de solicitudes, así que el cliente necesitaba un algoritmo que leyera los documentos y devolviera los campos.
+Sick.org / Curogram ayuda a los pacientes a reservar citas con médicos y pruebas, y a medida que crecía la base de usuarios, teclear a mano los documentos de cada reserva en su sistema ya no daba abasto, así que el cliente necesitaba un algoritmo que leyera los documentos y devolviera los campos.
+
+## Lo que tenía que averiguar
+
+- **¿Qué documentos?** Normalmente un permiso de conducir y una tarjeta de seguro, que llegan con cada reserva.
+- **¿Quién recibe el resultado?** El sistema de Curogram, que necesita campos estructurados a partir de una imagen, así que el producto es una API y no una pantalla.
+- **¿Qué rapidez basta?** La de un flujo de reservas que procesa grandes volúmenes, así que el tiempo por imagen cuenta tanto como leer bien los campos.
+
+## Dónde estaba el problema de verdad
+
+Leer documentos suena a trabajo para modelos a medida, así que la primera ronda comparó OCR seguido de un modelo de NLP con un modelo de visión que detecta cada campo directamente. La latencia fue lo que decidió. Los prototipos con YOLO y con OCR más NLP tardaban unos 10 segundos por imagen, demasiado para un flujo de reservas que procesa grandes volúmenes, mientras que Textract más regex bajó de los 5 segundos, así que el enfoque más sencillo ganó por velocidad.
 
 ## Qué construí
 
@@ -20,6 +30,10 @@ Sick.org / Curogram ayuda a los pacientes a reservar citas con médicos y prueba
 - El extractor de producción, que usa AWS Textract para el OCR más expresiones regulares que sacan los datos requeridos de los permisos de conducir y las tarjetas de seguro.
 - Una API REST alrededor del extractor, de modo que el sistema de Curogram envía una imagen y recibe de vuelta campos estructurados.
 
-## Cómo se entregó
+## Cómo se puso en marcha
 
-La latencia fue lo que decidió. Los prototipos con YOLO y con OCR más NLP tardaban unos 10 segundos por imagen, demasiado para un flujo de reservas que procesa grandes volúmenes. Textract más regex bajó de los 5 segundos, así que el enfoque más sencillo ganó por velocidad, y entregué esa vía como API REST dejando los modelos más pesados fuera del camino crítico.
+Entregué la vía de Textract más regex como API REST y dejé los modelos más pesados fuera del camino crítico, así que el flujo de reservas solo espera al extractor rápido.
+
+## Cómo se mide el éxito
+
+El tiempo por imagen es la medida que decidió el diseño, comparada entre los prototipos y la vía de producción. Lo que nota el cliente es si las solicitudes de reserva siguen fluyendo a medida que crece el volumen, sin nadie tecleando permisos de conducir ni tarjetas de seguro.

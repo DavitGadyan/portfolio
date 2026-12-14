@@ -1,7 +1,7 @@
 ---
 title: "Mini Omniverse: simulación y aprendizaje para un brazo robótico"
 coverAlt: "Render 3D hiperrealista del brazo robótico Franka Panda simulado levantando un cubo naranja sobre una mesa, con una rejilla luminosa de gemelo digital al fondo"
-summary: "Mini Omniverse es un laboratorio de robótica en el navegador inspirado en NVIDIA Omniverse, donde montas una escena 3D con un brazo Franka Panda y ejecutas pick and place con física de MuJoCo. Cada ejecución es un experimento puntuado, y puedes entrenar una política de alcance y ver al brazo probar cada versión. Lo construí entero desde mi propia especificación."
+summary: "Probar trabajo robótico en hardware real es caro, y plataformas como NVIDIA Omniverse piden antes una GPU de NVIDIA y una instalación grande. Por eso hice Mini Omniverse, un laboratorio en el navegador para un portátil corriente donde un brazo Franka Panda hace pick and place con física de MuJoCo, cada ejecución se puntúa con 5 criterios y una política de alcance pasó del 0 % al 52 % en objetivos nuevos."
 description: "Laboratorio de robótica en el navegador: un brazo Franka Panda en MuJoCo, pick and place con cinemática inversa, experimentos puntuados y una política que aprende. FastAPI, Next.js."
 outcomes:
   - "Pick and place: 24 de 24 ejecuciones correctas en posiciones aleatorias a 3 velocidades, a 0,1–7,9 mm del centro del objetivo, con 0 colisiones."
@@ -11,9 +11,21 @@ outcomes:
   - "Los fallos se informan con su motivo. Un objetivo inalcanzable y una pared en el camino terminan como ejecuciones fallidas."
 ---
 
-## El problema
 
-Probar trabajo robótico en hardware real es caro, porque un mal plan rompe una pinza o una pieza y cada prueba necesita el brazo, la celda y una persona mirando. Plataformas de simulación como NVIDIA Omniverse e Isaac Sim lo resuelven, pero necesitan una GPU de NVIDIA y una instalación grande antes de la primera ejecución. Yo quería el ciclo básico en un navegador y en un portátil corriente, es decir, montar una escena, ejecutar una tarea con física real, ver por qué acertó o falló y ver cómo aprende una política.
+## El encargo
+
+Quien trabaja con tareas robóticas quiere probar un plan antes de que toque hardware real, porque un mal plan rompe una pinza o una pieza y cada prueba necesita el brazo, la celda y una persona mirando. Yo quería ese ciclo básico en un navegador y en un portátil corriente.
+
+## Lo que tenía que averiguar
+
+- **¿Qué tiene que funcionar en el ciclo?** Montar una escena, ejecutar una tarea con física real, ver por qué acertó o falló y ver cómo aprende una política.
+- **¿En qué máquina funciona?** En un portátil corriente, así que nada que necesite una GPU de NVIDIA o una instalación grande antes de la primera ejecución.
+- **¿Cómo sabe el usuario que una ejecución salió bien de verdad?** Cada ejecución se comprueba con 5 criterios y se guarda como experimento, y una ejecución fallida dice por qué falló.
+- **¿Lo que se ve es lo que se simula?** Tiene que serlo, así que la escena 3D se construye con la propia geometría del modelo físico.
+
+## Dónde estaba el problema de verdad
+
+Plataformas de simulación como NVIDIA Omniverse e Isaac Sim ya resuelven el problema del hardware, así que lo obvio era usarlas. Pero lo que cuestan es la GPU de NVIDIA y la instalación, que es justo lo que aleja la primera ejecución de un portátil corriente, mientras que el ciclo en sí necesita mucho menos, un motor de física, un planificador, un evaluador y un aprendiz pequeño. Así que mantuve el pick and place planificado con cinemática inversa, donde la geometría se conoce, y usé el aprendizaje solo para la política de alcance, donde se puede ver cómo mejora.
 
 ## Qué construí
 
@@ -40,8 +52,14 @@ Probar trabajo robótico en hardware real es caro, porque un mal plan rompe una 
 
 El back end es Python 3.12 con FastAPI y SQLAlchemy 2 sobre SQLite, y MuJoCo 3.10 calcula la física con el modelo Franka Panda de MuJoCo Menagerie, de Google DeepMind. Cada simulación se ejecuta en su propio proceso, así que la API nunca espera a la física. El front end es Next.js 16 con React 19, TypeScript, React Three Fiber y Tailwind CSS. 37 pruebas del back end cubren la planificación, el agarre, la puntuación y los casos de fallo, y una ejecución automatizada en el navegador recorre toda la app y comprueba cada resultado.
 
-## Límites, dichos claramente
+## Riesgos y compromisos
+
+La parte de aprendizaje es la que hay que leer con cuidado, porque es pequeña y, como muestra el segundo punto, su resultado depende de los ajustes.
 
 - El entrenador es un método de entropía cruzada en NumPy, no aprendizaje por refuerzo profundo, y aprende a alcanzar un punto. El pick and place se planifica, no se aprende.
 - El 52 % sale de una sola ejecución con 40 generaciones, una población de 32 y 3 episodios por candidato, que tardó 201,6 s en un Mac Intel de 8 núcleos muy cargado. Una ejecución con ajustes más pequeños solo llegó al 2 %, así que el resultado depende de los ajustes.
 - Isaac Sim no está integrado, porque necesita una GPU de NVIDIA, y solo existe un adaptador sin probar.
+
+## Cómo se mide el éxito
+
+Cada ejecución de pick and place la puntúa el código con los mismos 5 criterios, y el registro guarda el error de colocación, la longitud de la trayectoria y el tiempo por etapa, así que las ejecuciones se comparan en lugar de juzgarse a ojo. En el entrenamiento, los gráficos en directo de recompensa, tasa de éxito y distancia son la primera señal, y la prueba de verdad es la tasa de éxito en objetivos que la política nunca ha visto, mientras que 37 pruebas del back end y la ejecución automatizada en el navegador vigilan el resto de la app.

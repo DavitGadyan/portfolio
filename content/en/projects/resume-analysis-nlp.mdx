@@ -5,7 +5,7 @@ lastmod: 2026-10-29
 client: Alejandra Leibovich
 cover: /images/portfolio/resume_analysis.jpeg
 coverAlt: "Flat illustration of hands holding a magnifying glass over a resume on a desk"
-summary: "NLP and LLM analysis of two groups of CVs, from high-value and low-value prospect candidates, to surface patterns, similarities and differences that are not obvious on a read-through. Starting from a client-labelled set of around 30 CVs, I ran exploratory analysis, engineered features and tuned a high-accuracy classifier in Python."
+summary: "The client had CVs from high-value and low-value prospect candidates and wanted to know what separates them, since the differences were not obvious on a read-through. Working from a client-labelled set of around 30 CVs, I explored the text before touching a model, engineered features from what that showed and tuned a Python classifier with NLP and LLM tooling that separates the two groups with high accuracy."
 description: "NLP, ChatGPT and machine learning analysis of CVs: EDA on a client-labelled set of around 30 resumes, feature engineering and a high-accuracy classifier separating candidate groups."
 categories:
   - data-science-ml
@@ -33,9 +33,15 @@ outcomes:
 featured: false
 ---
 
-## The problem
+## The ask
 
-The client had two sets of resumes, from high-value and low-value prospect candidates, and the question was what separates them, since the differences were not obvious on a read-through. The brief was to use NLP and AI tooling to find the hidden patterns, similarities and differences between the two groups. Ideally, the work would also predict which group a new CV belongs to.
+The client had two sets of resumes, from high-value and low-value prospect candidates, and the question was what separates them, ideally with a way to predict which group a new CV belongs to.
+
+## What I needed to find out
+
+- **Why is the answer not obvious?** The differences did not show on a read-through, so the brief was to use NLP and AI tooling to find the hidden patterns, similarities and differences between the two groups.
+- **What labels are there?** A client-labelled set of around 30 CVs, which is what both the exploration and the classifier were built on.
+- **What should come out of it?** An explicit picture of how the groups differ, and a model that places a new CV in one of them.
 
 ## What I built
 
@@ -43,3 +49,7 @@ The client had two sets of resumes, from high-value and low-value prospect candi
 - Feature engineering based on those EDA insights, which turns the CV text into signals the model can learn from.
 - A classification model built with NLP and LLM (ChatGPT) tooling that separates high-value from low-value candidates.
 - Parameter tuning against the labelled set to reach high accuracy. The client provided around 30 labelled CVs, which made the EDA and modelling far more reliable than an unlabelled corpus would have.
+
+## How success is measured
+
+The classifier is tuned and scored on the client's labelled set, where it separates the two groups with high accuracy, while the analysis is judged on whether it turns differences that were hidden on a read-through into patterns the client can see.

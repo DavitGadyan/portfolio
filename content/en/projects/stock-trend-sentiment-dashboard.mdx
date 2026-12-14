@@ -5,7 +5,7 @@ lastmod: 2026-10-29
 client: Equeum (fka Machina Software)
 cover: /images/portfolio/stock-trend-sentiment.jpg
 coverAlt: "Equeum stock analysis dashboard: ticker selector, date range, smoothing slider and sentiment versus price chart"
-summary: "A web dashboard for Equeum (formerly Machina Software) where an analyst picks a stock ticker and compares its Google Trends search interest with sentiment scores from several APIs, and charts show correlations and patterns between the two. Built in Python as two linked apps, it later gained Reddit sentiment analysis against price changes and returns during the GameStop episode."
+summary: "Equeum (formerly Machina Software) wanted to see whether public attention and mood around a stock moved with its price, but search interest and sentiment lived in separate APIs that an analyst pulled by hand. I built a Python dashboard of two linked apps where one ticker pick charts Google Trends against several sentiment APIs, later adding Reddit sentiment against price changes and returns during the GameStop episode."
 description: "Stock trend and sentiment dashboard for Equeum: Python web app combining the Google Trends API, sentiment APIs and Reddit data with correlation charts per ticker."
 categories:
   - data-science-ml
@@ -36,9 +36,15 @@ outcomes:
 featured: false
 ---
 
-## The problem
+## The ask
 
-Equeum (formerly Machina Software) wanted to see whether public attention and mood around a stock moved with its price. Search interest and sentiment live in different APIs, so an analyst had to pull each one by hand before any comparison was possible. The ask was a web UI where someone picks a ticker and immediately sees trends, sentiment and how they relate.
+Equeum (formerly Machina Software) wanted to see whether public attention and mood around a stock moved with its price, through a web UI where someone picks a ticker and immediately sees trends, sentiment and how they relate.
+
+## What I needed to find out
+
+- **Where does the data live?** In different APIs, Google Trends for search interest and several providers for sentiment, so an analyst had to pull each one by hand before any comparison was possible.
+- **Who uses it?** An analyst who picks a ticker from a list of supported stocks and should not have to run any code.
+- **What should the screen answer?** How sentiment and search interest for that stock relate, with the correlations and recurring patterns drawn on charts.
 
 ## What I built
 
@@ -51,3 +57,7 @@ Equeum (formerly Machina Software) wanted to see whether public attention and mo
 ## Data and infrastructure
 
 The tool joins sources that were never designed to be joined, namely Google Trends series, scores from several sentiment providers, Reddit posts and price history. Each source is fetched per ticker and charted next to the others, so the correlation views compare comparable series and not raw, separate feeds.
+
+## How success is measured
+
+Success is the analyst's workflow, where one ticker pick replaces pulling each API by hand and no code has to run. The Reddit study is judged differently, by how price changes and returns line up with public sentiment for specific stocks.

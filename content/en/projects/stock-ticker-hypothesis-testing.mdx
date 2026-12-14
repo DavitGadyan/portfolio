@@ -5,7 +5,7 @@ lastmod: 2026-10-29
 client: Yisroel Weisz
 cover: /images/portfolio/stock-analysis.jpg
 coverAlt: "Stock-market chart with price lines, candlesticks and columns of figures in blue and orange"
-summary: "A statistical test of a client's hypothesis that price changes in similarly named stock tickers affect one another. I assembled the market data, framed the idea as a testable hypothesis and ran the time-series analysis in Python, and the result confirmed a measurable relationship. The exact details stay confidential at the client's request."
+summary: "The client had a hunch that similarly named stock tickers move together, and he wanted to know if it was real before building anything on it. An impression from a chart could not settle that, so I assembled the market data, framed the idea as a testable hypothesis and ran a time-series analysis in Python, which confirmed a measurable relationship. The details stay confidential at the client's request."
 description: "Python hypothesis test and time-series analysis of market data, confirming a measurable price relationship between similarly named stock tickers for a private client."
 categories:
   - finance-quant
@@ -30,9 +30,15 @@ outcomes:
 featured: false
 ---
 
-## The problem
+## The ask
 
-The client had a hunch about the stock market, namely that tickers with similar names move together and a price change in one shows up in the others. He wanted to know if the effect was real before building anything on it. The idea was his, so the exact formulation and the tickers stay confidential, and what I can describe is the shape of the work.
+The client had a hunch about the stock market, namely that tickers with similar names move together and a price change in one shows up in the others, and he wanted to know if the effect was real before building anything on it.
+
+## What I needed to find out
+
+- **What would count as an answer?** A statistical result and not an impression taken from a chart, so the idea first had to be stated as a testable hypothesis.
+- **Which data does the test need?** Market prices for the groups of similarly named tickers he was interested in, cleaned into one dataset.
+- **What can be shown here?** Only the shape of the work, because the idea was his, so the exact formulation and the tickers stay confidential.
 
 ## What I built
 
@@ -40,3 +46,7 @@ The client had a hunch about the stock market, namely that tickers with similar 
 - A formal statement of the client's idea as a testable hypothesis, so that the answer would be a statistical result and not an impression taken from a chart.
 - Time-series analysis in Python of how price changes in one ticker relate to price changes in its similarly named counterparts.
 - A short write-up of the method and the evidence behind the result.
+
+## How success is measured
+
+The test itself is the measure, since the client decides on a statistical result rather than on what a chart seems to show, and the write-up lets him check the method and the evidence behind it.

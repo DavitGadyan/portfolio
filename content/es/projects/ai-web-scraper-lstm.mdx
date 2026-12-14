@@ -1,7 +1,7 @@
 ---
 title: "Web scraper con IA (LSTM + Scrapy)"
 coverAlt: "Imagen de stock de una mano abierta que sostiene un holograma de cerebro hecho de circuitos luminosos"
-summary: "Un crawler Scrapy para Robin Tar que visita miles de sitios web de un sector y extrae de cada empresa la página «sobre nosotros», la dirección, las noticias y la información de empleados. Como cada sitio tenía un HTML distinto, entrené un modelo LSTM que detecta qué etiquetas contienen cada campo, en lugar de reglas XPath por sitio, y corre en la nube."
+summary: "Robin Tar quería un crawler Scrapy que extrajera de miles de sitios web de un sector la página «sobre nosotros», la dirección, las noticias y la información de empleados de cada empresa. Cada sitio tenía un HTML distinto, así que las reglas XPath por sitio nunca iban a dar abasto, y entrené un modelo LSTM con un conjunto etiquetado para detectar qué etiquetas contienen cada campo. Un único modelo sustituyó miles de reglas y corre en la nube detrás del crawler."
 description: "Crawler Scrapy más un modelo LSTM de deep learning que detecta qué etiquetas HTML contienen datos de empresas y empleados en miles de diseños web distintos, desplegado en la nube."
 outcomes:
   - "Reglas de extracción que mantener: miles de reglas XPath por sitio → 1 modelo LSTM."
@@ -10,9 +10,19 @@ outcomes:
   - "El modelo se ejecuta en producción en la nube detrás del bot Scrapy, no solo en un notebook."
 ---
 
-## El problema
+## El encargo
 
-El cliente quería un bot Scrapy que visitara miles de sitios web de un sector y extrajera los datos que importan, es decir, la página «sobre nosotros» de la empresa, su dirección, noticias y, sobre todo, información sobre sus empleados. Cada uno de esos sitios tenía una estructura HTML distinta, así que escribir reglas XPath por sitio nunca iba a funcionar a esa escala. Una larga lista de selectores frágiles se rompería tan rápido como se escribiera.
+El cliente quería un bot Scrapy que visitara miles de sitios web de un sector y extrajera los datos que importan, es decir, la página «sobre nosotros» de la empresa, su dirección, noticias y, sobre todo, información sobre sus empleados.
+
+## Lo que tenía que averiguar
+
+- **¿Qué hay que sacar de cada sitio?** Cuatro tipos de datos por empresa: la página «sobre nosotros», la dirección, las noticias y la información de empleados, que era la que más importaba.
+- **¿Cuánto se parecen los sitios?** Nada, porque cada uno tenía una estructura HTML distinta.
+- **¿Dónde se hace la extracción?** En producción detrás del crawler y no solo en un notebook, así que el modelo tenía que estar desplegado y listo para invocarlo.
+
+## Dónde estaba el problema de verdad
+
+Lo obvio para extraer datos de un sitio es escribirle reglas XPath, pero con miles de sitios, cada uno con su estructura, eso son miles de selectores frágiles que se rompen tan rápido como se escriben. Así que el problema de verdad no era descargar páginas, algo que Scrapy hace bien, sino decidir qué etiqueta contiene cada campo en una página que nadie ha visto antes. Eso es un patrón que se aprende y no una regla que se escribe, y por eso lo convertí en un modelo de deep learning.
 
 ## Qué construí
 
@@ -21,8 +31,10 @@ El cliente quería un bot Scrapy que visitara miles de sitios web de un sector y
 - Un conjunto de entrenamiento etiquetado para el modelo, construido con algo de ayuda, que cubre los campos objetivo en muchas estructuras de página diferentes.
 - Despliegue del modelo entrenado en la nube, para que el crawler lo invoque en producción y no solo en un notebook.
 
-## Cómo se entregó
+## Cómo se puso en marcha
 
 El modelo corre en la nube y el bot Scrapy lo invoca en su paso de extracción, así que el rastreo y la detección de etiquetas quedan separados. Scrapy descarga, el modelo decide qué etiquetas importan y el spider extrae.
 
-El LSTM funcionó bien para la tarea, y un único modelo aprendido sustituyó lo que habrían sido miles de reglas XPath escritas a mano. Un problema de scraping que no escalaba pasó a ser uno que sí lo hace.
+## Cómo se mide el éxito
+
+El LSTM funcionó bien para la tarea, y la medida que importaba era el mantenimiento, porque un único modelo aprendido sustituyó lo que habrían sido miles de reglas XPath escritas a mano. Un problema de scraping que no escalaba pasó a ser uno que sí lo hace.

@@ -4,7 +4,7 @@ date: '2021-04-19'
 lastmod: 2026-10-29
 cover: /images/portfolio/cv-iot.jpg
 coverAlt: "Stock illustration of a white humanoid robot beside a network of blue IoT and industry icons"
-summary: "Driver-fatigue detection for a private client that runs on the device itself, with a camera watching the driver. An ONNX face detector and a landmark model feed an XGBoost classifier that reads head position over 3 to 5 seconds, while yawn and closed-eye rules add a second alarm. It runs in Docker on Raspberry Pi 4 and Jetson Nano."
+summary: "A private client wanted a camera that spots a drowsy driver and sounds an alarm inside the vehicle, with no server and on a board as small as a Raspberry Pi 4. Fatigue shows over seconds, not in one frame, so an XGBoost classifier reads 3 to 5 seconds of head position from ONNX face and landmark models, with yawn and closed-eye rules as a second alarm."
 description: "Driver fatigue detection on the edge: ONNX face and landmark detection, XGBoost over FFT/FFV features, rule-based yawn and eye alarms, Docker on Raspberry Pi 4 and Jetson Nano."
 categories:
   - computer-vision
@@ -34,21 +34,35 @@ outcomes:
 featured: false
 ---
 
-## The problem
+## The ask
 
-A drowsy driver is a safety risk, and the warning has to come from inside the vehicle, in real time and with no connection to a server. The client wanted a system that watches the driver through a camera, decides whether they are fatigued and sounds an alarm. It also had to run on an IoT board such as a Raspberry Pi 4, which ruled out heavy models from the start.
+A drowsy driver is a safety risk, so the client wanted a system that watches the driver through a camera, decides whether they are fatigued and sounds an alarm, in real time and from inside the vehicle with no connection to a server.
+
+## What I needed to find out
+
+- **Where does it have to run?** On an IoT board such as a Raspberry Pi 4, which ruled out heavy models from the start.
+- **What should and should not raise the alarm?** A driver who keeps their head down should trigger it, while one who looks around at traffic should not.
+- **Where does the training data come from?** There was none to start with, so we labelled our own with a simple webcam.
+
+## Finding the real problem
+
+The obvious design judges each frame on its own, but a single frame cannot tell a tired driver from one who is simply looking around at traffic. Fatigue shows in how the head moves over time, which is why I chose a published method built on facial motion and let the model read roughly the last 3 to 5 seconds of head position. The board then decided the tools, so a light ONNX detector and a gradient-boosted classifier do the work instead of a heavy model.
 
 ## What I built
 
 - A research phase that chose a published method as the basis: [A Fatigue Driving Detection Algorithm Based on Facial Motion Information Entropy](https://www.researchgate.net/publication/342193728_A_Fatigue_Driving_Detection_Algorithm_Based_on_Facial_Motion_Information_Entropy).
 - Face detection on the video stream with ONNX, then facial-landmark detection.
-- The FFT and FFV features described in the paper, with an XGBoost model trained on the current value plus the ten previous values of each. We labelled the data ourselves with a simple webcam.
-- A decision that takes time into account, because the model reads head position over roughly the last 3 to 5 seconds. A driver who keeps their head down triggers the alarm, while one who looks around at traffic does not.
-- Separate rule-based detectors that also raise the alarm on yawning or closed eyes.
+- The FFT and FFV features described in the paper, with an XGBoost model trained on the current value plus the ten previous values of each, using the data we labelled with the webcam.
+- A decision that takes time into account, because the model reads head position over roughly the last 3 to 5 seconds, so a driver who keeps their head down triggers the alarm and one who looks around at traffic does not.
+- Separate rule-based detectors that also raise the alarm on yawning or closed eyes, as a safety net on top of the model.
 - Everything dockerised and deployed to Jetson Nano and Raspberry Pi 4 devices.
 
-## How it was delivered
+## How it was rolled out
 
 Edge deployment was the hard constraint from day one, so the pipeline is packaged as a Docker image and one build deploys to either board. A light ONNX detector and a gradient-boosted classifier keep inference within the limits of that hardware.
 
 It was one of the most complex projects I have delivered end to end, from paper to edge deployment.
+
+## How success is measured
+
+Success is judged by how the alarm behaves in the vehicle: it has to fire when the driver keeps their head down, yawns or closes their eyes, stay quiet when they look around at traffic, and do all of it on the board without a server.

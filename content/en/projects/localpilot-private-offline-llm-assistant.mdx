@@ -5,7 +5,7 @@ lastmod: 2026-12-08
 cover: /images/portfolio/localpilot-cover.jpg
 coverVideo: /videos/covers/localpilot-window.mp4
 coverAlt: "LocalPilot cover, a generated photo of a laptop on a maintenance workbench in a bright factory with a hard hat, a binder and a wrench; the laptop shows the real LocalPilot screen where the question about fault F12 on the conveyor is answered with a source number and the line Cites CV-200 Belt Conveyor, p. 5. Text: Offline LLM, RAG. LocalPilot. A private assistant that answers from your manuals and cites the page. Qwen2.5 1.5B on a laptop CPU. 27 of 30 cite the right page. 6 of 6 unknowns: not found"
-summary: "LocalPilot is a maintenance assistant that runs entirely on the local machine, so manuals never leave the site. A 1.5B model on a laptop CPU writes the answer, and a grammar forces every statement to cite its manual page. In a 36-question test with no network, 27 of 30 answers cited the right page, against 3 of 30 without it."
+summary: "Maintenance teams need answers from confidential manuals on sites where cloud chatbots are not an option. A 1.5B model on a laptop CPU ignored requests to cite, and a bigger one would not fit, so a grammar now forces every statement to end with its manual page. In a 36-question test with no network, 27 of 30 answers cited the right page, against 3 of 30 before."
 description: "Offline RAG assistant on a local LLM: Qwen2.5 1.5B Q4_K_M on llama.cpp, bge-small retrieval, grammar-forced citations, not-found answers, confirmed work orders, FastAPI and React."
 categories:
   - ai-agents
@@ -44,9 +44,21 @@ featured: true
 order: 15
 ---
 
-## The problem
 
-Maintenance knowledge lives in PDF manuals that nobody has time to search, and a cloud chatbot is not an option on many sites because the documents are confidential and the network is restricted. An assistant that invents a torque value or a lockout step is worse than none, so the useful version runs on the machine already there, shows where every statement comes from and admits when the manuals have no answer.
+## The ask
+
+Maintenance knowledge lives in PDF manuals that nobody has time to search, so technicians need an assistant that answers from those manuals on sites where a cloud chatbot is not an option.
+
+## What I needed to find out
+
+- **Can the manuals leave the site?** No, the documents are confidential and the network is restricted, so the assistant has to run on the machine already there.
+- **What is worse than no answer?** An invented torque value or lockout step, so the assistant must admit when the manuals have no answer.
+- **How does a technician know an answer is right?** Every statement has to show the manual page it comes from.
+- **Who saves a work order?** A person, so nothing is stored until someone confirms it.
+
+## Finding the real problem
+
+The first version answered well but rarely showed its source, because a model this small ignores a request to cite and pointed to the right page in only 3 of 30 answers. A larger model would cite on its own, but it would not fit a laptop CPU in 2.6 GB, so the fix had to be control rather than size. I made the citation a rule enforced by a grammar, which took citations to 27 of 30, and when retrieval finds nothing good enough the model is not called at all.
 
 ## What I built
 
@@ -83,14 +95,18 @@ Measured on the development machine: Intel Core i5-1038NG7, 4 threads, Docker wi
 | Generation speed with the citation grammar | 7.9 tokens/s (14.6 without it) |
 | Peak memory with the model loaded | 2.6 GB |
 
-## The trade-off I chose
+## Risks and trade-offs
 
 The grammar roughly halves the generation speed, from 14.6 to 7.9 tokens per second, because each token is checked against the allowed continuations. Answers are short, so the median answer time did not change, and a technician gets more from an answer that can be checked than from a faster one that might be made up. A larger model would cite on its own, but it would not fit a laptop CPU in 2.6 GB.
 
-## Limits, stated plainly
+The limits of these numbers:
 
 - The three equipment manuals in the test were written for this project, and their products do not exist. They cover a belt conveyor, a forklift battery charging station and a rotary screw air compressor, and the project's own deployment guides and model cards are indexed alongside them.
 - Thirty questions is a small set.
 - The timings come from a laptop with desktop applications running, so they vary, and the same prompt took between 16.8 s and 30.7 s to process in the model-only run.
 - The screenshots above were captured while the machine was short of memory, so their live timings are slower than the evaluation median.
 - A 1.5B model at Q4 can still misread a table or merge two facts, which is why every statement points to the page to check.
+
+## How success is measured
+
+Every change is scored on the same fixed question set in a container with no network, so a better number cannot come from a lucky prompt or from the cloud. Retrieval hits and the timings shown with each answer are the early signals, while what a technician feels is an answer that cites the right page and a plain not-found when the manuals are silent.

@@ -1,7 +1,7 @@
 ---
 title: "Visualización de datos animada (gráficos de carrera en D3.js)"
 coverAlt: "Fotograma de un gráfico de barras horizontales con los 20 dominios con mayor exposición diaria"
-summary: "Una animación bar chart race e informes, hechos de principio a fin sobre un ETL con pandas y SQLAlchemy que lee las bases de datos del cliente. Hice un prototipo en Plotly Dash y lo reconstruí en D3.js con animación JavaScript a medida para ganar fluidez y control de estilo, y un pipeline con FFmpeg la exporta a vídeo y componentes web integrables."
+summary: "Alen Kojadinovic necesitaba un gráfico de carrera animado e informes a partir de sus propias bases de datos relacionales, fluido, con estilo preciso y para compartir como vídeo o en la web. Un prototipo en Plotly Dash mostró que el límite era la herramienta y no los datos, así que reconstruí el gráfico en D3.js con animación a medida sobre un ETL con pandas y SQLAlchemy, y un pipeline con FFmpeg lo exporta a vídeo y componentes web integrables."
 description: "Visualización animada bar chart race: ETL con pandas y SQLAlchemy desde bases de datos relacionales, prototipo en Plotly Dash, animación en D3.js y exportación con FFmpeg a vídeo."
 outcomes:
   - "Motor del gráfico de carrera: prototipo en Plotly Dash → D3.js con animación a medida. Mejores tasas de fotogramas y fidelidad total al diseño."
@@ -10,15 +10,25 @@ outcomes:
   - "Los informes combinan gráficos estáticos y secuencias animadas sobre una cadena de herramientas documentada y reproducible."
 ---
 
-## El problema
+## El encargo
 
-El cliente necesitaba una animación dinámica de tipo gráfico de carrera e informes completos a partir de datos que vivían en sus propias bases de datos relacionales. El gráfico tenía que ser de alta fidelidad, con movimiento fluido y estilo preciso, y la salida debía poder compartirse como vídeo o integrarse en la web. Por eso el trabajo mezclaba datos en Python, acceso a bases de datos y animación en el frontend.
+El cliente necesitaba una animación dinámica de tipo gráfico de carrera e informes completos a partir de datos que vivían en sus propias bases de datos relacionales, con una salida que pudiera compartirse como vídeo o integrarse en la web.
+
+## Lo que tenía que averiguar
+
+- **¿De dónde salen los datos?** De las propias bases de datos relacionales del cliente, así que el gráfico necesitaba una capa ETL de verdad y no un fichero preparado a mano, y el trabajo mezclaba datos en Python, acceso a bases de datos y animación en el frontend.
+- **¿Qué significa aquí alta fidelidad?** Movimiento fluido y estilo preciso, lo que convertía la tasa de fotogramas y el control del diseño en las pruebas que tenía que superar cualquier herramienta de gráficos.
+- **¿Dónde lo va a ver la gente?** Como vídeo compartido y en la web, así que un solo pipeline de exportación tenía que producir los dos formatos.
+
+## Dónde estaba el problema de verdad
+
+Empecé con un prototipo del gráfico de carrera en Plotly Dash y lo usé para medir rendimiento y calidad visual. No logró la fluidez ni el control de estilo requeridos, lo que significaba que el límite estaba en la herramienta de gráficos y no en los datos, así que el gráfico definitivo pasó a D3.js con animación JavaScript a medida, que dio mejores tasas de fotogramas y fidelidad total al diseño.
 
 ## Qué construí
 
 - Un pipeline de datos en Python con pandas y SQLAlchemy que extrae, transforma y carga los conjuntos de datos específicos del dominio desde las bases de datos del cliente.
 - Un primer prototipo del gráfico de carrera en Plotly Dash, usado para medir rendimiento y calidad visual.
-- El gráfico de carrera definitivo en D3.js con animación JavaScript a medida. El prototipo en Dash no logró la fluidez ni el control de estilo requeridos, mientras que D3 dio mejores tasas de fotogramas y fidelidad total al diseño.
+- El gráfico de carrera definitivo en D3.js con animación JavaScript a medida, elegido después de que el prototipo en Dash se quedara corto.
 - Un flujo de exportación de vídeo con FFmpeg y scripts en Python que convierte la animación en D3 en formatos de vídeo compartibles y componentes web integrables.
 - Informes cuidados que combinan gráficos estáticos y secuencias animadas, con documentación de la cadena de herramientas y código reproducible.
 
@@ -26,4 +36,6 @@ El cliente necesitaba una animación dinámica de tipo gráfico de carrera e inf
 
 La animación se apoya en una capa ETL de verdad, no en un fichero preparado a mano. SQLAlchemy se conecta a las bases de datos relacionales del cliente y pandas se encarga de la transformación, y los conjuntos resultantes alimentan tanto los gráficos de los informes como los fotogramas del gráfico de carrera.
 
-La decisión sobre las herramientas también formó parte de lo entregado, porque hice el prototipo en Dash y pasé a D3.js cuando Dash se quedó corto.
+## Cómo se mide el éxito
+
+El prototipo en Dash marcó la referencia de rendimiento y calidad visual, y la versión en D3 tenía que superarla en tasa de fotogramas y fidelidad al diseño. Los informes salen de código documentado y reproducible, así que las mismas cifras y la misma animación se pueden volver a generar desde las bases de datos.

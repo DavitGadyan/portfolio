@@ -5,7 +5,7 @@ lastmod: 2026-10-29
 client: Dave Imrem
 cover: /images/portfolio/entity-resolution.jpg
 coverAlt: "Stock 3D render of a magnifying glass picking out one red figure among grey ones"
-summary: "Entity resolution for Dave Imrem, where the goal was to find and remove duplicate records that refer to the same real-world customer, across and within datasets. I benchmarked the JedAI toolkit and rejected it on compute time, then trained the ML-based Python library dedupe on a labelled set. Output analysis confirmed it matched duplicates well enough to adopt."
+summary: "Dave Imrem needed clean customer data, with every real customer counted once across and within his datasets. Hand-written rules miss how one person turns into three rows, and the JedAI toolkit cost too much compute, so I trained dedupe, an ML-based Python library, on labelled matching and non-matching pairs, and an analysis of its output confirmed it found the right duplicates before I recommended it."
 description: "Entity resolution and record deduplication in Python: JedAI benchmarked and rejected on compute cost, ML-based dedupe library trained on a labelled set to merge duplicate records."
 categories:
   - data-science-ml
@@ -32,13 +32,27 @@ outcomes:
 featured: false
 ---
 
-## The problem
+## The ask
 
-Companies record the same customer more than once, because a different spelling, a new email address or a second form submission turns one person into three rows. Entity resolution works out which records refer to the same real-world entity, across datasets and within them, so that duplicates can be removed before any analysis. It matters most in large public-sector and federal datasets in health, transport, finance and law enforcement, but the client's need was the ordinary business version, which is clean customer data.
+The client needed clean customer data, which meant finding and removing duplicate records that refer to the same real-world customer, across datasets and within them, before any analysis.
+
+## What I needed to find out
+
+- **How do duplicates appear?** A different spelling, a new email address or a second form submission turns one person into three rows.
+- **What does the tool have to cope with?** The client's own datasets, at a compute cost that stays practical.
+- **How do we know the matches are right?** By analysing the model's output before recommending it.
+
+## Finding the real problem
+
+Entity resolution matters most in large public-sector and federal datasets in health, transport, finance and law enforcement, but the client's need was the ordinary business version, so the question was which tool matches well at a compute cost the client can live with. JedAI, the open-source entity-resolution toolkit, was the obvious first candidate, but its compute time was too high for the client's datasets, and hand-written rules would only catch the variations someone thought of in advance. That pointed to a model that learns from labelled examples which records match.
 
 ## What I built
 
-- An evaluation of JedAI, the open-source entity-resolution toolkit, which I rejected because its compute time was too high for the client's datasets.
+- An evaluation of JedAI, which I rejected because its compute time was too high for the client's datasets.
 - A deduplication pipeline on [dedupe](https://github.com/dedupeio/dedupe), an open-source Python library that uses machine learning to learn which records match.
 - A labelled training set for the library's active-learning loop, so the model learned from real matching and non-matching pairs and not from hand-written rules.
 - An analysis of the model's output, to confirm it found the right duplicates before I recommended it.
+
+## How success is measured
+
+The output analysis was the gate, because the library was recommended only once its matches checked out, and the lasting result for the client is that each customer is counted once in every analysis that follows.

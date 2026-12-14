@@ -5,7 +5,7 @@ lastmod: 2026-12-02
 cover: /images/portfolio/improvtalk-app-cover.jpg
 coverVideo: /videos/covers/improvtalk.mp4
 coverAlt: "ImprovTalk on two phones: the welcome screen with a couple talking on a beach and the home screen with Simulate, Practice, Learn and Solo Drills"
-summary: "ImprovTalk is a voice-first mobile app for charisma and rapport, where you pick a scene, hold one button and talk out loud to a live AI persona. A Charisma Score shows what you said and how you sounded. I designed and built it all, from the React Native app and FastAPI back end to the paywall and AI video ads."
+summary: "People who want more charisma need to practise out loud with feedback, but the app had grown five separate features and a drifting look. So I rebuilt it as one session path, from setup to a live AI voice call, a Charisma Score and history, on a design system the CI enforces, and built it all, from React Native and FastAPI to the paywall and AI video ads."
 description: "ImprovTalk, a voice-first React Native app: talk out loud to a live AI persona and get a Charisma Score measured from your voice. Design system, FastAPI, paywall and AI video ads."
 categories:
   - fullstack-uiux
@@ -58,9 +58,21 @@ featured: true
 order: 3
 ---
 
-## The problem
 
-Charisma is a set of trainable behaviours, such as listening and building on what the other person said, and because real conversations have no script the only honest way to practise it is out loud, with feedback. The app itself had two problems to solve first. Practice, Simulate, Learn, History and Custom Practice had grown as five separate features, while users want one path from setup to score, and the visual language had drifted into a navy theme, six iOS system colours on the Home tiles, hand-typed reds and a brand gradient on every button.
+## The ask
+
+Charisma is a set of trainable behaviours, such as listening and building on what the other person said, and because real conversations have no script, the people who want it need a way to practise out loud and get feedback.
+
+## What I needed to find out
+
+- **What does a user want from a session?** One path from setup to score, not a list of features to choose from.
+- **How does a user know how they did?** A Charisma Score that shows what worked and how they sounded, with pace, pauses, intonation and fillers measured from their own voice.
+- **What happens to their voice?** Recordings are used only to score sessions, and the app does not access contacts, photos or location.
+- **Where can the speech models run?** The voice features ran on hosted APIs, and I wanted to know which open models could keep more audio on the user's phone and cut the cost of each session.
+
+## Finding the real problem
+
+The app did not lack features. Practice, Simulate, Learn, History and Custom Practice had grown as five separate features, and the visual language had drifted into a navy theme, six iOS system colours on the Home tiles, hand-typed reds and a brand gradient on every button. So the fix was structure rather than more screens, one journey through four surfaces and a palette the build will not let anyone leave, and the gradient became the signature on Hold-to-speak and the intro instead of a button style.
 
 ## What I built
 
@@ -133,7 +145,7 @@ The clip closes on Stats, which has Practice, Real and Analyze tabs, a leaderboa
 
 ![The design system: five colours, one accent, four data colours, Satoshi and the Material Symbols subset](/images/portfolio/improvtalk-design-system.jpg)
 
-## How it was delivered
+## How it was rolled out
 
 The app is React Native with Expo on the New Architecture, for iOS and Android, with FastAPI, Postgres and Redis behind it. The live persona uses OpenAI real-time voice over WebRTC, and a Playwright-based profile reader serves Custom Practice. Plans run on Apple In-App Purchase and Stripe, while Prometheus and Grafana do the monitoring.
 
@@ -188,7 +200,6 @@ The voices scored 3.19 to 3.40 on DNSMOS overall quality.
 
 On identical DTLN weights, LiteRT and ONNX Runtime gave the same quality in FP32 (PESQ 2.039, SI-SDR 12.46 dB), while LiteRT INT8 cost 3.4% of PESQ. Still to come are the 50-clip noise run, the language-model sweep, and phone and Snapdragon NPU runs.
 
-
 ## Marketing: generative AI video ads
 
 The same toolchain markets the app. A pipeline on the Higgsfield API turns one brief into tailored variants for Instagram, Meta, TikTok and YouTube, with Claude driving the prompts and the creative direction for each customer segment and platform. I ran the same brief through Seedance and Kling 2.6 Pro, so the difference is visible before a campaign commits to one model. Both outputs are below, and the pipeline code is on GitHub.
@@ -200,3 +211,7 @@ Seedance:
 Kling 2.6 Pro:
 
 <YouTube id="dzK5pUgSMo0" />
+
+## How success is measured
+
+For the user, progress is tracked in the app itself, where every session feeds the Charisma Score, and Stats shows the trend against the previous period. For the build, the CI colour check fails any drift from the tokens, the on-device speech models are compared with the hosted path on the benchmark harness, and Prometheus and Grafana do the monitoring, including the results of the on-device path.

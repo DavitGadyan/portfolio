@@ -5,7 +5,7 @@ lastmod: 2026-10-29
 client: Chris Ambas
 cover: /images/portfolio/avm.jpg
 coverAlt: "Model house and magnifying glass on floor plans with a piggy bank behind"
-summary: "An automated valuation model for the Australian property market, plus a broker-style evaluation bot, for a private client. I collected listings through the Domain.com.au API and by scraping real-estate sites, and the XGBoost model I trained in Python reached around 84% R² and beat the other algorithms tested. I then prototyped the client's profit-maximising evaluation logic."
+summary: "The client wanted an Australian property price model and a bot that evaluates deals like an experienced broker. Neither could start until the property data existed, so I first collected listings through the Domain.com.au API and by scraping, then trained an XGBoost model in Python that reached around 84% R² and beat the other algorithms tested, and prototyped the client's profit-maximising evaluation logic."
 description: "Automated valuation model for Australian property: Domain.com.au API and web-scraped listings, XGBoost in Python at around 84% R², plus an alpha broker evaluation bot."
 categories:
   - data-science-ml
@@ -32,9 +32,15 @@ outcomes:
 featured: false
 ---
 
-## The problem
+## The ask
 
-The client wanted two things for the Australian real-estate market. The first was a model that predicts a property's price as closely as possible, and the second was a bot that evaluates a property the way an experienced broker would, to find the deal with the highest profit. Neither existed, and both depended on property data that first had to be collected.
+The client wanted two things for the Australian real-estate market, a model that predicts a property's price as closely as possible and a bot that evaluates a property the way an experienced broker would, to find the deal with the highest profit.
+
+## What I needed to find out
+
+- **Is the data there?** Not yet, since neither tool existed and both depended on property data that first had to be collected.
+- **What counts as success for the price model?** R², which I set as the target metric, with the model compared against other algorithms on the same data.
+- **Whose logic does the broker bot follow?** The client's, since he described how a broker assesses a property for maximum profit.
 
 ## What I built
 
@@ -43,6 +49,10 @@ The client wanted two things for the Australian real-estate market. The first wa
 - An XGBoost regression model, which I compared with other algorithms on the same data and which outperformed them.
 - A prototype of the broker evaluation algorithm, built from the client's description of how a broker assesses a property for maximum profit.
 
-## How it was delivered
+## How it was rolled out
 
 Stage one was the valuation model, where my target metric was R² and the final XGBoost model reached around 84%, a strong result for this use case. Stage two was the broker bot, for which the client shared the evaluation logic and I built the prototype and started testing. The alpha has all the features implemented, but it still needs enough data to cover every combination of inputs the algorithm can ask for.
+
+## How success is measured
+
+The valuation model is judged on R² and against the other algorithms tested on the same data, while the broker bot's readiness is measured by data coverage, meaning how many of the input combinations the algorithm can ask for have enough data behind them.

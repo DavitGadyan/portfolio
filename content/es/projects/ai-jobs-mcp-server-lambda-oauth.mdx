@@ -1,7 +1,7 @@
 ---
 title: "AI Jobs MCP: servidor MCP remoto con Google OAuth en AWS Lambda"
 coverAlt: "Portada de AI Jobs MCP: el título Remote MCP Server y la línea Google OAuth, AWS Lambda, Live Data sobre un fondo azul oscuro, con un cubo de cristal con el símbolo lambda unido a tres fichas de empleo y un escudo con una cerradura"
-summary: "Un servidor MCP remoto en producción con el que Claude, Cursor y otros clientes MCP buscan ofertas de empleo en IA en tiempo real, guardadas en Supabase. Los usuarios entran con Google y solo pueden leer, con un límite de 2 llamadas por minuto por IP. Funciona en AWS Lambda, se despliega con un comando y cuesta céntimos al mes."
+summary: "Quería mis ofertas de empleo en IA en tiempo real dentro de Claude y Cursor, y eso pide un servidor MCP remoto que resuelva quién se conecta, qué puede hacer y cuánto cuesta mantenerlo. Google no deja que los clientes MCP se registren solos, así que el servidor hace de proxy OAuth, todas las herramientas son de solo lectura con 2 llamadas por minuto por IP y funciona en AWS Lambda por céntimos al mes."
 description: "Servidor MCP remoto para ofertas de empleo en IA: inicio de sesión con Google OAuth, herramientas de solo lectura, límite por IP y AWS Lambda con DynamoDB, desplegado con SAM."
 outcomes:
   - "5 herramientas de solo lectura dan a Claude, Cursor o cualquier cliente MCP ofertas en tiempo real de Supabase, pedidas en lenguaje natural."
@@ -11,9 +11,21 @@ outcomes:
   - "El inicio de sesión de Google pide solo 2 scopes, openid y email. Entra cualquier cuenta verificada y la app de Google no necesita revisión."
 ---
 
-## El problema
+## El encargo
 
-Las ofertas de empleo solo sirven si se pueden consultar donde ya se trabaja, y un servidor MCP las lleva a Claude o Cursor. Pero un servidor remoto tiene que resolver tres cosas que una demo local se salta: quién puede conectarse, qué puede hacer y cuánto cuesta mantenerlo. AI Jobs MCP responde con inicio de sesión de Google, herramientas de solo lectura con límite de uso y un despliegue sin servidores que en reposo casi no cuesta nada. Es un proyecto personal construido sobre mis propios datos de ofertas.
+Las ofertas de empleo solo sirven si se pueden consultar donde ya se trabaja, así que AI Jobs MCP, un proyecto personal construido sobre mis propios datos de ofertas, las lleva a Claude o Cursor mediante un servidor MCP remoto.
+
+## Lo que tenía que averiguar
+
+Un servidor remoto tiene que resolver tres cosas que una demo local se salta.
+
+- **¿Quién puede conectarse?** Cualquiera con un correo de Google verificado, mediante el inicio de sesión de Google con solo los scopes `openid` y `email`, así que la app de Google no necesita revisión.
+- **¿Qué puede hacer?** Solo leer, así que cada herramienta está anotada como de solo lectura, del servidor solo salen peticiones GET y cada IP tiene 2 llamadas por minuto.
+- **¿Cuánto cuesta mantenerlo?** Lo menos posible, y por eso el despliegue es sin servidores y en reposo casi no cuesta nada.
+
+## Dónde estaba el problema de verdad
+
+Lo que de verdad pidió diseño fue el inicio de sesión. Lo obvio sería mandar a los clientes MCP directamente a Google, pero los clientes MCP esperan registrarse ellos mismos en el servidor al que se conectan y Google no lo permite, así que el propio servidor tuvo que hacer de proxy OAuth entre ambos. Ese intercambio además tiene que sobrevivir a los arranques en frío y compartirse entre instancias de Lambda, y por eso su estado va cifrado con Fernet y guardado en DynamoDB, junto a los contadores del límite de uso, que necesitan lo mismo.
 
 ## El producto en uso
 
@@ -31,7 +43,7 @@ Las ofertas de empleo solo sirven si se pueden consultar donde ya se trabaja, y 
 
 Cada nombre de columna se comprueba contra el esquema real y cada valor va entre comillas, así que la entrada de una herramienta no puede alterar la consulta.
 
-**Inicio de sesión con Google.** Los clientes MCP esperan registrarse ellos mismos en el servidor al que se conectan y, como Google no lo permite, el servidor actúa como proxy OAuth, de modo que los clientes se registran en él y los usuarios inician sesión en Google. Solo se piden los scopes `openid` y `email`, así que la app de Google no necesita revisión y cualquier cuenta con un correo verificado obtiene acceso. En la primera conexión, una página de consentimiento con marca propia pide la aprobación.
+**Inicio de sesión con Google.** El servidor actúa como proxy OAuth, de modo que los clientes se registran en él y los usuarios inician sesión en Google. Solo se piden los scopes `openid` y `email`, así que la app de Google no necesita revisión y cualquier cuenta con un correo verificado obtiene acceso. En la primera conexión, una página de consentimiento con marca propia pide la aprobación.
 
 ![Página de consentimiento de AI Jobs en el navegador: la aplicación AI Jobs demo pide acceso al servidor MCP AI Jobs, con la dirección de retorno, los botones Allow Access y Deny y una nota de que el acceso es de solo lectura](/images/portfolio/aijobs-consent.jpg)
 
@@ -54,6 +66,10 @@ Una Function URL sustituye a API Gateway y un paquete zip en Graviton sustituye 
 - **Los secretos se quedan en el servidor.** La clave de Supabase, el secreto del cliente de Google y la clave de firma de tokens viven en variables de entorno de Lambda y nunca llegan a un cliente.
 - **Alternativas del estándar.** Lambda renombra la cabecera `WWW-Authenticate` en las respuestas 401, así que los clientes encuentran el servidor de autorización a través de `/.well-known/oauth-protected-resource/mcp`, como permite la especificación MCP.
 
-## Despliegue y tests
+## Cómo se puso en marcha
 
 Un script construye los wheels de Linux arm64 con uv, despliega la pila de SAM y al terminar muestra la URL del servidor y la URI de redirección de Google. La pila es una tabla de DynamoDB, un grupo de logs y la función con su Function URL. 24 tests de pytest cubren el cliente de ofertas, las páginas de autenticación y marca y el límite de uso, y ruff se ejecuta en cada edición.
+
+## Cómo se mide el éxito
+
+Aquí el éxito es práctico, porque un cliente inicia sesión, llama a una herramienta y recibe ofertas en tiempo real, mientras que los tests confirman que las herramientas siguen siendo de solo lectura y que el límite de uso se cumple. El coste se comprueba frente a los niveles gratuitos de Lambda y DynamoDB con tráfico personal, y CloudWatch guarda los logs durante 14 días.

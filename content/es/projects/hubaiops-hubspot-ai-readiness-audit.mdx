@@ -1,7 +1,7 @@
 ---
 title: "HubAIOps: auditoría de preparación para IA en HubSpot con Claude"
 coverAlt: "Portada de HubAIOps sobre fondo claro: el título HubAIOps, la frase Una app de auditoría de preparación para IA en HubSpot con planes escritos por Claude, tres puntos (31 comprobaciones en 7 casos de uso de IA, 15 medidas en vivo con un escaneo OAuth de solo lectura, un plan Hacer ahora / Hacer después / Hacer más tarde) junto a dos ventanas con la página de inicio y un informe de preparación"
-summary: "Web de optimización de HubSpot cuya auditoría puntúa un portal en 7 casos de uso de IA con 31 comprobaciones, 15 medidas en vivo con un escaneo OAuth de solo lectura. Claude convierte los hallazgos en un plan Hacer ya / Después / Más adelante en una página compartible, con biblioteca de casos, captación de leads y panel de administración."
+summary: "Una consultora de HubSpot quería una auditoría para que la primera llamada de estrategia empiece con un diagnóstico, porque los agentes Breeze fallan en silencio por campos desordenados, duplicados y huecos de permisos, no por la IA. Así que la app puntúa un portal en 7 casos de uso de IA con 31 comprobaciones, 15 medidas en vivo con un escaneo de solo lectura, y Claude convierte los hallazgos en un plan Hacer ya / Después / Más adelante."
 description: "Auditoría de preparación para IA en HubSpot: 31 comprobaciones en 7 casos de uso, escaneo OAuth de solo lectura y un plan priorizado escrito por Claude. Next.js y TypeScript."
 outcomes:
   - "15 de 31 comprobaciones medidas en vivo con un escaneo de solo lectura de HubSpot, como contactos duplicados y etapas del ciclo de vida ausentes."
@@ -11,9 +11,20 @@ outcomes:
   - "25 casos, filtrables de 4 formas, cada uno con la puntuación de preparación para IA antes y después."
 ---
 
-## El problema
+## El encargo
 
-Los agentes de IA Breeze de HubSpot no fallan de forma visible. Siguen dando respuestas seguras con campos desordenados, registros duplicados, etapas del ciclo de vida obsoletas y huecos de permisos. Una consultora de HubSpot quería una puerta de entrada creíble y preparada para la IA en lugar de un folleto, y una auditoría que mida el portal para que la primera llamada de estrategia empiece con un diagnóstico.
+Una consultora de HubSpot quería una puerta de entrada creíble y preparada para la IA en lugar de un folleto, y una auditoría que mida el portal para que la primera llamada de estrategia empiece con un diagnóstico.
+
+## Lo que tenía que averiguar
+
+- **¿Qué tiene que juzgar la auditoría?** La preparación para cada caso de uso de IA, desde los cimientos de datos y los permisos hasta los tres agentes Breeze y la gobernanza, porque un portal puede estar listo para uno y no para otro.
+- **¿Qué se puede medir en lugar de preguntar?** No todo, así que 15 de las 31 comprobaciones se hacen con una conexión de solo lectura a HubSpot y el resto sale de una autoevaluación en la que «No estoy seguro» cuenta como carencia.
+- **¿Pueden llegar registros de clientes al modelo?** No, así que solo se guardan recuentos y porcentajes, y el token de acceso se cifra y se borra después del escaneo.
+- **¿Quién actúa sobre el resultado?** Cada corrección tiene un responsable, el cliente o el experto, con su primer paso dentro de HubSpot y el riesgo si se hace mal.
+
+## Dónde estaba el problema de verdad
+
+Cuando un agente de IA responde mal, el sospechoso natural es el agente. Pero los agentes de IA Breeze de HubSpot no fallan de forma visible y siguen dando respuestas seguras con campos desordenados, registros duplicados, etapas del ciclo de vida obsoletas y huecos de permisos, así que la causa está antes, en los datos del portal. Por eso la auditoría mide los datos por caso de uso en vez de probar la IA, las puntuaciones salen de comprobaciones ponderadas por gravedad y Claude solo se usa para convertir esos hallazgos en un plan.
 
 ## El producto en uso
 
@@ -63,3 +74,7 @@ Procesa un objeto de HubSpot por petición para respetar los límites de tiempo 
 6. **Medir resultados, no uso.** Nombrar un responsable de IA y revisar cada semana.
 7. **Los workflows van antes que la IA.** Auditar, corregir y documentar la automatización antes de añadir más.
 8. **Las migraciones son el mejor momento para corregir el significado.** Conciliar y deduplicar al migrar.
+
+## Cómo se mide el éxito
+
+La propia auditoría es la medida, una puntuación de preparación de 0 a 100 ponderada por gravedad para cada caso de uso, así que un portal se puede puntuar antes del trabajo y otra vez después, como muestran los casos de estudio. Las lecciones de arriba marcan la regla para después del lanzamiento, que es medir resultados y no uso, con un responsable de IA con nombre y una revisión semanal.

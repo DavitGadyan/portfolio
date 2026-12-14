@@ -78,8 +78,8 @@ export const flow: Flow = {
       id: 'decision', group: 'backend', col: 5, row: 1,
       label: { en: 'Underwriting decision', es: 'Decisión de suscripción' },
       notes: {
-        en: ['Underwriting time went from days to minutes.', 'Onboarding automated end to end for the broker partner One Health.'],
-        es: ['El tiempo de suscripción pasó de días a minutos.', 'Alta automatizada de principio a fin para el bróker asociado One Health.'],
+        en: ['Underwriting time went from days to minutes.', 'Onboarding automated end to end for the partner insurance company.'],
+        es: ['El tiempo de suscripción pasó de días a minutos.', 'Alta automatizada de principio a fin para la aseguradora asociada.'],
       },
     },
     {

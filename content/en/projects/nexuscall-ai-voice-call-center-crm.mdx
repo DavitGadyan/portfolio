@@ -5,7 +5,7 @@ lastmod: 2026-11-26
 cover: /images/portfolio/nexuscall-cover.jpg
 coverVideo: /videos/covers/nexuscall.mp4
 coverAlt: "NexusCall cover: the title NexusCall, AI Call Center & CRM Platform, an OWASP LLM Top 10 Protected badge, a laptop with a live AI call, call-center KPIs and a leads table, a headset on the desk and a glowing AI Gateway shield with a padlock"
-summary: "A multi-tenant call-center platform for agencies, where AI voice agents make and answer calls, qualify leads and book appointments, and the AI drafts email replies that a person approves before they are sent. Every model call passes an AI gateway built against the OWASP Top 10 for LLM applications, and the platform has about 1,400 automated tests."
+summary: "An agency running phone and email outreach for many clients wanted AI voice agents to do that work without the new risks they bring. Trusting the model to refuse was the weak point, so every control runs in code outside it, at one AI gateway built against the OWASP Top 10 for LLM applications, and about 1,400 automated tests check that no client can reach another's data."
 description: "Multi-tenant AI call center: voice agents that call, qualify and book, CRM, call and email campaigns, human-approved AI email, and an AI gateway built against the OWASP LLM Top 10."
 categories:
   - ai-agents
@@ -46,9 +46,20 @@ featured: true
 order: 29
 ---
 
-## The problem
+## The ask
 
-An agency that runs phone and email outreach for many clients needs many people. AI voice agents can do much of that work, but they bring new risks: a caller or an email can try to give the agent orders (prompt injection), an agent can say or send something wrong, one client's data can leak to another and model costs can grow without limit. NexusCall keeps each risk under control with code that runs outside the model, so the controls hold even when the model does what an attacker asks.
+An agency that runs phone and email outreach for many clients needs many people, and AI voice agents can do much of that work, calling, qualifying leads and booking appointments, as long as the new risks they bring stay under control.
+
+## What I needed to find out
+
+- **What can go wrong once an AI agent talks to customers?** A caller or an email can try to give the agent orders (prompt injection), an agent can say or send something wrong, one client's data can leak to another and model costs can grow without limit.
+- **Who uses it and who decides?** Three roles, each with its own web interface: the client workspace, the client admin, who sets models, budget and data limits, and the platform admin at the agency, who sees every workspace.
+- **What does a caller need to be told?** That the agent is an AI, with a request for recording consent where required and a way to reach a person, while outbound campaigns check the do-not-call list again just before each dial.
+- **What must never depend on the model?** Whether a tool runs, whether an email goes out and how much a client spends, so code decides all three.
+
+## Finding the real problem
+
+The obvious defence is a model that refuses bad instructions, but a test that waits for a refusal only shows that the model happened to refuse that time. So the gateway's tests run against a simulated model that deliberately obeys injected instructions, and each one checks what the platform blocked. That set the design, because every control that matters had to be code that runs outside the model, so it holds even when the model does what an attacker asks.
 
 ## The product in use
 
@@ -114,10 +125,16 @@ Adversarial tests also found and fixed three real issues. The Anthropic SDK logg
 - **Reliable events.** Services talk over RabbitMQ with the outbox and inbox pattern, so no event is lost or processed twice. Create, send and book requests take an idempotency key.
 - **Audit.** Sensitive reads and every admin action go to an append-only, hash-chained audit log.
 
-Delivery:
+## Risks and trade-offs
+
+A person stays between the AI and the customer where it counts. Every email draft waits for approval, which costs time but means only the exact approved version can be sent, a call can be handed to a person, and one switch stops every outbound call in a workspace. This is engineering work, not a compliance certification, and calling and email laws need legal review in each country where the platform runs. The screenshots and video use a demo workspace with fictional clients and sample data, and the security events include prompt-injection attacks sent to the live AI gateway during recording.
+
+## How it was rolled out
 
 - A Helm chart with default-deny network policies, restricted pod security, migration jobs and Vault agent injection.
 - Terraform for cluster add-ons, k6 load tests, runbooks and a compliance checklist.
 - About 1,400 automated tests: 1,085 Python tests against real PostgreSQL, RabbitMQ and Redis, and 307 web tests.
 
-The screenshots and video use a demo workspace with fictional clients and sample data, and the security events include prompt-injection attacks sent to the live AI gateway during recording. This is engineering work, not a compliance certification, and calling and email laws need legal review in each country where the platform runs.
+## How success is measured
+
+The tests carry the proof for the controls, with cross-tenant tests for reading, changing, exporting and searching data and adversarial tests against a model that obeys attackers, which is how the three real issues were found. In daily use each workspace dashboard tracks calls, qualified leads, appointments, AI replies and cost over 30 days, analytics follow the call, email, AI-draft and booking funnels, and OpenTelemetry, Prometheus and Grafana watch the platform itself.

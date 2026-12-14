@@ -1,7 +1,7 @@
 ---
 title: "Modelo de valoración automatizada y bot inmobiliario"
 coverAlt: "Casa en miniatura y lupa sobre planos de vivienda con una hucha de cerdito detrás"
-summary: "Un modelo de valoración automatizada para el mercado inmobiliario australiano y un bot de evaluación al estilo de un agente. Recopilé anuncios con la API de Domain.com.au y scraping, y el modelo XGBoost alcanzó en torno al 84 % de R² y superó a los demás algoritmos probados. Después prototipé la lógica de evaluación del cliente para maximizar el beneficio."
+summary: "El cliente quería un modelo de precios inmobiliarios para Australia y un bot que evaluara operaciones como un agente con experiencia. Nada podía empezar hasta tener los datos, así que primero recopilé anuncios con la API de Domain.com.au y scraping, después entrené en Python un modelo XGBoost que alcanzó en torno al 84 % de R² y superó a los demás algoritmos probados, y prototipé la lógica de evaluación del cliente para maximizar el beneficio."
 description: "Modelo de valoración automatizada para inmuebles en Australia: datos de la API de Domain.com.au y web scraping, XGBoost en Python con un 84 % de R² y un bot de evaluación en alfa."
 outcomes:
   - "Precios de inmuebles predichos con un R² en torno al 84 % por un modelo XGBoost."
@@ -10,9 +10,15 @@ outcomes:
   - "La etapa 2, el bot de evaluación del agente, es una alfa con todas las funciones. Lo pendiente es cobertura de datos, no código."
 ---
 
-## El problema
+## El encargo
 
-El cliente quería dos cosas para el mercado inmobiliario australiano. La primera era un modelo que prediga el precio de un inmueble con la mayor precisión posible, y la segunda, un bot que evalúe una propiedad como lo haría un agente inmobiliario con experiencia, para encontrar la operación con mayor beneficio. Ninguna de las dos existía, y ambas dependían de datos inmobiliarios que primero había que recopilar.
+El cliente quería dos cosas para el mercado inmobiliario australiano, un modelo que prediga el precio de un inmueble con la mayor precisión posible y un bot que evalúe una propiedad como lo haría un agente inmobiliario con experiencia, para encontrar la operación con mayor beneficio.
+
+## Lo que tenía que averiguar
+
+- **¿Están los datos?** Todavía no, porque ninguna de las dos herramientas existía y ambas dependían de datos inmobiliarios que primero había que recopilar.
+- **¿Qué es un éxito para el modelo de precios?** El R², que fijé como métrica objetivo, comparando el modelo con otros algoritmos sobre los mismos datos.
+- **¿Qué lógica sigue el bot del agente?** La del cliente, que describió cómo valora un agente un inmueble para obtener el máximo beneficio.
 
 ## Qué construí
 
@@ -21,6 +27,10 @@ El cliente quería dos cosas para el mercado inmobiliario australiano. La primer
 - Un modelo de regresión XGBoost, que comparé con otros algoritmos sobre los mismos datos y que los superó.
 - Un prototipo del algoritmo de evaluación del agente, hecho a partir de la descripción del cliente de cómo un agente valora un inmueble para obtener el máximo beneficio.
 
-## Cómo se entregó
+## Cómo se puso en marcha
 
 La primera etapa fue el modelo de valoración, donde mi métrica objetivo era el R² y el modelo XGBoost final alcanzó en torno al 84 %, un resultado sólido para este caso de uso. La segunda etapa fue el bot del agente, para el que el cliente compartió la lógica de evaluación y yo construí el prototipo y empecé a probarlo. La versión alfa tiene todas las funciones implementadas, pero todavía necesita datos suficientes para cubrir todas las combinaciones de entradas que el algoritmo puede pedir.
+
+## Cómo se mide el éxito
+
+El modelo de valoración se juzga por su R² y frente a los demás algoritmos probados sobre los mismos datos, mientras que lo listo que está el bot del agente se mide por la cobertura de datos, es decir, cuántas de las combinaciones de entradas que puede pedir el algoritmo tienen datos suficientes detrás.

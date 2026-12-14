@@ -4,7 +4,7 @@ date: 2026-10-23
 lastmod: 2026-10-31
 cover: /images/portfolio/ai-voice-receptionist-cover.jpg
 coverAlt: "Receptra: a smiling receptionist wearing a headset next to the tagline AI receptionist that never misses a call"
-summary: "Receptra is a multi-tenant AI voice receptionist for small businesses such as trades, clinics, salons and law firms. It answers every call in a natural voice, books against a live calendar, triages emergencies and hands over to a human when needed, then texts both sides a summary. A new business goes live in about an hour, without new code."
+summary: "Small businesses lose jobs every time a call hits voicemail, and dozens of AI voice receptionist briefs ask for the same fix. So instead of one bot per client I built Receptra, a multi-tenant receptionist where each business is configuration, not code. It answers 24/7, books against a live calendar, triages emergencies, and a new business goes live in about an hour."
 description: "Receptra: multi-tenant AI voice receptionist SaaS. Answers calls, books appointments, triages emergencies and texts summaries. FastAPI, Next.js 15, OpenAI, Vapi, Twilio."
 categories:
   - ai-agents
@@ -53,9 +53,20 @@ featured: true
 order: 17
 ---
 
-## The problem
+## The ask
 
-Small businesses lose jobs whenever a call hits voicemail, because the plumber is under a sink, the clinic is with a patient or the agency has closed. Dozens of "AI voice receptionist" briefs share the same shape, so instead of one bot per client I built a generic, multi-tenant product where each business is configuration, not code.
+A small business wants every call answered, because it loses jobs whenever a call hits voicemail, while the plumber is under a sink, the clinic is with a patient or the agency has closed.
+
+## What I needed to find out
+
+- **What must the receptionist never get wrong?** Bookings and emergencies, so it only says "confirmed" once the booking succeeds and triages emergencies with a per-business safety script.
+- **When does it answer?** 24/7, as overflow or after hours, with an AI and recording disclosure, and it hands over to a person with a warm transfer or a callback task when needed.
+- **How fast can a new business be live?** In about an hour, starting from the price list or policy PDF it already has, with every field approved by the business.
+- **Where do the results go?** Out as a summary by SMS, WhatsApp or email, and into Make, n8n or a CRM through HMAC-signed webhooks.
+
+## Finding the real problem
+
+Dozens of "AI voice receptionist" briefs share the same shape, so building one bot per client would have meant solving the same problem again and again. What differs between a plumber, a clinic and a law firm is their services, prices, policies and safety script, not the call logic, so I built a generic, multi-tenant product where each business is configuration, not code.
 
 ## What I built
 
@@ -67,7 +78,7 @@ Small businesses lose jobs whenever a call hits voicemail, because the plumber i
 - Each call ends with a transcript, a two-sentence summary, extracted fields and an outcome. A summary goes out by SMS, WhatsApp or email, and HMAC-signed webhooks feed Make, n8n or a CRM.
 - A dashboard covers activity, contacts, call flow, knowledge from PDF import, a test-call simulator, numbers, analytics, billing and settings, in a liquid-glass design with a 3D receptionist hero.
 
-## How it was delivered
+## How it was rolled out
 
 Caller → Twilio or Vapi number → Vapi (speech-to-text, LLM, text-to-speech, barge-in).
 
@@ -82,3 +93,7 @@ The backend answers Vapi's assistant request with a per-call assistant built fro
 **An improvement loop with human approval.** Every call records the profile version it ran on and ends with an outcome, so each result traces back to the configuration that produced it. Changes go through the same field-by-field approval, and the test scenarios can be replayed in the simulator. This is the RLHF pattern of human feedback and checked updates, applied to configuration without retraining any model.
 
 Seven demo tenants run on one deployment: plumbing, clinic, med spa, salon, law firm, estate agent and event hire. A real phone number is attached by pointing Vapi's server URL at the backend. The project's blended estimate puts the running cost at roughly $30 a month for 200 call minutes plus 300 SMS, and a self-hosted pipeline with Pipecat or LiveKit, Deepgram and Cartesia is the path to roughly halve it. Code is on GitHub.
+
+## How success is measured
+
+Every call records the profile version it ran on and ends with an outcome, so a change in results can be traced back to the configuration that caused it. The early check is the backend tests and the scenarios replayed in the simulator before a change reaches the line, while what a business owner feels is calls answered instead of voicemail and bookings in the calendar.

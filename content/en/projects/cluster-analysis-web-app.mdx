@@ -5,7 +5,7 @@ lastmod: 2026-10-29
 client: Reuben Vandeventer
 cover: /images/portfolio/input-section-clust-app-black.jpg
 coverAlt: "Clustering web app: uploaded CSV, D3 force-directed graph with coloured clusters and histogram legend"
-summary: "A no-code clustering workbench built for Reuben Vandeventer and owned by SecondSight. Analysts upload a CSV or XLSX file, pick a record column and three dimensions, and run DBSCAN, MeanShift or MST. They then explore the result as an interactive D3 graph and export cluster IDs to Excel. It was deployed on Heroku."
+summary: "The client wanted analysts who understand clustering but not Python to cluster their own data, so this no-code workbench, built for Reuben Vandeventer and owned by SecondSight, takes a CSV or XLSX file, a record column and three dimensions. It runs DBSCAN, MeanShift or MST with the hyperparameters set in the UI, shows the result as an interactive D3 graph and exports cluster IDs to Excel, all on Heroku."
 description: "Self-serve clustering web app: CSV/XLSX upload, DBSCAN, MeanShift and MST in Python, interactive D3 force-directed graph, Excel export, deployed on Heroku."
 categories:
   - data-science-ml
@@ -40,9 +40,15 @@ outcomes:
 featured: false
 ---
 
-## The problem
+## The ask
 
-Clustering is useful to more people than can code it. The client wanted a tool for an analyst who understands clustering techniques but not Python, and who should be able to load a dataset, try several algorithms, see the structure and take the result away in a spreadsheet. It also had to stay flexible enough for ML engineers. The product was built for Reuben Vandeventer and is owned by SecondSight, which holds all rights to it.
+Clustering is useful to more people than can code it, so the client wanted a tool for an analyst who understands clustering techniques but not Python. The product was built for Reuben Vandeventer and is owned by SecondSight, which holds all rights to it.
+
+## What I needed to find out
+
+- **What does the analyst need to do?** Load a dataset, try several algorithms, see the structure and take the result away in a spreadsheet.
+- **Who else uses it?** ML engineers, so it had to stay flexible enough for them, with each algorithm's hyperparameters open in the UI.
+- **Where does it run?** In the browser with no local setup, so the client can share a link and install nothing.
 
 ## What I built
 
@@ -52,6 +58,10 @@ Clustering is useful to more people than can code it. The client wanted a tool f
 - Export of the enriched dataset to CSV or Excel, with new columns that hold cluster IDs and other useful information for downstream analysis.
 - Deployment on Heroku, so the client could use the app from a browser without any local setup.
 
-## How it was delivered
+## How it was rolled out
 
 The whole product runs as a single web app, with upload, normalisation, clustering and graph rendering behind one URL. Heroku kept operations simple for a small team, since there were no servers to manage and the client could share a link. The original Heroku demo has since been retired.
+
+## How success is measured
+
+Success was what an analyst could do alone, going from an uploaded spreadsheet to a graph and an exported file with cluster IDs without writing any Python, and whether the client could share the tool as a link.

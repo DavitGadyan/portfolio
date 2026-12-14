@@ -5,7 +5,7 @@ lastmod: 2026-10-29
 client: Josh Armstrong
 cover: /images/portfolio/product-search.jpg
 coverAlt: "Phone camera labelling sweater, jeans and sneakers beside a list of visually similar products"
-summary: "A visual product-matching service for an e-commerce client, built in Python on Google Cloud. It takes a batch of clothing images and queries the Google Cloud Vision Product Search API against the client's reference product images. It returns an Excel file with the top 10 visually similar products for each input image."
+summary: "An e-commerce client wanted the catalogue products that look most like any photo of a clothing item, without matching by eye. A custom similarity model was more than the job needed, because Google Cloud's Product Search API already does the matching, so I built a Python service around it that takes a whole batch of images and returns the top 10 similar products for each in Excel."
 description: "Python service on Google Cloud that runs batches of clothing images through the Vision Product Search API and returns the top 10 visually similar products per image as an Excel file."
 categories:
   - computer-vision
@@ -32,9 +32,19 @@ outcomes:
 featured: false
 ---
 
-## The problem
+## The ask
 
-The client wanted to find the products in a reference catalogue that look most like any photo of a clothing item. Doing that by eye across a large catalogue is slow, and building and training a custom similarity model from scratch was more than the project needed. Google Cloud's Product Search API already does the heavy lifting, so the job was to put a usable service around it.
+The client wanted to find the products in a reference catalogue that look most like any photo of a clothing item, because doing that by eye across a large catalogue is slow.
+
+## What I needed to find out
+
+- **Does this need its own model?** No, building and training a custom similarity model from scratch was more than the project needed.
+- **How many images go in at once?** A whole batch per run, not a single upload.
+- **How does the client review the matches?** In a spreadsheet, so the results come out as an Excel file.
+
+## Finding the real problem
+
+Visual similarity sounds like a modelling problem, but Google Cloud's Product Search API already does the heavy lifting, so the real job was to put a usable service around it, one that handles batches and hands the client results they can work with.
 
 ## What I built
 

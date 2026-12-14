@@ -1,7 +1,7 @@
 ---
 title: "Mosaic BI: equipo de analistas IA con MoE, RLHF + RLVR y gateway OWASP"
 coverAlt: "Portada de Mosaic BI: las fuentes de datos de la empresa pasan por un escudo luminoso de AI Gateway (política, auditoría, bóveda de secretos, OWASP LLM Top 10) hacia un router Mixture-of-Experts que reparte el trabajo entre expertos de datos, finanzas, marketing, ventas, clientes, estadística y dirección, un panel ejecutivo a la derecha y debajo un bucle de aprendizaje continuo con RLHF y RLVR"
-summary: "Mosaic BI es un departamento de BI con IA: un directivo pregunta por qué caen los ingresos y sus analistas investigan tras un AI Gateway alineado con OWASP Top 10 para aplicaciones LLM. Cada cifra sale de SQL gobernado, cada hallazgo se comprueba con su evidencia y un bucle convierte el feedback humano y esas comprobaciones en datos de entrenamiento."
+summary: "Los directivos quieren saber por qué cayeron los ingresos sin esperar días a un equipo de analistas, pero un chatbot que responde en segundos puede inventar una cifra o filtrar datos de otro cliente. Por eso en Mosaic BI el modelo nunca produce una cifra: siete analistas expertos sacan cada número de SQL gobernado tras un AI Gateway alineado con OWASP, y la caída del −22,96 % de la empresa de ejemplo queda explicada con un residuo de 0,00."
 description: "Equipo de analistas IA para preguntas de negocio: router MoE de 7 expertos, gateway de IA según OWASP, evidencia SQL verificada y bucle RLHF + RLVR con QLoRA, GRPO y DPO."
 outcomes:
   - "Empresa de ejemplo: ingresos netos −22,96 % (3,25 M → 2,51 M) explicados por completo, con un residuo de 0,00."
@@ -11,9 +11,20 @@ outcomes:
   - "Un adaptador nuevo solo se promueve si supera la línea base sin regresión de seguridad. Los primeros entrenamientos en GPU están pendientes."
 ---
 
-## El problema
+## El encargo
 
-Los directivos hacen preguntas como "¿por qué han caído un 18 % los ingresos este trimestre?", y una buena respuesta requiere un analista de datos, uno financiero, gente de marketing y ventas y un estadístico, además de unos días. Un chatbot responde en segundos, pero puede inventar una cifra, ejecutar una consulta que no debe o filtrar datos de un cliente en la respuesta de otro. Mosaic BI da la respuesta rápida con la disciplina del equipo real, porque las cifras solo salen de SQL gobernado, cada hallazgo se comprueba y cada llamada a un modelo pasa por un único gateway de seguridad.
+Los directivos hacen preguntas como "¿por qué han caído un 18 % los ingresos este trimestre?", y quieren la respuesta que daría un equipo de verdad, que hoy requiere un analista de datos, uno financiero, gente de marketing y ventas, un estadístico y unos cuantos días.
+
+## Lo que tenía que averiguar
+
+- **¿Qué es una buena respuesta?** Una en la que cada cifra sale de SQL gobernado y cada hallazgo se puede seguir hasta la evidencia que cita, para que el directivo pueda comprobarla en vez de fiarse.
+- **¿Qué no puede pasar nunca?** Que el sistema invente una cifra, ejecute una consulta que no debe o filtre datos de un cliente en la respuesta de otro, así que cada llamada a un modelo pasa por un único gateway de seguridad.
+- **¿Qué analistas necesita cada pregunta?** Solo los que permiten la pregunta y los datos, de modo que marketing solo interviene si existe una métrica de inversión.
+- **¿Cómo sabe el directivo que la explicación está completa?** El puente de ingresos tiene que cuadrar, con el residuo siempre a la vista y el desglose presentado como una descomposición contable, no como prueba causal.
+
+## Dónde estaba el problema de verdad
+
+Un chatbot ya responde en segundos, así que la velocidad nunca fue lo que les faltaba a los directivos. Lo que faltaba era disciplina, porque una respuesta fluida con una sola cifra inventada es peor que una lenta, y eso significaba que el modelo de lenguaje no debía producir ninguna cifra. Por eso los números salen de SQL y de paquetes de análisis deterministas, el modelo solo los explica y los verificadores descartan cualquier hallazgo cuya cifra no esté en su evidencia. Las ejecuciones grabadas lo demuestran, porque el proveedor determinista sin conexión da las mismas cifras que Claude y solo cambia la redacción.
 
 ## El producto en uso
 
@@ -101,3 +112,7 @@ Hay 351 tests automáticos.
 - 110 tests del pipeline de entrenamiento.
 
 El frontend pasa lint, comprobación de tipos y la build de producción. Las ejecuciones grabadas usaron el proveedor determinista sin conexión, que da las mismas cifras que Claude porque las cifras nunca salen del modelo y solo cambia la redacción. La empresa de ejemplo, Meridian Goods, es sintética, con 18 meses de datos en nueve tablas relacionadas.
+
+## Cómo se mide el éxito
+
+Los mismos verificadores deterministas que filtran cada respuesta en ejecución también puntúan los datos de entrenamiento, y Training Studio sigue su tasa de acierto por verificador y por rol, que es la señal temprana. El test de extremo a extremo compara una investigación completa con una verdad oculta, y un adaptador nuevo solo llega a los usuarios si supera la línea base solo con prompts sin regresión de seguridad ni factual, primero en un porcentaje canary y luego para todos.

@@ -1,7 +1,7 @@
 ---
 title: "API REST en R y gráficos Plotly para una plataforma médica"
 coverAlt: "Logotipo del lenguaje R junto a un perfil humano de circuitos sobre fondo azul oscuro"
-summary: "Una API REST en R que pone en producción un algoritmo de KPIs para expertos en imagen médica CTE dentro de una plataforma de evaluación de expertos existente en Vue.js, con gráficos interactivos en R Plotly que muestran los resultados según la especificación del cliente. Fui el único desarrollador en tres contratos consecutivos, y cada uno añadió mejoras y nuevas funciones al anterior."
+summary: "El cliente tenía un algoritmo en R que calcula KPIs para expertos en imagen médica CTE, pero solo funcionaba como script fuera de su plataforma Vue.js de evaluación de expertos. Así que lo envolví en una API REST en R a la que llama la plataforma y añadí gráficos interactivos en R Plotly según las especificaciones del cliente, como único desarrollador durante tres contratos consecutivos, cada uno con mejoras y nuevas funciones sobre el anterior."
 description: "API REST en R que sirve un algoritmo de KPIs para expertos en imagen médica CTE, integrada en una plataforma Vue.js con gráficos interactivos en R Plotly, en tres contratos."
 outcomes:
   - "3 contratos consecutivos con el mismo cliente. Cada uno amplió la API y los gráficos del anterior."
@@ -10,9 +10,15 @@ outcomes:
   - "El servicio en R y los gráficos forman parte de la plataforma Vue.js existente, no son una herramienta aparte."
 ---
 
-## El problema
+## El encargo
 
-El cliente tenía un sistema de evaluación de expertos médicos construido en Vue.js y, además, un algoritmo escrito en R que calcula KPIs para expertos en imagen médica CTE. Funcionaba como script, pero no como parte del producto, así que había que ponerlo en producción para que la aplicación Vue.js pudiera llamarlo. Los usuarios también necesitaban ver sus resultados como gráficos interactivos, no como números en bruto.
+El cliente tenía un sistema de evaluación de expertos médicos construido en Vue.js y, además, un algoritmo escrito en R que calcula KPIs para expertos en imagen médica CTE, y quería ponerlo en producción y que los usuarios vieran sus resultados como gráficos interactivos.
+
+## Lo que tenía que averiguar
+
+- **¿Qué funcionaba ya?** El algoritmo funcionaba como script, pero no como parte del producto, así que el trabajo era ponerlo en producción donde la aplicación Vue.js pudiera llamarlo.
+- **¿Dónde ven los usuarios los resultados?** Dentro de la plataforma existente, como gráficos interactivos y no como números en bruto, así que nada podía acabar como una herramienta aparte.
+- **¿Quién decide qué muestran los gráficos?** El cliente, así que se construyeron según sus especificaciones e instrucciones.
 
 ## Qué construí
 
@@ -20,8 +26,12 @@ El cliente tenía un sistema de evaluación de expertos médicos construido en V
 - Gráficos interactivos construidos con R Plotly para los usuarios de la aplicación principal, según las especificaciones e instrucciones del cliente.
 - Mejoras y nuevas funciones a lo largo de tres contratos consecutivos, cada uno de los cuales amplió la API y las visualizaciones del anterior.
 
-## Cómo se entregó
+## Cómo se puso en marcha
 
 El trabajo se hizo en tres contratos consecutivos, y cada uno mejoró lo que ya existía y añadió nuevas funciones encima. Fui el único desarrollador y trabajé a partir de las especificaciones del cliente. Integré directamente con el frontend Vue.js existente, así que el servicio en R y los gráficos pasaron a formar parte de la plataforma y no fueron una herramienta aparte.
 
 El resultado final fue justo lo que el cliente buscaba, y la colaboración continuó de forma natural durante los tres contratos.
+
+## Cómo se mide el éxito
+
+Cada contrato se evaluó frente a las especificaciones del cliente, y la señal más clara es que el trabajo siguió, con cada contrato ampliando la API y los gráficos del anterior.

@@ -1,7 +1,7 @@
 ---
 title: "Snowflake AI Data Copilot: cifras fiables, IA y menos coste"
 coverAlt: "Portada de Snowflake AI Data Copilot: el título con las etiquetas Snowflake, dbt tests, Claude AI y RevOps junto a un portátil que muestra el panel general de Northwind Provisions en Snowflake, con la pantalla del motor RevOps detrás"
-summary: "Una plataforma de datos Snowflake con IA, ejecutable, que responde a los cinco problemas por los que más se contrata en Snowflake. Un AI Analyst escribe SQL gobernado desde métricas certificadas y una conciliación explica cada dólar de diferencia con NetSuite, junto a pipelines incrementales seguros, ahorros FinOps y un motor RevOps. FastAPI, DuckDB y Next.js, con 48 tests."
+summary: "Los equipos de Snowflake contratan una y otra vez por los mismos cinco problemas, desde informes que no cuadran con NetSuite hasta un asistente de IA que consulta la tabla equivocada. A la IA le sobraba libertad, no le faltaba modelo, así que Claude escribe SQL solo desde métricas certificadas tras seis comprobaciones, una conciliación explica el 100 % de la diferencia con NetSuite y los ahorros FinOps suman unos 7.800 $ al mes en datos de demostración."
 description: "Plataforma de datos Snowflake + IA: texto a SQL gobernado desde métricas certificadas, conciliación con NetSuite, pipelines MERGE incrementales, ahorros FinOps y un motor RevOps."
 outcomes:
   - "Diferencia entre libro mayor y almacén explicada: 100 %. Los tests detectan 4 de 4 defectos sembrados, cada uno con arreglo en un clic."
@@ -11,11 +11,20 @@ outcomes:
   - "Salesforce, HubSpot y Stripe unidos en 1 cuenta maestra por dominio. Las comprobaciones encuentran operaciones ganadas y nunca facturadas."
 ---
 
-## El problema
+## El encargo
 
-En las ofertas de trabajo de Snowflake se repiten una y otra vez las mismas cinco peticiones. Los equipos cuentan que el informe no cuadra con NetSuite, que el asistente de IA consulta siempre la tabla equivocada o que el pipeline se rompió y nadie se dio cuenta en tres días. También dicen que la factura de Snowflake es demasiado alta y que ventas, marketing y facturación muestran ingresos distintos. El estudio detrás de esa lista está en el repositorio.
+En las ofertas de trabajo de Snowflake se repiten una y otra vez las mismas cinco peticiones. Los equipos cuentan que el informe no cuadra con NetSuite, que el asistente de IA consulta siempre la tabla equivocada o que el pipeline se rompió y nadie se dio cuenta en tres días, y también dicen que la factura de Snowflake es demasiado alta y que ventas, marketing y facturación muestran ingresos distintos. El estudio detrás de esa lista está en el repositorio, y quería que un cliente viera las cinco resueltas en un solo producto que funciona antes de contratar.
 
-Construí un solo producto que responde a las cinco, para que un cliente pueda ver el resultado antes de contratar. Es un SaaS de demostración con dos inquilinos, Northwind Provisions sobre NetSuite y datos operativos y Arcadia Cloud sobre Salesforce, HubSpot y Stripe. Como la siembra es determinista, cada cifra en pantalla es salida real de la aplicación en marcha.
+## Lo que tenía que averiguar
+
+- **¿Cómo sabe un cliente que las cifras en pantalla son reales?** La siembra es determinista, así que cada cifra en pantalla es salida real de la aplicación en marcha, y el almacén se cuadra mes a mes contra NetSuite.
+- **¿De dónde vienen los datos?** De las fuentes habituales, y por eso el SaaS de demostración tiene dos inquilinos, Northwind Provisions sobre NetSuite y datos operativos y Arcadia Cloud sobre Salesforce, HubSpot y Stripe.
+- **¿Quién puede ver qué?** Depende del rol, así que al cambiar de rol la columna de correo se enmascara, las filas se limitan a una región y hay tablas bloqueadas.
+- **¿Hace falta una cuenta de Snowflake para ejecutarlo?** No, el modo demostración corre sobre DuckDB organizado como una cuenta de Snowflake y no necesita credenciales, mientras que el modo en vivo corre sobre el conector de Snowflake.
+
+## Dónde estaba el problema de verdad
+
+La queja sobre la IA parece un problema del modelo, pero un asistente que consulta siempre la tabla equivocada tiene demasiada libertad, no poca inteligencia. Por eso Claude escribe el SQL solo a partir de un modelo semántico de métricas certificadas y consultas verificadas, y cada consulta pasa seis comprobaciones antes de ejecutarse. Con NetSuite pasa algo parecido, porque finanzas necesita las causas de la diferencia y no solo su tamaño, y por eso la conciliación atribuye cada dólar de diferencia a un defecto con nombre, con su test y su arreglo.
 
 ## El producto en uso
 
@@ -67,3 +76,11 @@ Un front end en Next.js 14 redirige las llamadas de la API a un backend FastAPI,
 El módulo de semilla construye datos deterministas de NetSuite, operativos y de uso en unos 20 segundos en el primer arranque y no necesita credenciales. Sobre esos datos van el modelo semántico, el módulo de seguridad, la barrera SQL y los cinco módulos de escenario.
 
 El mismo diseño se entrega como DDL real de Snowflake, con roles de mínimo privilegio, un usuario de servicio con par de claves, políticas de enmascarado y de acceso por fila, la tarea MERGE incremental y las consultas FinOps. Lo respaldan 48 tests de backend y una comprobación de TypeScript, y basta un `make dev` o un `docker compose up` para arrancarlo.
+
+## Riesgos y compromisos
+
+Es un SaaS de demostración, así que los ahorros, la diferencia y los defectos se miden sobre un conjunto de demostración determinista con defectos sembrados y no sobre la cuenta de un cliente, y por eso el mismo diseño se entrega también como DDL real de Snowflake. Sin clave de API el analista responde solo a las ocho preguntas de ejemplo verificadas, y con clave acepta cualquier pregunta, siempre tras las mismas seis comprobaciones.
+
+## Cómo se mide el éxito
+
+Las señales tempranas están en el panel general, con la puntuación de confianza en los datos, la frescura de los pipelines frente a su SLA y los créditos del mes, mientras que lo que nota un equipo de finanzas o de RevOps son cifras que cuadran con NetSuite y una sola cifra de ingresos para ventas, marketing y facturación. El código lo respaldan 48 tests de backend y una comprobación de TypeScript, y los tests al estilo dbt vigilan los modelos.

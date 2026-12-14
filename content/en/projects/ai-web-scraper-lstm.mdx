@@ -5,7 +5,7 @@ lastmod: 2026-10-29
 client: Robin Tar
 cover: /images/portfolio/ai-powered-bot.jpeg
 coverAlt: "Stock image of an open hand holding a glowing circuit-board brain hologram"
-summary: "A Scrapy crawler for Robin Tar that visits thousands of websites in one sector and extracts company about pages, addresses, news and employee information. Since every site had a different HTML structure, I trained an LSTM model on a labelled set to find the tags that hold each field. It replaced per-site XPath rules and runs in the cloud behind the crawler."
+summary: "Robin Tar wanted a Scrapy crawler that pulls company about pages, addresses, news and employee information from thousands of websites in one sector. Every site had a different HTML structure, so per-site XPath rules could never keep up, and I trained an LSTM model on a labelled set to find the tags that hold each field. One model replaced thousands of rules and runs in the cloud behind the crawler."
 description: "Scrapy crawler plus an LSTM deep-learning model that detects which HTML tags hold company and employee data across thousands of site layouts, deployed in the cloud."
 categories:
   - databases-data-eng
@@ -36,9 +36,19 @@ outcomes:
 featured: false
 ---
 
-## The problem
+## The ask
 
-The client wanted a Scrapy bot that visits thousands of websites in one sector and pulls out the data that matters, which meant the company's about page, its address, news and, above all, information about employees. Every one of those sites had a different HTML structure, so writing XPath rules per site would never work at that count. A long list of brittle selectors would break as fast as it was written.
+The client wanted a Scrapy bot that visits thousands of websites in one sector and pulls out the data that matters, which meant the company's about page, its address, news and, above all, information about employees.
+
+## What I needed to find out
+
+- **What has to come out of every site?** Four kinds of data per company: the about page, the address, news and employee information, the last being the one that mattered most.
+- **How alike are the sites?** Not at all, since every one of them had a different HTML structure.
+- **Where does the extraction run?** In production behind the crawler, not only in a notebook, so the model had to be deployed and callable.
+
+## Finding the real problem
+
+The obvious way to scrape a site is to write XPath rules for it, but at thousands of sites, each with its own structure, that means thousands of brittle selectors that break as fast as they are written. So the real problem was not fetching pages, which Scrapy does well, but deciding which tag holds which field on a page nobody has seen before. That is a pattern to learn rather than a rule to write, which is why I turned it into a deep-learning model.
 
 ## What I built
 
@@ -47,8 +57,10 @@ The client wanted a Scrapy bot that visits thousands of websites in one sector a
 - A labelled training set for the model, built with some help, that covers the target fields across many different page structures.
 - Cloud deployment of the trained model, so the crawler calls it in production and not only in a notebook.
 
-## How it was delivered
+## How it was rolled out
 
 The model runs in the cloud and the Scrapy bot calls it during its extraction step, so crawling and tag detection stay separate. Scrapy fetches, the model decides which tags matter and the spider extracts.
 
-The LSTM performed well on the task, and one learned model replaced what would have been thousands of hand-written XPath rules. A scraping problem that did not scale became one that did.
+## How success is measured
+
+The LSTM performed well on the task, and the measure that mattered was maintenance, because one learned model replaced what would have been thousands of hand-written XPath rules. A scraping problem that did not scale became one that did.

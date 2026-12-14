@@ -1,7 +1,7 @@
 ---
 title: "Receptra: SaaS de recepcionista de voz con IA para pymes"
 coverAlt: "Receptra: una recepcionista sonriente con auriculares junto al lema AI receptionist that never misses a call"
-summary: "Receptra es una recepcionista de voz con IA multiempresa para pymes como oficios, clínicas, peluquerías y despachos de abogados. Atiende cada llamada con voz natural, reserva contra un calendario real, clasifica las emergencias y deriva a una persona cuando toca, y luego envía un resumen por SMS a ambas partes. Un negocio nuevo entra en una hora, sin código nuevo."
+summary: "Las pymes pierden trabajos cada vez que una llamada acaba en el buzón de voz, y decenas de encargos de recepcionista de voz con IA piden la misma solución. Así que en lugar de un bot por cliente construí Receptra, una recepcionista multiempresa donde cada negocio es configuración, no código. Atiende 24/7, reserva contra un calendario real, clasifica emergencias y un negocio nuevo entra en una hora."
 description: "Receptra: SaaS de recepcionista de voz con IA multiempresa. Atiende llamadas, reserva citas, clasifica emergencias y envía resúmenes por SMS. FastAPI, Next.js 15, OpenAI, Vapi, Twilio."
 outcomes:
   - "Cobertura de llamadas: buzón de voz → atención 24/7. Reserva contra un calendario real, clasifica emergencias y responde por SMS a las perdidas."
@@ -11,9 +11,20 @@ outcomes:
   - "Cada llamada termina con transcripción, resumen de dos frases y resumen por mensaje. Los leads no convertidos reciben seguimientos a 2, 5 y 10 días."
 ---
 
-## El problema
+## El encargo
 
-Las pequeñas empresas pierden trabajos cada vez que una llamada acaba en el buzón de voz, porque el fontanero está debajo de un fregadero, la clínica está con un paciente o la agencia ya ha cerrado. Decenas de encargos de "recepcionista de voz con IA" tienen la misma forma, así que en lugar de un bot por cliente construí un producto genérico y multiempresa donde cada negocio es configuración, no código.
+Una pequeña empresa quiere que se atiendan todas sus llamadas, porque pierde trabajos cada vez que una acaba en el buzón de voz, mientras el fontanero está debajo de un fregadero, la clínica está con un paciente o la agencia ya ha cerrado.
+
+## Lo que tenía que averiguar
+
+- **¿Qué no puede fallar nunca la recepcionista?** Las reservas y las emergencias, así que solo dice "confirmado" cuando la reserva se ha completado y clasifica las emergencias con un guion de seguridad propio de cada negocio.
+- **¿Cuándo atiende?** 24/7, como desbordamiento o fuera de horario, con aviso de IA y de grabación, y pasa la llamada a una persona con una transferencia en caliente o una tarea de devolución de llamada cuando hace falta.
+- **¿Cuánto tarda en estar en marcha un negocio nuevo?** Una hora aproximadamente, partiendo de la lista de precios o del PDF de políticas que ya tiene, con cada campo aprobado por el propio negocio.
+- **¿Adónde van los resultados?** Salen como resumen por SMS, WhatsApp o correo, y a Make, n8n o un CRM mediante webhooks firmados con HMAC.
+
+## Dónde estaba el problema de verdad
+
+Decenas de encargos de "recepcionista de voz con IA" tienen la misma forma, así que hacer un bot por cliente habría sido resolver el mismo problema una y otra vez. Lo que cambia entre un fontanero, una clínica y un despacho de abogados son sus servicios, precios, políticas y guion de seguridad, no la lógica de la llamada, así que construí un producto genérico y multiempresa donde cada negocio es configuración, no código.
 
 ## Qué construí
 
@@ -25,7 +36,7 @@ Las pequeñas empresas pierden trabajos cada vez que una llamada acaba en el buz
 - Tras cada llamada el sistema guarda la transcripción, un resumen de dos frases, los campos extraídos y el resultado. Sale un resumen por SMS, WhatsApp o correo, y webhooks firmados con HMAC alimentan Make, n8n o un CRM.
 - Un panel de control reúne actividad, contactos, flujo de llamadas, conocimiento con importación de PDF, un simulador de llamadas de prueba, números, analítica, facturación y ajustes, con un diseño de cristal líquido y una recepcionista 3D en la portada.
 
-## Cómo se entregó
+## Cómo se puso en marcha
 
 Quien llama → número de Twilio o Vapi → Vapi (voz a texto, LLM, texto a voz, interrupciones).
 
@@ -40,3 +51,7 @@ El backend responde a la petición de asistente de Vapi con un asistente por lla
 **Un bucle de mejora con aprobación humana.** Cada llamada registra la versión del perfil con la que se atendió y termina con un resultado, así que cada resultado se atribuye a la configuración que lo produjo. Los cambios pasan por la misma aprobación campo a campo, y los escenarios de prueba se pueden repetir en el simulador. Es el patrón de RLHF, feedback humano y actualizaciones comprobadas, aplicado a la configuración, y no se reentrena ningún modelo.
 
 Siete empresas de demostración corren en un solo despliegue: fontanería, clínica, centro de estética, peluquería, despacho de abogados, inmobiliaria y alquiler de eventos. Un número de teléfono real se conecta apuntando la URL de servidor de Vapi al backend. La estimación combinada del proyecto sitúa el coste operativo en unos 30 $ al mes por 200 minutos de llamada más 300 SMS, y una canalización autoalojada con Pipecat o LiveKit, Deepgram y Cartesia es la vía para reducirlo aproximadamente a la mitad. El código está en GitHub.
+
+## Cómo se mide el éxito
+
+Cada llamada registra la versión del perfil con la que se atendió y termina con un resultado, así que un cambio en los resultados se puede atribuir a la configuración que lo provocó. La primera comprobación son las pruebas del backend y los escenarios repetidos en el simulador antes de que un cambio llegue a la línea, mientras que lo que nota el dueño del negocio son llamadas atendidas en lugar del buzón de voz y citas en el calendario.

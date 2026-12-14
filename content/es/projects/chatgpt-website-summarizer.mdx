@@ -1,7 +1,7 @@
 ---
 title: "Resumen y extracción de información web con ChatGPT"
 coverAlt: "Manos tecleando en un portátil con un gráfico luminoso de Chat GPT con cabeza y engranajes"
-summary: "Una aplicación web que recibe una URL, hace scraping de la página y envía el contenido a ChatGPT, que lo resume y extrae los datos clave que especificó el cliente. El resultado llega en una tabla limpia que se descarga como archivo Excel. La desarrollé en Python Dash con la API de ChatGPT para un cliente particular."
+summary: "Blake Schindler necesitaba convertir páginas web en información estructurada con rapidez, y ni copiar a mano ni un resumidor genérico devolvían los campos concretos que hacían falta. Así que desarrollé una app en Python Dash donde el cliente pega una URL, se hace scraping de la página y la API de ChatGPT la resume y extrae los datos clave que especificó en una tabla limpia que se descarga como Excel."
 description: "App web en Python Dash que hace scraping de una URL, la resume con la API de ChatGPT, extrae los campos definidos por el cliente y la exporta como tabla Excel descargable."
 outcomes:
   - "Lectura y copia de los datos de la página: manual → automatizada."
@@ -10,9 +10,15 @@ outcomes:
   - "1 pequeña aplicación web sustituyó el trabajo manual. Se pega un enlace y la app hace scraping, resume y rellena la tabla."
 ---
 
-## El problema
+## El encargo
 
-El cliente necesitaba convertir páginas web en información estructurada con rapidez, es decir, pegar una URL y recibir un resumen y un conjunto fijo de datos clave en un formato que se abra en una hoja de cálculo. Leer cada página y copiar los datos a mano no escalaba, y un resumidor genérico no devolvería los campos concretos que el cliente quería.
+El cliente necesitaba convertir páginas web en información estructurada con rapidez, es decir, pegar una URL y recibir un resumen y un conjunto fijo de datos clave en un formato que se abra en una hoja de cálculo, porque leer cada página y copiar los datos a mano no escalaba.
+
+## Lo que tenía que averiguar
+
+- **¿Qué tiene que contener la salida?** Los campos concretos que el cliente quería, que un resumidor genérico no devolvería, así que al modelo se le piden esos datos y no un resumen libre.
+- **¿Adónde va el resultado?** A una hoja de cálculo, así que la app muestra una tabla limpia que se descarga como archivo Excel.
+- **¿Cuánto tiene que hacer el usuario?** Pegar un enlace, y la app hace el scraping, resume y rellena la tabla.
 
 ## Qué construí
 

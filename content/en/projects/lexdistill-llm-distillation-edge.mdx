@@ -5,7 +5,7 @@ lastmod: 2026-11-29
 cover: /images/portfolio/lexdistill-cover.jpg
 coverVideo: /videos/covers/lexdistill.mp4
 coverAlt: "LexDistill score vs latency chart: held-out test score against median latency per answer for every run, one line per model from its untuned base (small marker) to its Claude-distilled versions (large marker): Qwen3-14B 71.9% and Mistral-Nemo 12B 70.9% on top at about 27 s, then Qwen3-4B KD 60.1%, Qwen3-8B 57.9%, Phi-4 14B 56.2%, Granite-3.3 8B 55.4%, Qwen3-4B 55.1% and Qwen3-1.7B 53.4%, with a dashed Pareto frontier of the best score at each latency"
-summary: "Large models such as Claude answer specialist questions well, but each answer costs money and sends data to an outside API. LexDistill teaches seven small open models to answer like Claude on Spanish immigration law and autónomo tax, and the best one rose from 59.2% to 71.9% on held-out questions while made-up legal citations fell from 16% to 0%."
+summary: "Someone asking about Spanish immigration law or autónomo tax wants answers as good as Claude's without paying per answer or sending data to an outside API. Small open models broke the output format and invented citations, so I distilled Claude into seven of them, trained only on answers checked by code. The best rose from 59.2% to 71.9% on held-out questions, and made-up citations fell from 16% to 0%."
 description: "LLM distillation: Claude teacher, seven open students (Qwen3, Granite, Phi-4, Mistral-Nemo) fine-tuned with QLoRA on one laptop GPU, +49 pp, 0% made-up citations, $0 API cost."
 categories:
   - data-science-ml
@@ -47,11 +47,20 @@ featured: true
 order: 5
 ---
 
-## The problem
+## The ask
 
-Large models such as Claude answer specialist questions well, for example "what is the last day to file my quarterly VAT return?", but each answer is billed per token, needs the internet and sends the question to an outside API, often with personal details. A small open model runs on a laptop for free, but out of the box it gets these questions wrong, invents legal citations and often breaks the output format.
+Large models such as Claude answer specialist questions well, for example "what is the last day to file my quarterly VAT return?", but each answer is billed per token, needs the internet and sends the question to an outside API, often with personal details. LexDistill tests if a small model on one laptop GPU can learn to answer like Claude in one narrow field, which here is Spanish immigration law (visas, residence statuses, changes of status) and tax for the self-employed, autónomos (VAT, income tax instalments, filing deadlines).
 
-LexDistill tests if a small model on one laptop GPU can learn to answer like Claude in one narrow field, which here is Spanish immigration law (visas, residence statuses, changes of status) and tax for the self-employed, autónomos (VAT, income tax instalments, filing deadlines).
+## What I needed to find out
+
+- **How far off is a small model today?** It runs on a laptop for free, but out of the box it gets these questions wrong, invents legal citations and often breaks the output format.
+- **Can the teacher's answers go straight into training?** Not unchecked, so every Claude answer follows a strict JSON schema and code checks its quotes, citations, arithmetic, deadlines and personal data before it becomes training data.
+- **What hardware does it have to fit?** One RTX 4090 Laptop GPU with 16 GB, for training as well as for answering.
+- **How do I know a gain is real?** Each distilled model is compared with its own untuned base on questions that never appear in training, and one set comes from a law held out of training altogether.
+
+## Finding the real problem
+
+The obvious reading is that a small model simply knows too little law, which would call for a bigger model. The results point somewhere else, because the largest gains came from the models that mostly failed the output format before training, while the strongest base models, such as Qwen3-14B and Phi-4 14B, gained less. So a large part of the gap was answering in the expected structure and quoting the real source, which training on checked teacher answers fixes. Arithmetic and dates were the other part, and they are not a language task at all, which is why code computes the numeric and date answers and checks the teacher's, and why tax computation and deadlines are still the students' weakest tasks.
 
 ## The dashboard in use
 
@@ -131,9 +140,14 @@ The Sonnet estimate uses the project's own measured average of 2,494 input and 7
 
 ![Economics: the cost calculator with Claude Sonnet and the measured 2,494 prompt and 731 completion tokens, $12.30 per 1,000 requests teacher-only, the monthly cost curve and the API usage ledger by stage and model](/images/portfolio/lexdistill-economics.jpg)
 
-## Limits
+## Risks and trade-offs
 
-- This is a research prototype, not legal or tax advice, and its answers can be wrong or out of date.
-- The evaluation sets are small (23 to 51 questions), so differences of a few points between the best distilled models are within noise.
+This is a research prototype, not legal or tax advice, and its answers can be wrong or out of date, which is why every answer carries its evidence quotes and citations. I chose a claim I can prove over a bigger one:
+
 - Claude itself was not scored on these sets, so the result is "far better than the untuned small model, at no per-request API cost", not "as good as Claude".
+- The evaluation sets are small (23 to 51 questions), so differences of a few points between the best distilled models are within noise.
 - Arithmetic and dates are still the weak spot (tax computation and deadlines in the heatmap), and the next step is to give the student the code calculator as a tool.
+
+## How success is measured
+
+Every run is scored against its own untuned base on the three frozen sets, with a task-weighted score next to schema validity, made-up citations, critical errors, correct refusals and calibration. Format validity and citation checks are the early signals, while what a user would notice is fewer critical errors from a model that fits their own GPU at no per-request API cost, and the dashboard tracks memory, latency and training curves for every run.

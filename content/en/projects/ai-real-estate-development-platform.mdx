@@ -6,7 +6,7 @@ client: Jake Happe
 cover: /images/portfolio/real-estate-lots-cover.jpg
 coverVideo: /videos/covers/real-estate.mp4
 coverAlt: "Landing page headline Find the right lot, an isometric map of lots and a card listing the top-ranked lots of the day"
-summary: "AI lot analysis platform for a US residential builder, plus a full website redesign with SEO and GEO. An automated pipeline pulls every MLS land listing into the database twice a day, so estimators see what can be built on each lot and which unit type pays best. An AI analyst answers questions with cited MLS and zoning sources."
+summary: "A US residential builder needs to know, for every land listing, what can legally be built and which option makes money, and its estimators checked MLS, zoning and costs by hand. That manual loop was the slow part, so a pipeline now pulls every MLS land listing twice a day and compares 4 unit types per lot, with an AI analyst that cites its sources."
 description: "AI lot analysis platform for a residential builder: automated MLS pipeline twice a day, 22-field search, cottage vs duplex vs multi-unit ROI, and an AI analyst that cites its sources."
 categories:
   - ai-agents
@@ -45,9 +45,21 @@ featured: true
 order: 21
 ---
 
-## The problem
+## The ask
 
-A US residential builder buys land, not houses, so for every listing the question is what can legally be built on it and which option makes money. Estimators were checking MLS listings, zoning tables and cost spreadsheets by hand, lot by lot. The engagement started in 2024 with a scraper, a valuation model and a pro forma engine, and the current platform turns that into a product the whole team uses every morning, with an AI analyst and a redesigned public website.
+A US residential builder buys land, not houses, so for every listing the question is what can legally be built on it and which option makes money. The engagement started in 2024 with a scraper, a valuation model and a pro forma engine, and the current platform turns that into a product the whole team uses every morning, with an AI analyst and a redesigned public website.
+
+## What I needed to find out
+
+- **Where does the data live?** In MLS listings, the county zoning code and cost spreadsheets, which estimators were checking by hand, lot by lot.
+- **What decides whether a lot is worth buying?** What can legally be built and which unit type pays best on all-in cost, ROI, margin and months, with a flag on options that need a permit.
+- **Which lot details does an estimator actually use?** Things like utilities at street, sewer vs septic, flood zone, slope, allowed unit types, max units and FAR, which became a 22-field catalog.
+- **How does an estimator trust an AI answer?** The analyst returns a comparison table with the numbers and names the MLS and zoning sources it used.
+- **What happens to uploaded reports?** They are kept for the session only and never used for training.
+
+## Finding the real problem
+
+The slow part was not the judgement on a lot but the manual loop in front of it, checking MLS listings, zoning tables and cost spreadsheets by hand before any comparison could start. So the platform replaces that loop first, and each step then gets the tool that fits it. Fetching listings is plain automation twice a day, costs and ROI come from a rule-based pro forma engine, home prices came from an XGBoost valuation model, and the LLM is kept to the analyst that explains and compares, grounded in the shortlist, the MLS database and the zoning code.
 
 ## What I built
 
@@ -71,7 +83,7 @@ A US residential builder buys land, not houses, so for every listing the questio
 
 **AI assistant.** Ask in plain English and get a cited answer with the numbers. The analyst reads the shortlist, the live MLS database, the zoning code and any uploaded report, then returns a comparison table and names its sources. Documents are discarded when the session ends and never used for training. The sync card shows each automated MLS update with listings stored, added, removed and price changes.
 
-## How it was delivered
+## How it was rolled out
 
 The first phase, in 2024, was data and modelling.
 
@@ -85,3 +97,7 @@ It was handed over with documentation and reproducible code.
 The current platform replaces the manual loop. An automated pipeline pulls every MLS land listing into Postgres twice a day, and a Next.js application holds the dashboard, search, lot analysis and assistant views. The LLM analyst is grounded in the shortlist, the MLS database and the zoning code, and cites what it used. The public website was rebuilt at the same time.
 
 The client's Upwork review calls the result an outstanding job that exceeded expectations.
+
+## How success is measured
+
+Data freshness is tracked on the sync card, which shows every automated MLS update with the listings stored, added, removed and repriced, so the team can see the data is current before trusting a score. Each result also stays traceable, since the lot analysis shows its cost breakdown and the analyst names its sources.

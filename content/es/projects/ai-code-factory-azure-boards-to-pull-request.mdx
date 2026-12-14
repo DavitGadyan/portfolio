@@ -1,7 +1,7 @@
 ---
 title: "AI Code Factory: del ticket de Azure Boards a la pull request revisada"
 coverAlt: "Mapa del sistema de AI Code Factory: User, Azure Boards y Azure Repos a la izquierda; Service Bus, el AI Gateway (API Management), el agente Writer y el agente Reviewer (Container Apps) y Foundry Models en la parte superior; el Tool Gateway, Storage y Observability (Azure Monitor) debajo, unidos por ticket, screen, LLM calls, review rounds 1–3, actions y branch · PR"
-summary: "Dos agentes de IA convierten tickets de Azure Boards en pull requests probadas y revisadas en el tenant del cliente. Un AI Gateway bloquea la inyección de prompts y enmascara datos personales antes de que un agente vea el ticket, y un Reviewer independiente revisa cada cambio con 13 políticas. El merge es humano y cada componente admite código abierto."
+summary: "Una empresa de pagos que trabaja con Azure DevOps quería que los tickets rutinarios se convirtieran en pull requests revisadas sin que un desarrollador lanzara cada ejecución. Escribir el código era lo fácil y lo difícil era mantener el modelo lejos de lo que no debe tocar, así que dos gateways revisan todo texto y toda acción, un agente Reviewer aparte comprueba cada cambio con 13 políticas y 0 de 5 tickets maliciosos llegaron a un agente."
 description: "Dos agentes LangGraph convierten tickets de Azure Boards en pull requests probadas y revisadas tras un AI Gateway y un Tool Gateway, en Azure o en código abierto."
 outcomes:
   - "De ticket a pull request revisada en 6,0 s de mediana (6,4 s en el peor de 5 intentos), con el modelo offline. La latencia del modelo se suma aparte."
@@ -11,19 +11,27 @@ outcomes:
   - "Pasan 34 tests unitarios y de extremo a extremo. La infraestructura de Azure son 10 módulos Bicep, validados con az bicep build."
 ---
 
-## El problema
+## El encargo
 
-Una empresa de pagos que trabaja con Azure DevOps quería que los tickets rutinarios se convirtieran en código sin que un desarrollador lanzara cada ejecución. Para una empresa que mueve dinero, escribir código con un modelo es lo fácil, y lo difícil es mantener ese modelo lejos de lo que no debe tocar. Cualquiera con acceso a Boards puede escribir texto que el modelo leerá, el código de pagos y comisiones nunca debe cambiar sin las personas adecuadas, y cada paso tiene que dejar pruebas que un auditor pueda comprobar.
+Una empresa de pagos que trabaja con Azure DevOps quería que los tickets rutinarios se convirtieran en código sin que un desarrollador lanzara cada ejecución, así que construí AI Code Factory como un piloto funcional sobre su stack de Azure. La demo funciona con una marca ficticia sobre una API de pagos de ejemplo y tiene tres escenarios, que son un ticket claro, uno poco claro y uno malicioso.
 
-Construí AI Code Factory como un piloto funcional sobre su stack de Azure. La demo funciona con una marca ficticia sobre una API de pagos de ejemplo y tiene tres escenarios, que son un ticket claro, uno poco claro y uno malicioso.
+## Lo que tenía que averiguar
+
+- **¿Quién puede poner texto delante del modelo?** Cualquiera con acceso a Boards puede escribir un ticket o una respuesta que el modelo leerá, y el texto del repositorio, como un README, también es entrada no confiable.
+- **¿Qué no debe cambiar nunca sin las personas adecuadas?** El código de pagos y comisiones, así que los cambios en esas rutas reciben una etiqueta CODEOWNERS y revisores obligatorios, y solo una persona puede hacer merge.
+- **¿Qué necesita ver un auditor?** Pruebas de cada paso, por eso cada decisión del gateway queda registrada y el registro de auditoría va encadenado por hash.
+- **¿Qué pasa cuando un ticket es demasiado vago para construirlo?** El autor recibe preguntas concretas en lugar de una suposición, y la ejecución espera a su respuesta.
+- **¿Dónde tiene que funcionar?** Dentro del propio tenant de Azure del cliente, porque trabaja con Azure DevOps, aunque cada pieza se pueda cambiar por una de código abierto.
+
+## Dónde estaba el problema de verdad
+
+Para una empresa que mueve dinero, escribir código con un modelo es lo fácil, y lo difícil es mantener ese modelo lejos de lo que no debe tocar. El riesgo llega por dos lados, el texto que alcanza al modelo y las acciones que puede hacer un agente, así que el diseño de la arquitectura (architecture design) separa la seguridad del texto de los permisos de acción. El AI Gateway decide qué texto puede llegar a un modelo y el Tool Gateway decide qué puede hacer un agente, y cada uno tiene su propia identidad y sus propios registros. Con la misma lógica el trabajo se repartió entre dos agentes, porque el agente que escribe el código nunca debe ser el que lo aprueba.
 
 ## Cómo funciona
 
 ![El mapa del sistema: User, Azure Boards, Service Bus, el AI Gateway, el agente Writer y Foundry Models en la parte superior; el agente Reviewer, Azure Repos, el Tool Gateway, el sandbox, Storage y Observability debajo, con el AI Gateway seleccionado: dos cadenas de políticas en un solo gateway de API Management, de entrada para cada ticket y respuesta y de salida para cada llamada al modelo](/images/portfolio/ai-code-factory-architecture.jpg)
 
 Entra un ticket y sale una pull request probada, o bien vuelve una pregunta concreta al autor. Los Service Hooks de Azure DevOps publican los eventos directamente en Azure Service Bus, que tiene 4 temas, suscripciones con filtros SQL y una cola de mensajes fallidos, así que no hay código de webhooks propio que proteger. Cada ticket pasa por el AI Gateway antes de que lo vea ningún agente, cada llamada al modelo vuelve a pasar por él y cada acción pasa por el Tool Gateway. Dos agentes LangGraph independientes hacen el trabajo y solo se comunican mediante eventos de Service Bus.
-
-El diseño de la arquitectura (architecture design) separa la seguridad del texto de los permisos de acción. El AI Gateway decide qué texto puede llegar a un modelo y el Tool Gateway decide qué puede hacer un agente, y cada uno tiene su propia identidad y sus propios registros.
 
 ## Qué construí
 
@@ -106,6 +114,14 @@ Los resultados se midieron con `scripts/bench.py`, con 5 ejecuciones por escenar
 | Código de baja calidad o inseguro | Agente Reviewer con su propio modelo, identidad y políticas escritas | Revisión CODEOWNERS, merge humano |
 | Repositorio equivocado | El repositorio sale del registro por etiqueta y se comprueba en cada llamada | La rama debe llevar el número del ticket (`bot/ab-4821`) |
 
-## Límites, dichos con claridad
+## Riesgos y compromisos
 
-Los tiempos anteriores salen del modelo offline, y con Claude en Foundry cada paso del modelo añade su propia latencia. El Bicep está validado pero la demo no lo despliega. El despliegue propuesto es un piloto de 4 semanas sobre los propios repositorios del cliente, con sus pipelines de compilación y tests como control final.
+Cada merge sigue en manos de una persona, porque la identidad del bot no puede completar una PR y, tras 3 intentos de corrección o 3 rondas de revisión, decide una persona. Los tiempos anteriores salen del modelo offline, y con Claude en Foundry cada paso del modelo añade su propia latencia. El Bicep está validado pero la demo no lo despliega.
+
+## Cómo se mide el éxito
+
+Cada escenario se cronometra con `scripts/bench.py` en 5 ejecuciones sobre el modelo offline determinista, así que las cifras describen el propio flujo, y los tests unitarios y de extremo a extremo vigilan su comportamiento. Las primeras señales son cuántos ataques se quedan en el gateway, lo rápido que recibe sus preguntas un ticket poco claro y cuántas rondas de revisión necesita un cambio, mientras que lo que nota el equipo es que los tickets rutinarios llegan como pull requests revisadas.
+
+## Lo siguiente
+
+El despliegue propuesto es un piloto de 4 semanas sobre los propios repositorios del cliente, con sus pipelines de compilación y tests como control final.

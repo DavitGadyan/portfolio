@@ -1,7 +1,7 @@
 ---
 title: "Detección de fatiga del conductor en dispositivos edge"
 coverAlt: "Ilustración de stock de un robot humanoide blanco junto a una red de iconos azules de IoT e industria"
-summary: "Detección de fatiga del conductor en el propio dispositivo para un cliente privado. Un detector facial ONNX y un modelo de puntos faciales alimentan un clasificador XGBoost que lee la posición de la cabeza durante 3 a 5 segundos, y reglas de bostezo y ojos cerrados añaden otra alarma. Corre en Docker en Raspberry Pi 4 y Jetson Nano."
+summary: "Un cliente privado quería una cámara que detectara a un conductor somnoliento y diera la alarma dentro del vehículo, sin servidor y en una placa como una Raspberry Pi 4. La fatiga se ve en segundos y no en un fotograma, así que un clasificador XGBoost lee de 3 a 5 segundos de la posición de la cabeza, y unas reglas de bostezo y ojos cerrados dan una segunda alarma."
 description: "Detección de fatiga del conductor en el edge: ONNX para cara y puntos faciales, XGBoost sobre FFT/FFV, alarmas por bostezo y ojos cerrados, Docker en Raspberry Pi 4 y Jetson Nano."
 outcomes:
   - "Funciona por completo en el dispositivo: 0 conexiones a servidor, así que el aviso sale de dentro del vehículo."
@@ -10,21 +10,35 @@ outcomes:
   - "Las reglas de bostezo y ojos cerrados también activan la alarma, como red de seguridad por encima del modelo."
 ---
 
-## El problema
+## El encargo
 
-Un conductor somnoliento es un riesgo para la seguridad, y el aviso tiene que salir de dentro del vehículo, en tiempo real y sin conexión a un servidor. El cliente quería un sistema que observe al conductor con una cámara, decida si está fatigado y haga sonar una alarma. Además tenía que ejecutarse en una placa IoT como una Raspberry Pi 4, lo que descartó los modelos pesados desde el principio.
+Un conductor somnoliento es un riesgo para la seguridad, así que el cliente quería un sistema que observe al conductor con una cámara, decida si está fatigado y haga sonar una alarma, en tiempo real y desde dentro del vehículo, sin conexión a un servidor.
+
+## Lo que tenía que averiguar
+
+- **¿Dónde tiene que funcionar?** En una placa IoT como una Raspberry Pi 4, lo que descartó los modelos pesados desde el principio.
+- **¿Qué debe disparar la alarma y qué no?** Un conductor que mantiene la cabeza baja tiene que dispararla, y uno que mira el tráfico no.
+- **¿De dónde salen los datos de entrenamiento?** No había ninguno al empezar, así que los etiquetamos nosotros mismos con una simple webcam.
+
+## Dónde estaba el problema de verdad
+
+Lo obvio es juzgar cada fotograma por separado, pero un solo fotograma no distingue a un conductor cansado de uno que simplemente mira el tráfico. La fatiga se ve en cómo se mueve la cabeza a lo largo del tiempo, por eso elegí un método publicado basado en el movimiento facial e hice que el modelo leyera aproximadamente los últimos 3 a 5 segundos de posición de la cabeza. Después fue la placa la que decidió las herramientas, así que el trabajo lo hacen un detector ONNX ligero y un clasificador de gradient boosting en lugar de un modelo pesado.
 
 ## Qué construí
 
 - Una fase de investigación que eligió un método publicado como base: [A Fatigue Driving Detection Algorithm Based on Facial Motion Information Entropy](https://www.researchgate.net/publication/342193728_A_Fatigue_Driving_Detection_Algorithm_Based_on_Facial_Motion_Information_Entropy).
 - Detección de caras en el flujo de vídeo con ONNX y, después, detección de puntos faciales.
-- Las características FFT y FFV descritas en el artículo, con un modelo XGBoost entrenado con el valor actual más los diez valores anteriores de cada una. Etiquetamos los datos nosotros mismos con una simple webcam.
-- Una decisión que tiene en cuenta el tiempo, porque el modelo lee la posición de la cabeza durante aproximadamente los últimos 3 a 5 segundos. Un conductor que mantiene la cabeza baja dispara la alarma, mientras que uno que mira el tráfico no lo hace.
-- Detectores independientes basados en reglas que también activan la alarma ante bostezos u ojos cerrados.
+- Las características FFT y FFV descritas en el artículo, con un modelo XGBoost entrenado con el valor actual más los diez valores anteriores de cada una, usando los datos que etiquetamos con la webcam.
+- Una decisión que tiene en cuenta el tiempo, porque el modelo lee la posición de la cabeza durante aproximadamente los últimos 3 a 5 segundos, de modo que un conductor que mantiene la cabeza baja dispara la alarma y uno que mira el tráfico no.
+- Detectores independientes basados en reglas que también activan la alarma ante bostezos u ojos cerrados, como red de seguridad por encima del modelo.
 - Todo dockerizado y desplegado en dispositivos Jetson Nano y Raspberry Pi 4.
 
-## Cómo se entregó
+## Cómo se puso en marcha
 
 El despliegue en el edge fue la restricción dura desde el primer día, por eso el pipeline se empaqueta como imagen Docker y una misma build se despliega en cualquiera de las dos placas. Un detector ONNX ligero y un clasificador de gradient boosting mantienen la inferencia dentro de los límites de ese hardware.
 
 Fue uno de los proyectos más complejos que he entregado de principio a fin, del artículo científico al despliegue en el edge.
+
+## Cómo se mide el éxito
+
+El éxito se juzga por cómo se comporta la alarma en el vehículo: tiene que saltar cuando el conductor mantiene la cabeza baja, bosteza o cierra los ojos, quedarse callada cuando mira el tráfico y hacerlo todo en la placa, sin servidor.

@@ -5,7 +5,7 @@ lastmod: '2026-10-29'
 client: Rostislav Pankratov
 cover: /images/portfolio/mistral_7b2.jpg
 coverAlt: "Mistral AI logo beside a large pixelated orange number seven on white"
-summary: "I fine-tuned the open-source Mistral 7B with HuggingFace and LangChain for a content client, so that it paraphrases multilingual material that hosted models refuse. I then served it as a FastAPI REST API on rented GPUs across Paperspace, DigitalOcean, Kaggle and GCP, and the results of the first contract led to two more contracts for serving and deployment."
+summary: "A content client needed multilingual paraphrasing at volume, but hosted assistants such as ChatGPT refused parts of the material, so the real need was a model the client controls. I fine-tuned the open-source Mistral 7B with HuggingFace and LangChain and served it as a FastAPI REST API on rented GPUs across Paperspace, DigitalOcean, Kaggle and GCP, and the results of the first contract led to two more."
 description: "Mistral 7B fine-tuned with HuggingFace and LangChain for multilingual paraphrasing, served as a FastAPI REST API on rented GPUs (Paperspace, DigitalOcean, Kaggle, GCP VMs)."
 categories:
   - ai-agents
@@ -37,9 +37,15 @@ outcomes:
 featured: false
 ---
 
-## The problem
+## The ask
 
-The client needed to paraphrase specific content for specific resources in more than one language, at a volume that only made sense with automation. Hosted assistants such as ChatGPT refused parts of the material because of their content restrictions, so the work could not go to a third-party API. The client needed a model they controlled, fine-tuned for paraphrasing and served from infrastructure they chose.
+The client needed to paraphrase specific content for specific resources in more than one language, at a volume that only made sense with automation.
+
+## What I needed to find out
+
+- **Can the work go to a hosted model?** No, because hosted assistants such as ChatGPT refused parts of the material under their content restrictions, so the client needed a model they controlled, fine-tuned for paraphrasing.
+- **Where should it run?** On infrastructure the client chose, rented GPUs, so they pay for GPU time and own no hardware.
+- **How will the client's systems use it?** Through a REST API, so it can be called like any other service and run at volume.
 
 ## What I built
 
@@ -48,6 +54,10 @@ The client needed to paraphrase specific content for specific resources in more 
 - Deployment on rented GPU machines from Paperspace, DigitalOcean, Kaggle and GCP GPU VMs, so the client pays for GPU time and owns no hardware.
 - Python end to end, from the training scripts to the serving code.
 
-## How it was delivered
+## How it was rolled out
 
 The work ran across three contracts. The first covered fine-tuning Mistral 7B and evaluating its output, and once the results held up, two more contracts covered building the REST API and deploying it on rented GPU infrastructure. I was the sole engineer on all three.
+
+## How success is measured
+
+The first contract included evaluating the fine-tuned model's output, and the two later contracts for the API and deployment started only once those results held up, so paraphrasing quality was checked before any serving work began.

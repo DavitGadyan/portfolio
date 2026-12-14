@@ -1,7 +1,7 @@
 ---
 title: "Servicio de eliminación de fondos de imágenes (U-Net en AWS)"
 coverAlt: "Antes y después: zapatillas azules fotografiadas sobre piedra y luego aisladas sobre fondo blanco"
-summary: "Eliminación de fondos para fotografía de moda, para Rashed Buqaraa. Una red de segmentación U-Net encoder-decoder en Python separa la prenda de su fondo, y funcionó en una instancia de AWS EC2 como servicio web que recibe la URL de una imagen y devuelve el recorte. Dio resultados de alta calidad y podía demostrarse en directo desde el navegador."
+summary: "Rashed Buqaraa necesitaba fotos de moda con un fondo limpio y uniforme para sus fichas de producto, y recortar prendas a mano no escalaba más allá de un puñado de productos. Así que construí en Python un servicio de segmentación U-Net, lo puse en AWS EC2 detrás de un endpoint que recibe la URL de una imagen, y el cliente validó los recortes de alta calidad con fotos reales de catálogo desde el navegador."
 description: "Servicio de segmentación de imágenes con U-Net en Python que elimina el fondo de fotos de moda, desplegado en AWS EC2 como endpoint web que recibe la URL de una imagen."
 outcomes:
   - "Recorte de prendas: a mano → automático, con un modelo de segmentación U-Net."
@@ -10,9 +10,15 @@ outcomes:
   - "Funcionó como servicio web en una instancia de AWS EC2. El cliente validó la calidad con fotos reales de catálogo desde el navegador."
 ---
 
-## El problema
+## El encargo
 
-Las imágenes de moda en e-commerce necesitan un fondo limpio y uniforme, y recortar prendas a mano no escala más allá de un puñado de productos. El cliente quería un servicio que reciba la foto de una prenda y devuelva la misma imagen sin fondo, con un resultado que valga para fichas de producto sin retoque manual.
+El cliente quería un servicio que reciba la foto de una prenda y devuelva la misma imagen sin fondo, con un resultado que valga para fichas de producto de e-commerce sin retoque manual.
+
+## Lo que tenía que averiguar
+
+- **¿Por qué no seguir recortando a mano?** Las imágenes de moda en e-commerce necesitan un fondo limpio y uniforme, y hacerlo a mano no escala más allá de un puñado de productos.
+- **¿Qué entra y qué sale?** Entra la URL de una imagen y vuelve la misma imagen sin fondo, así que otros sistemas pueden llamarlo tan fácilmente como un navegador.
+- **¿Cómo va a juzgar el cliente la calidad?** Con fotos reales de catálogo, lo que obligaba a entregar el modelo como endpoint alojado y no como notebook.
 
 ## Qué construí
 
@@ -20,6 +26,10 @@ Las imágenes de moda en e-commerce necesitan un fondo limpio y uniforme, y reco
 - Un servicio de inferencia en Python alrededor del modelo, que acepta la URL de una imagen, ejecuta la segmentación y devuelve la imagen sin fondo.
 - Despliegue en una instancia de AWS EC2, expuesto por HTTP, de modo que el servicio se podía llamar desde un navegador o desde otros sistemas.
 
-## Cómo se entregó
+## Cómo se puso en marcha
 
-El objetivo del proyecto era entregar el modelo como endpoint alojado y no como notebook. En EC2 el cliente podía apuntar el servicio a cualquier URL de imagen de producto y ver la salida al instante, lo que facilitó validar la calidad con fotos reales de catálogo antes de integrarlo en ningún sitio. La instancia de demo original ya se ha retirado.
+En EC2 el cliente podía apuntar el servicio a cualquier URL de imagen de producto y ver la salida al instante, lo que facilitó validar la calidad antes de integrarlo en ningún sitio. La instancia de demo original ya se ha retirado.
+
+## Cómo se mide el éxito
+
+El éxito era un recorte lo bastante limpio para una ficha de producto sin retoque manual. El cliente lo juzgó con fotos reales de catálogo llamadas desde el navegador, y los resultados en fotografía de moda fueron muy buenos.

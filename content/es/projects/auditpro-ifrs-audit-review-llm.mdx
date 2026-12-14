@@ -1,7 +1,7 @@
 ---
 title: "Audit Pro: LLM con inferencia optimizada para revisar informes NIIF"
 coverAlt: "Portada de Audit Pro sobre fondo claro: el antetítulo vLLM, una RTX 4090, el título Audit Pro, la frase Optimización de inferencia en el servidor GPU de la firma para un LLM de auditoría NIIF, tres puntos (76 configuraciones de 19 modelos abiertos; cuantización, caché KV, decodificación especulativa; decodificación por sufijos de 44,0 s a 23,5 s por auditoría), una ventana con el resultado de ejemplo sobre un informe sintético y un panel con el resultado medido: Qwen3-14B AWQ, tiempo por auditoría de 44,0 s a 23,5 s (−47 %), de 1,41 $ a 0,69 $ por 1.000 auditorías en alquiler de GPU, unas 245 auditorías por hora en una tarjeta a través de la API en vivo"
-summary: "Un asistente que da a los auditores una primera revisión del informe NIIF de un cliente, con los errores y los puntos que comprobar, cada uno con su página, su evidencia y la referencia NIIF. Funciona en la GPU de la firma, así que ningún informe sale de ella, y medí 76 configuraciones de 19 modelos abiertos en una RTX 4090 para elegir el de producción."
+summary: "La firma quería una primera revisión de los informes NIIF de sus clientes, y ningún informe podía salir de ella. Lo difícil resultó ser fiarse de las cifras, no leer el PDF, así que medí 76 configuraciones de 19 modelos abiertos en una RTX 4090 y las ordené por calidad de auditoría y goodput en lugar de velocidad bruta. Hoy el asistente devuelve cada error con su página, su evidencia y la referencia NIIF."
 description: "Un LLM que da a los auditores una primera revisión de informes NIIF: errores entre páginas, puntos de interés y referencias NIIF, en la GPU de la firma, con 76 configuraciones medidas."
 outcomes:
   - "Una auditoría: 44,0 s → 23,5 s (−47 %) con decodificación por sufijos."
@@ -11,9 +11,20 @@ outcomes:
   - "0 datos de informes enviados a API externas de LLM. Toda la inferencia corre en la GPU de la firma."
 ---
 
-## El problema
+## El encargo
 
-Un auditor abre el informe anual de un cliente y tiene que encontrar lo que está mal, por ejemplo una cifra de deudores en las notas que no coincide con el balance, un estado de flujos de efectivo que no termina en el saldo de efectivo o una revelación que las NIIF exigen y el informe omite. Hacerlo a mano es lento, y es el mismo trabajo en cada informe. Los modelos de chat generales no ayudan, porque inventan cifras y los estados financieros no publicados de un cliente no se pueden enviar a una API externa.
+La firma quería una primera revisión de los informes anuales NIIF de sus clientes, porque encontrar a mano los mismos tipos de errores es lento y es el mismo trabajo en cada informe.
+
+## Lo que tenía que averiguar
+
+- **¿Qué es un hallazgo útil?** Algo que un auditor pueda comprobar enseguida, por ejemplo una cifra de deudores en las notas que no coincide con el balance, un estado de flujos de efectivo que no termina en el saldo de efectivo o una revelación que las NIIF exigen y el informe omite, con la página, la cita y la referencia NIIF al lado.
+- **¿Pueden los datos salir de la firma?** No, los estados financieros no publicados de un cliente no se pueden enviar a una API externa, así que todo tenía que funcionar en la GPU de la propia firma, una tarjeta de 24 GB.
+- **¿Quién actúa con el resultado?** El auditor, que verifica cada hallazgo, así que la herramienta propone y la persona decide.
+- **¿Qué rapidez y qué coste bastan?** Eso decide el modelo, así que preferí medirlo en lugar de suponerlo.
+
+## Dónde estaba el problema de verdad
+
+Leer el PDF nunca fue lo difícil. Lo difícil era fiarse de las cifras, porque los modelos de chat generales se las inventan, así que la pregunta real pasó a ser qué modelo abierto da los hallazgos más fiables en una tarjeta de 24 GB. La vara de medir obvia, los tokens por segundo, resultó ser la equivocada: Qwen2.5-7B era el más rápido, con 484 tokens por segundo, pero solo encontró el 40 % de los errores insertados, y los modelos de 14B llegaban a su velocidad máxima solo cuando el primer token tardaba de 10 a 40 segundos. Por eso ordené 76 configuraciones por calidad de auditoría y por goodput, las llamadas que siguen respondiendo dentro del objetivo de latencia, y así salió ganador Qwen3-14B. Eso también marcó el diseño, porque todo lo que se puede comprobar con aritmética lo comprueba el código y no el modelo.
 
 ## Qué construí
 
@@ -94,11 +105,15 @@ La propia velocidad varía entre ejecuciones en la misma máquina, un 1,7 % en t
 
 **Un bucle de mejora con recompensas verificables.** Los errores insertados, sus páginas y sus cifras se conocen, así que el recall, la exactitud numérica y el anclaje son recompensas que el código puede verificar, que es la misma idea que usa RLVR para entrenar. Aquí el bucle mejora la configuración de servicio y no los pesos del modelo, y un nuevo campeón sustituye al anterior solo si gana por al menos 2 puntos.
 
-**Límites, sin adornos.** Mis umbrales de calidad para producción son exactitud numérica 98 %, exactitud de página 95 %, anclaje 95 %, recall 85 % y validez del esquema 99 %, y ninguna configuración los cumple todavía, así que son los mejores resultados hasta ahora y no un modelo certificado. Las puntuaciones salen de informes sintéticos en inglés, no de un conjunto de referencia revisado por contables, y casi todas las filas son ejecuciones únicas.
+## Riesgos y compromisos
 
-## En producción
+En una auditoría una cifra equivocada es peor que una que falta, así que cada hallazgo sigue siendo un borrador para el auditor, los prompts prohíben afirmar fraude y se descarta todo hallazgo cuya cita no coincide con su página. También renuncié al modelo de 4 bits, más barato: encontraba los mismos errores, pero la prueba emparejada lo dejó 21 puntos peor en las cifras, así que producción sirve FP8 y paga 1,83 $ en lugar de 0,69 $ por 1.000 auditorías.
 
-La firma sirve ya Qwen3-14B FP8 con caché KV en FP8, la configuración con la mejor puntuación de calidad (70,8, recall 72 %, exactitud numérica 70 %), y vLLM lo carga sin conexión desde un almacén de modelos verificado con SHA-256. La API de auditoría habla el formato chat-completions de OpenAI, de modo que `POST /v1/chat/completions` recibe el informe como texto o como un PDF en base64 y devuelve el JSON de la auditoría, con streaming, un bloque de uso y `GET /v1/models`. Qwen3-14B AWQ y Phi-4 FP8 están en disco como respaldo, a un minuto de cambio.
+## Cómo se puso en marcha
+
+Las pruebas comparativas se hicieron en una GPU alquilada y solo con informes sintéticos, mientras que los documentos reales de los clientes se quedan en el hardware de la firma. La API admite como máximo cuatro auditorías a la vez, justo antes del punto en que la caché se llena y las respuestas se frenan, y Qwen3-14B AWQ y Phi-4 FP8 están en disco como respaldo, a un minuto de cambio.
+
+La firma sirve ya Qwen3-14B FP8 con caché KV en FP8, la configuración con la mejor puntuación de calidad (70,8, recall 72 %, exactitud numérica 70 %), y vLLM lo carga sin conexión desde un almacén de modelos verificado con SHA-256. La API de auditoría habla el formato chat-completions de OpenAI, de modo que `POST /v1/chat/completions` recibe el informe como texto o como un PDF en base64 y devuelve el JSON de la auditoría, con streaming, un bloque de uso y `GET /v1/models`.
 
 <Video src="/videos/auditpro-api-demo.mp4" poster="/videos/auditpro-api-demo.jpg" ratio="16 / 9" title="API de Audit Pro: una llamada real desde un portátil" caption="Una llamada real desde un portátil a la API pública de producción: la comprobación de salud, la lista de modelos, un 401 sin clave, un PDF sintético de siete páginas enviado como archivo en base64 con streaming (53,5 s, 13.763 tokens), el JSON de la auditoría y los errores inyectados para comparar. Detectó los cuatro errores inyectados, el del balance por el lado equivocado, y añadió cuatro hallazgos que no estaban inyectados. La espera está acortada; la clave y la dirección solo aparecen como variables." />
 
@@ -144,6 +159,10 @@ Una sola imagen de contenedor reúne vLLM, la API, el dashboard, Prometheus y Gr
 251 tests se ejecutan sin GPU contra un motor simulado, 154 de la API y el pipeline y 97 de puntuación, selección y el laboratorio. En 40 informes sintéticos las comprobaciones deterministas encuentran todos los errores que buscan, y en 20 informes limpios no señalan nada.
 
 La API pide una clave en cada ruta de auditoría y de métricas, y nunca se registran los cuerpos de las peticiones ni los prompts. El controlador de despliegue solo acepta imágenes de la lista permitida, fijadas por digest y firmadas. Los benchmarks en GPU alquiladas usan solo informes sintéticos, mientras que los documentos reales de clientes se procesan en el hardware de la propia firma.
+
+## Cómo se mide el éxito
+
+Un generador crea informes de empresas inventadas con errores insertados en las cifras impresas y guarda las respuestas exactas, así que cada ejecución se puntúa sin un LLM como juez. Las señales tempranas son el anclaje, la validez del esquema y el tiempo hasta el primer token, mientras que los resultados que le importan a la firma son el tiempo por auditoría, los errores encontrados y el coste por 1.000 auditorías. Mis umbrales de calidad para producción son exactitud numérica 98 %, exactitud de página 95 %, anclaje 95 %, recall 85 % y validez del esquema 99 %, y ninguna configuración los cumple todavía, así que son los mejores resultados hasta ahora y no un modelo certificado. Las puntuaciones salen de informes sintéticos en inglés, no de un conjunto de referencia revisado por contables, y casi todas las filas son ejecuciones únicas.
 
 ## Próximos pasos
 

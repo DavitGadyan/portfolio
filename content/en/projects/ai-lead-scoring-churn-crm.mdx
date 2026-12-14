@@ -4,7 +4,7 @@ date: 2026-03-28
 lastmod: 2026-10-29
 cover: /images/portfolio/aileadscores.png
 coverAlt: "Next.js dashboard showing AI lead scores and churn risk by account"
-summary: "An AI engine inside S1mple.ai that scores leads by repeat-conversion likelihood and flags churn risk, with a Next.js dashboard that shows the scores. The back end is FastAPI and LangChain, MCP connectors link it to HubSpot, Monday, Zoho and four databases, and it scales on Kubernetes."
+summary: "The client wanted marketing to stop spreading its budget evenly across the CRM and focus on the accounts where effort changes the outcome. The data was already in their CRM and database, so I built one scoring engine that uses it in place through MCP connectors and gives every contact a repeat-conversion and a churn score, with the reasoning on a Next.js dashboard."
 description: "AI lead scoring and churn detection SaaS: Next.js dashboard, FastAPI, LangChain, MCP connectors to HubSpot/Monday/Zoho and Postgres/MySQL/Supabase/MongoDB, Kubernetes."
 categories:
   - ai-erp-saas
@@ -46,9 +46,20 @@ outcomes:
 featured: false
 ---
 
-## The problem
+## The ask
 
-Marketing budgets get spread evenly across a CRM because nobody can say which accounts deserve attention. The client wanted every contact scored for repeat-conversion likelihood and churn risk, using the data already in their CRM and database, so that campaigns could focus on the few accounts where effort changes the outcome.
+The client wanted every contact in their CRM scored for repeat-conversion likelihood and churn risk, using the data they already had, so that campaigns could focus on the few accounts where effort changes the outcome.
+
+## What I needed to find out
+
+- **Why is the budget spread evenly today?** Because nobody can say which accounts deserve attention, so every contact needs a score that answers that question.
+- **Which signals matter?** Two per contact, the likelihood of converting again and the risk of churning, each shown on the dashboard with the reasoning behind it.
+- **Where does the data live?** In whatever the client already has, which can be HubSpot, Monday or Zoho on the CRM side and PostgreSQL, MySQL, Supabase or MongoDB on the database side, so the engine had to use it in place.
+- **Where do the results go?** To the dashboard and back into the CRM, where the campaigns are run from.
+
+## Finding the real problem
+
+The obvious way to read that many systems is a connector written for each CRM and database, but with three CRMs and four databases that turns into a lot of bespoke glue code. So I made MCP servers the integration layer, which lets the agent read and write through tools and keeps the scoring engine independent of the CRM and the database.
 
 ## What I built
 
@@ -58,3 +69,7 @@ Marketing budgets get spread evenly across a CRM because nobody can say which ac
 - CRM connectors for HubSpot, Monday and Zoho.
 - Database connectors for PostgreSQL, MySQL, Supabase and MongoDB, so the engine runs on whatever the client already has.
 - Kubernetes for scaling and managing the containers.
+
+## How success is measured
+
+Success here is a change in where the marketing effort goes, so the question is whether campaigns follow the two signals instead of the whole CRM. Because every score comes with its reasoning on the dashboard, a marketer can check a churn flag or a score before acting on it, and the engine is now a module inside the S1mple.ai platform.

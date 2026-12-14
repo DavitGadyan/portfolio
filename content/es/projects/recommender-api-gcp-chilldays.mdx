@@ -1,7 +1,7 @@
 ---
 title: "API de recomendación híbrida en GCP (Chilldays)"
 coverAlt: "Maquetas de la app ChillDays en dos móviles con un chat que recomienda restaurantes"
-summary: "Fui líder técnico y consultor del equipo de IA del cliente mientras construía un sistema de recomendación híbrido para ChillDays, una app de ocio. Orienté el diseño del filtrado por reglas, colaborativo y por contenido en Python, revisé el código y dirigí el despliegue como API REST en GCP. Sus endpoints recomiendan restaurantes, fiestas de playa y discotecas con datos de Firebase."
+summary: "ChillDays, una app de ocio, necesitaba que su propio equipo de IA sacara adelante un recomendador híbrido. Manos tenían, lo que faltaba era liderazgo técnico, así que como líder técnico definí la arquitectura del filtrado por reglas, colaborativo y por contenido en Python, revisé el código y dirigí el despliegue, que llevó el recomendador del diseño a una API REST en Google Cloud con 3 tipos de petición."
 description: "Sistema de recomendación híbrido (reglas, colaborativo y contenido) en Python, desplegado como API REST en GCP con datos de Firebase para la app de ocio ChillDays; rol de líder técnico."
 outcomes:
   - "Etapa del recomendador: diseño → producción, como API REST en Google Cloud a la que llama la app ChillDays."
@@ -10,9 +10,19 @@ outcomes:
   - "Los propios ingenieros del cliente construyeron el sistema y es suyo. Yo aporté arquitectura, revisión de código y mentoría."
 ---
 
-## El problema
+## El encargo
 
-ChillDays es una app de ocio que sugiere restaurantes donde comer, fiestas en la playa a las que apuntarse y discotecas para salir de noche. El cliente ya tenía un equipo de ingenieros de IA, así que no necesitaba otro par de manos escribiendo código por su cuenta. Necesitaba a alguien que guiara al equipo para construir un sistema de recomendación híbrido y ponerlo en producción.
+ChillDays es una app de ocio que sugiere restaurantes donde comer, fiestas en la playa a las que apuntarse y discotecas para salir de noche, y el cliente quería construir un sistema de recomendación híbrido para ella y ponerlo en producción.
+
+## Lo que tenía que averiguar
+
+- **¿Qué pide la app?** Tres tipos de petición, que son dónde comer, a qué fiesta en la playa ir y qué discoteca elegir.
+- **¿Dónde están los datos?** En Firebase, donde ya viven los datos de la app.
+- **¿Quién construye el sistema y de quién es?** Del propio equipo de ingenieros de IA del cliente, así que el diseño tenía que ser algo que ellos pudieran implementar y mantener.
+
+## Dónde estaba el problema de verdad
+
+El cliente no necesitaba otro par de manos escribiendo código por su cuenta, porque ya tenía un equipo de ingenieros de IA. Lo que faltaba era alguien que guiara a ese equipo por el diseño y hasta producción, así que mi trabajo pasó a ser arquitectura, revisión de código y mentoría, no escribir yo el sistema.
 
 ## Qué construí
 
@@ -24,6 +34,6 @@ Como consultor y líder técnico, orienté al equipo del cliente en el diseño, 
 - Despliegue de la API en Google Cloud Platform.
 - Revisión de código y mentoría técnica para los ingenieros que hacían la implementación.
 
-## Cómo se entregó
+## Cómo se puso en marcha
 
 Mi papel fue de consultoría y orientación, no de implementación en solitario. Definí la arquitectura del filtrado híbrido, revisé el código del equipo a medida que llegaba y dirigí el despliegue en GCP, para que el sistema de recomendación saliera como un servicio que la app pudiera llamar. Lo construyeron los propios ingenieros del cliente y es suyo.

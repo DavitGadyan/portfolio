@@ -5,7 +5,7 @@ lastmod: '2026-10-29'
 client: Jonathan Cooper
 cover: /images/portfolio/pca_stocks-anal.png
 coverAlt: "Principal component analysis illustration plotting stock tickers with a scree-plot inset"
-summary: "A Python pipeline that finds cheap and expensive sectors on the yield curve. It pulls sector data from Bloomberg through xbbg, standardises it with pandas, numpy and StandardScaler, and uses scikit-learn PCA to extract the dominant curve movements, whose reconstruction residuals flag mispriced sectors automatically. Optional KMeans groups similar patterns, and Matplotlib and Plotly charts support analyst review."
+summary: "The client wanted cheap and expensive sectors on the yield curve flagged automatically, because spotting them by eye across many sectors was slow and inconsistent. Since a curve moves mostly along a few dominant factors, I pulled the data from Bloomberg through xbbg, ran a scikit-learn PCA and used each sector's reconstruction residual as the flag, with Matplotlib and Plotly charts for analyst review."
 description: "Quant pipeline in Python: Bloomberg yield-curve data via xbbg, scikit-learn PCA on sector yields, residual-based cheap/expensive flags, optional KMeans, Plotly and Matplotlib charts."
 categories:
   - finance-quant
@@ -36,9 +36,15 @@ outcomes:
 featured: false
 ---
 
-## The problem
+## The ask
 
-A yield curve moves mostly along a few dominant factors, and a sector that drifts away from what those factors imply is cheap or expensive against the rest of the curve. Spotting that by eye across many sectors is slow and inconsistent, so the client wanted a Python pipeline that pulls the data from Bloomberg, runs the decomposition and flags the mispriced sectors with no manual work.
+The client wanted a Python pipeline that pulls the data from Bloomberg, runs the decomposition and flags the mispriced sectors with no manual work, because spotting them by eye across many sectors is slow and inconsistent.
+
+## What I needed to find out
+
+- **What makes a sector cheap or expensive?** A yield curve moves mostly along a few dominant factors, and a sector that drifts away from what those factors imply is cheap or expensive against the rest of the curve.
+- **Where does the data come from?** Straight from Bloomberg, sector by sector, instead of a chain of manual exports and spreadsheets.
+- **How does the analyst check a flag?** On charts rather than tables, so each flag can be opened and inspected.
 
 ## What I built
 
@@ -52,3 +58,7 @@ A yield curve moves mostly along a few dominant factors, and a sector that drift
 ## Data and infrastructure
 
 The data comes straight from Bloomberg via xbbg, and the whole workflow runs as one Python program, from pulling the curves to flagging the mispriced sectors, with no chain of manual exports and spreadsheets.
+
+## How success is measured
+
+Each flag rests on a number, the residual between a sector's actual and reconstructed yields, so the same rule is applied to every sector on every run instead of a judgement made by eye, and the analyst can check any flag on the charts.

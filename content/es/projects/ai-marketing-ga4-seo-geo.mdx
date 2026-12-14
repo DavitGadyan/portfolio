@@ -1,7 +1,7 @@
 ---
 title: "Marketing con IA: GA4, Ads, SEO y GEO/AEO"
 coverAlt: "Nube de palabras oscura en torno a AI Marketing con SEO, GEO, AEO, GA4, ROI y ROAS"
-summary: "Rehice el seguimiento de conversiones de un sitio B2B con GA4, GTM, ID de clic de Google Ads, un crawler FastAPI y SEO técnico, y ahora cada consulta se vincula al clic que la pagó. Las rutas de contacto medidas pasaron de 0/3 a 3/3, el peso de página de 11,58 MB a 1,21 MB y las páginas indexables de 1 a 116."
+summary: "Un sitio B2B tenía la analítica instalada pero no sabía si su tráfico traía clientes, porque todas las vías de contacto la esquivaban y no generaban páginas vistas. Añadí eventos de GA4 y GTM en cada vía, captura del ID de clic de Google Ads, importación de conversiones y SEO técnico, y las rutas medidas pasaron de 0/3 a 3/3, el peso de página de 11,58 MB a 1,21 MB y las páginas indexables de 1 a 116."
 description: "Seguimiento de conversiones y SEO técnico: GA4, GTM, atribución por ID de clic de Google Ads, crawler FastAPI sobre PostgreSQL, Playwright y schema.org para motores de respuesta IA."
 outcomes:
   - "Rutas de contacto medidas: 0 de 3 → 3 de 3."
@@ -10,9 +10,19 @@ outcomes:
   - "Cada consulta se remonta al clic de pago exacto. Las conversiones se importan a Google Ads, Meta y LinkedIn."
 ---
 
-## El problema
+## El encargo
 
-La mayoría de las empresas sabe cuánta gente visita su web, pero pocas saben cuántos de esos visitantes intentaron ponerse en contacto o qué anuncio los trajo. En este sitio B2B la analítica estaba instalada y, aun así, todas las vías reales de contacto la esquivaban, porque el formulario enviaba a un gestor externo, los botones solo desplazaban la página y los enlaces salían a LinkedIn y WhatsApp. Nada de eso genera una página vista, así que nada quedaba registrado y la empresa no podía saber si su tráfico traía clientes.
+La mayoría de las empresas sabe cuánta gente visita su web, pero pocas saben cuántos de esos visitantes intentaron ponerse en contacto o qué anuncio los trajo, y esta empresa B2B necesitaba saber si su tráfico traía clientes.
+
+## Lo que tenía que averiguar
+
+- **¿Qué cuenta como consulta?** Un contacto por cualquiera de las tres vías, es decir, el formulario externo, los botones de desplazamiento y los enlaces a LinkedIn y WhatsApp.
+- **¿Por qué hay que juzgar el gasto en publicidad?** Por consultas y no por clics, así que cada consulta tiene que remontarse al clic de pago exacto.
+- **¿A dónde tienen que llegar las conversiones?** A Google Ads, Meta y LinkedIn, para que las plataformas publicitarias tengan consultas reales hacia las que optimizar.
+
+## Dónde estaba el problema de verdad
+
+La analítica estaba instalada y no registraba ninguna consulta, lo que fácilmente se podía leer como un sitio que no trae clientes. La causa real era que todas las vías de contacto la esquivaban, porque el formulario enviaba a un gestor externo, los botones solo desplazaban la página y los enlaces salían a otros sitios. Nada de eso genera una página vista, así que nada quedaba registrado, y el arreglo era un evento en cada vía y no una herramienta de analítica nueva.
 
 ## Qué construí
 
@@ -34,6 +44,10 @@ La mayoría de las empresas sabe cuánta gente visita su web, pero pocas saben c
 Las plataformas publicitarias ya tienen consultas reales hacia las que optimizar, y el propietario recibe una respuesta clara sobre qué ha devuelto la inversión.
 
 Trabajo igual en cada proyecto. Empiezo con una auditoría y un informe en lenguaje claro que puedes verificar tú mismo, después corrijo los puntos donde se pierde dinero y, por último, automatizo el flujo de marketing con IA, con una persona que aprueba cada decisión final.
+
+## Cómo se mide el éxito
+
+Cada evento se verifica en DebugView y unas comprobaciones con Playwright confirman que se dispara, y el motor de auditoría guarda los hechos de medición en PostgreSQL con su procedencia y su historial, así que cada cambio se puede comparar con lo anterior. Lo que nota el propietario llega después, en las plataformas publicitarias, que ahora juzgan el gasto por las consultas importadas y no por los clics.
 
 ## Vídeo
 

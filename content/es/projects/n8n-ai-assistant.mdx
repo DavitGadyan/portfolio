@@ -1,7 +1,7 @@
 ---
 title: "Asistente de productividad con IA en n8n"
 coverAlt: "Lienzo de n8n: nodo AI Agent conectado a OpenAI, memoria y herramientas de Calendar, Gmail, búsqueda y X"
-summary: "Un asistente de IA low-code hecho en n8n sobre OpenAI GPT-4o para emprendedores y profesionales con poco tiempo. Un único flujo agéntico investiga temas en la web, gestiona eventos de Google Calendar, envía correos con Gmail, guarda contactos en Google Sheets y redacta publicaciones para X. Está publicado en GitHub como flujo abierto que otros pueden reutilizar."
+summary: "Los fundadores y los profesionales con poco tiempo reparten su administración diaria entre cinco herramientas, y aunque cada tarea es pequeña, saltar entre ellas todo el día no lo es. Así que construí un único agente en n8n sobre OpenAI GPT-4o que recibe una petición en lenguaje natural y llama a la herramienta adecuada, desde la búsqueda web y Google Calendar hasta Gmail, Google Sheets y X. Está publicado en GitHub como flujo abierto."
 description: "Asistente de productividad con IA en n8n y GPT-4o: investigación web, eventos de Google Calendar, envío con Gmail, contactos en Google Sheets y publicaciones para X."
 outcomes:
   - "La administración repartida entre 5 herramientas empieza ahora con 1 petición en lenguaje natural a un solo asistente."
@@ -10,9 +10,15 @@ outcomes:
   - "Publicado como flujo abierto en GitHub. Otros lo importan y conectan sus propias cuentas de Google y de X."
 ---
 
-## El problema
+## El encargo
 
-La administración diaria de un fundador o de un profesional ocupado está repartida entre cinco herramientas, que son un buscador, un calendario, el correo, una lista de contactos y una cuenta social. Cada tarea es pequeña, pero saltar entre todas ellas durante el día no lo es. Quería un único asistente que recibiera una petición en lenguaje natural y la ejecutara en esas herramientas, y lo construí en n8n para que todo quedara visible y editable como un flujo.
+Un fundador o un profesional ocupado quiere un único asistente que reciba una petición en lenguaje natural y la ejecute en las cinco herramientas entre las que se reparte su administración diaria, que son un buscador, un calendario, el correo, una lista de contactos y una cuenta social.
+
+## Lo que tenía que averiguar
+
+- **¿En qué se va el tiempo?** Cada tarea es pequeña, pero saltar entre todas las herramientas durante el día no lo es, así que una sola petición tiene que llegar a todas.
+- **¿A qué herramientas tiene que llegar?** Búsqueda web, Google Calendar, Gmail, Google Sheets para los contactos y X para las publicaciones.
+- **¿Cómo ve alguien lo que puede hacer el asistente?** Lo construí en n8n para que todo quedara visible y editable como un flujo, con cada capacidad como un nodo que cualquiera puede revisar.
 
 ## Qué construí
 

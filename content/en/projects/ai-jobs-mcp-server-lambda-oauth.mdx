@@ -5,7 +5,7 @@ lastmod: 2026-11-15
 cover: /images/portfolio/aijobs-cover.jpg
 coverVideo: /videos/covers/aijobs.mp4
 coverAlt: "AI Jobs MCP cover: the title Remote MCP Server and the line Google OAuth, AWS Lambda, Live Data on a dark blue backdrop, with a glass cube holding a lambda symbol linked to three job cards and a shield with a keyhole"
-summary: "A production remote MCP server that lets Claude, Cursor and other MCP clients search live AI job leads stored in Supabase. Users sign in with Google, every tool is read-only and calls are limited to 2 per minute per IP. It runs serverless on AWS Lambda, deploys with one command and costs cents per month."
+summary: "I wanted my live AI job leads inside Claude and Cursor, which needs a remote MCP server that settles who may connect, what they may do and what it costs to run. Google does not let MCP clients register themselves, so the server acts as an OAuth proxy, every tool is read-only with 2 calls per minute per IP, and it runs on AWS Lambda for cents per month."
 description: "Remote MCP server for AI job leads: Google OAuth sign-in, read-only tools, per-IP rate limit, serverless on AWS Lambda with DynamoDB, one-command SAM deploy."
 categories:
   - ai-agents
@@ -49,9 +49,21 @@ featured: true
 order: 25
 ---
 
-## The problem
+## The ask
 
-Job leads are only useful if you can query them where you already work, and an MCP server puts them inside Claude or Cursor. But a remote server has to settle three things that a local demo skips: who may connect, what they may do and what it costs to run. AI Jobs MCP answers with Google sign-in, read-only tools behind a rate limit, and a serverless deployment that idles at almost no cost. It is a personal project built on my own lead data.
+Job leads are only useful if you can query them where you already work, so AI Jobs MCP, a personal project built on my own lead data, puts them inside Claude or Cursor through a remote MCP server.
+
+## What I needed to find out
+
+A remote server has to settle three things that a local demo skips.
+
+- **Who may connect?** Anyone with a verified Google e-mail, through Google sign-in with only the `openid` and `email` scopes, so the Google app needs no review.
+- **What may they do?** Only read, so every tool is annotated read-only, only GET requests leave the server and each IP gets 2 tool calls per minute.
+- **What does it cost to run?** As little as possible, which is why the deployment is serverless and idles at almost no cost.
+
+## Finding the real problem
+
+The question that took real design was sign-in. The obvious move is to point MCP clients at Google, but MCP clients expect to register themselves with the server they connect to and Google does not offer that, so the server itself had to become the OAuth proxy in between. That handshake also has to survive cold starts and be shared across Lambda instances, which is why its state is encrypted with Fernet and kept in DynamoDB, next to the rate-limit counters that need the same property.
 
 ## The product in use
 
@@ -69,7 +81,7 @@ Job leads are only useful if you can query them where you already work, and an M
 
 Every column name is checked against the live schema and every value is quoted, so tool input cannot reshape the query.
 
-**Sign-in with Google.** MCP clients expect to register themselves with the server they connect to, and since Google does not offer that, the server acts as an OAuth proxy where clients register with it and users sign in at Google. Only the `openid` and `email` scopes are requested, so the Google app needs no review and any account with a verified e-mail gets access. On the first connection a branded consent page asks for approval.
+**Sign-in with Google.** The server acts as an OAuth proxy, where clients register with it and users sign in at Google. Only the `openid` and `email` scopes are requested, so the Google app needs no review and any account with a verified e-mail gets access. On the first connection a branded consent page asks for approval.
 
 ![AI Jobs consent page in the browser: the application AI Jobs demo asks to access the MCP server AI Jobs, with the callback address, Allow Access and Deny buttons, and a note that access is read-only](/images/portfolio/aijobs-consent.jpg)
 
@@ -92,6 +104,10 @@ A Function URL replaces API Gateway, and a zip package on Graviton replaces Dock
 - **Secrets stay on the server.** The Supabase key, the Google client secret and the token-signing key live in Lambda environment variables and never reach a client.
 - **Spec fallbacks.** Lambda renames the `WWW-Authenticate` header on 401 responses, so clients find the authorization server through `/.well-known/oauth-protected-resource/mcp` instead, as the MCP specification allows.
 
-## Deploy and test
+## How it was rolled out
 
 One script builds the Linux arm64 wheels with uv, deploys the SAM stack and then prints the server URL and the Google redirect URI. The stack is a DynamoDB table, a log group and the function with its Function URL. 24 pytest tests cover the leads client, the authentication and branding pages and the rate limit, and ruff runs on every edit.
+
+## How success is measured
+
+Success here is practical, because a client signs in, calls a tool and gets live leads back, while the tests confirm that the tools stay read-only and the rate limit holds. The cost side is checked against the Lambda and DynamoDB free tiers at personal traffic, and CloudWatch keeps the logs for 14 days.

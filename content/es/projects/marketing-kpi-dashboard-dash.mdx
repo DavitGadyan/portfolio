@@ -1,7 +1,7 @@
 ---
 title: "Dashboard de KPI de marketing (Meta, Google Ads, Stripe, GA)"
 coverAlt: "Mano tocando un icono de KPI entre símbolos hexagonales de gráficos, diana y personas sobre un portátil"
-summary: "Medición de marketing para una empresa que quería saber cuánto impulsan sus campañas el rendimiento. Definí los KPI, extraje los datos de las API de Meta, Google Ads, Stripe y Google Analytics en Python, calculé las métricas y entregué un dashboard interactivo en Plotly Dash que muestra cada KPI a lo largo del tiempo y por sector, con filtros."
+summary: "La empresa quería saber si sus campañas de marketing impulsan el rendimiento y cuánto. Los datos estaban repartidos en 4 fuentes, pero el hueco de fondo era que nadie había definido el rendimiento, así que primero acordé un marco de KPI y después llevé los datos de Meta, Google Ads, Stripe y Google Analytics a un dashboard de Plotly Dash con cada KPI en el tiempo y por sector."
 description: "Programa de KPI de marketing: diseño de KPI, extracción de datos de las API de Meta, Google Ads, Stripe y Google Analytics en Python y un dashboard interactivo en Plotly Dash."
 outcomes:
   - "Dónde consultar los datos de campañas: 4 fuentes separadas → 1 dashboard con un único conjunto coherente de métricas."
@@ -10,18 +10,32 @@ outcomes:
   - "Cada KPI se ve a lo largo del tiempo y por sector en una aplicación interactiva en Plotly Dash, con filtros bajo demanda."
 ---
 
-## El problema
+## El encargo
 
-Tras varios años de actividad, la empresa quería una respuesta clara a una pregunta difícil, que era si sus campañas de marketing impulsan el rendimiento y cuánto. La evidencia estaba repartida entre plataformas publicitarias, un proveedor de pagos y la analítica web, que no hablaban entre sí, y nadie había definido todavía cómo medir ese rendimiento. Los detalles del negocio son confidenciales, así que aquí solo se describe el enfoque.
+Tras varios años de actividad, la empresa quería una respuesta clara a una pregunta difícil, que era si sus campañas de marketing impulsan el rendimiento y cuánto. Los detalles del negocio son confidenciales, así que aquí solo se describe el enfoque.
+
+## Lo que tenía que averiguar
+
+- **¿Dónde está la evidencia?** En plataformas publicitarias, un proveedor de pagos y la analítica web, que no hablaban entre sí.
+- **¿Qué significa aquí rendimiento?** Nadie lo había definido todavía, así que lo primero fue un marco de KPI acordado con el cliente.
+- **¿Qué datos necesita cada KPI?** La auditoría de datos preguntaba si la empresa ya los almacena y dónde, y, si no, qué fuente externa puede proporcionarlos.
+
+## Dónde estaba el problema de verdad
+
+Parecía que el problema eran los datos dispersos y que la solución era un dashboard. Pero un dashboard hecho primero habría mostrado lo que los datos ponían fácil, porque nadie había decidido qué significaba rendimiento, así que el hueco de verdad era esa definición y el marco de KPI tenía que ir antes que cualquier código.
 
 ## Qué construí
 
 - Un marco de KPI acordado con el cliente, para que cada métrica responda a una pregunta concreta sobre el impacto de las campañas.
-- Una auditoría de datos que preguntaba qué datos necesita cada KPI, si la empresa ya los almacena y dónde, y, si no, qué fuente externa puede proporcionarlos.
+- Una auditoría de datos que relacionó cada KPI con los datos que necesita y con el sitio donde están.
 - Código de extracción en Python para la API de Facebook/Meta, la API de Google Ads, la API de Stripe y Google Analytics, para el que hubo que revisar decenas de páginas de documentación de API.
 - Limpieza de datos y cálculo de KPI que conciliaron las fuentes en un único conjunto coherente de métricas.
 - Una aplicación web interactiva en Plotly Dash que muestra cada KPI a lo largo del tiempo y dentro de sectores concretos, controlada con desplegables y campos de entrada.
 
-## Cómo se entregó
+## Cómo se puso en marcha
 
 Trabajé por etapas y no empecé por el dashboard. Primero vino la definición de KPI, después la auditoría de datos, la extracción y el cálculo, y solo entonces llegó la aplicación. Así la aplicación final responde a las preguntas que hizo el cliente, no a las que los datos hacían fáciles.
+
+## Cómo se mide el éxito
+
+Cada KPI del marco está ligado a una pregunta concreta sobre el impacto de las campañas, así que el propio dashboard es la herramienta de seguimiento, y el cliente sigue cada métrica en el tiempo y por sector con los filtros en lugar de consultar cuatro fuentes por separado.

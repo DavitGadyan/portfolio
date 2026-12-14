@@ -1,7 +1,7 @@
 ---
 title: "Dashboard de tendencias y sentimiento bursátil"
 coverAlt: "Dashboard bursátil de Equeum: selector de ticker, rango de fechas, control de suavizado y gráfico de sentimiento frente a precio"
-summary: "Un dashboard web para Equeum (antes Machina Software) en el que un analista elige un ticker y compara su interés en Google Trends con el sentimiento de varias API, con gráficos de correlaciones y patrones entre ambas series. Son dos aplicaciones enlazadas en Python, y después añadí un análisis de sentimiento en Reddit durante el episodio de GameStop."
+summary: "Equeum (antes Machina Software) quería ver si la atención y el ánimo del público respecto a una acción se movían con su precio, pero el interés de búsqueda y el sentimiento estaban en API distintas que un analista extraía a mano. Construí un dashboard en Python de dos aplicaciones enlazadas donde elegir un ticker enfrenta Google Trends con varias API de sentimiento, y después añadí el sentimiento de Reddit frente a precios y rentabilidades durante el episodio de GameStop."
 description: "Dashboard bursátil de tendencias y sentimiento para Equeum: app web en Python que une la API de Google Trends, API de sentimiento y datos de Reddit con gráficos de correlación."
 outcomes:
   - "Obtener tendencia y sentimiento de una acción: extracción a mano de API distintas → elegir 1 ticker."
@@ -10,9 +10,15 @@ outcomes:
   - "Un estudio de Reddit relaciona cambios de precio y rentabilidades con el sentimiento público de meme stocks como GameStop."
 ---
 
-## El problema
+## El encargo
 
-Equeum (antes Machina Software) quería ver si la atención y el ánimo del público respecto a una acción se movían con su precio. El interés de búsqueda y el sentimiento viven en API distintas, así que un analista tenía que extraer cada fuente a mano antes de poder comparar nada. La petición era una interfaz web en la que alguien elige un ticker y ve de inmediato tendencias, sentimiento y cómo se relacionan.
+Equeum (antes Machina Software) quería ver si la atención y el ánimo del público respecto a una acción se movían con su precio, con una interfaz web en la que alguien elige un ticker y ve de inmediato tendencias, sentimiento y cómo se relacionan.
+
+## Lo que tenía que averiguar
+
+- **¿Dónde están los datos?** En API distintas, Google Trends para el interés de búsqueda y varios proveedores para el sentimiento, así que un analista tenía que extraer cada fuente a mano antes de poder comparar nada.
+- **¿Quién lo usa?** Un analista que elige un ticker de una lista de valores soportados y no debería tener que ejecutar código.
+- **¿Qué tiene que responder la pantalla?** Cómo se relacionan el sentimiento y el interés de búsqueda de esa acción, con las correlaciones y los patrones recurrentes en gráficos.
 
 ## Qué construí
 
@@ -25,3 +31,7 @@ Equeum (antes Machina Software) quería ver si la atención y el ánimo del púb
 ## Datos e infraestructura
 
 La herramienta une fuentes que nunca se diseñaron para unirse, en concreto series de Google Trends, puntuaciones de varios proveedores de sentimiento, publicaciones de Reddit e histórico de precios. Cada fuente se obtiene por ticker y se representa junto a las demás, de modo que las vistas de correlación comparan series comparables y no feeds en bruto y separados.
+
+## Cómo se mide el éxito
+
+El éxito está en el trabajo del analista, donde elegir un ticker sustituye a extraer cada API a mano y no hay que ejecutar código. El estudio de Reddit se juzga de otra forma, por cómo encajan los cambios de precio y las rentabilidades con el sentimiento público hacia acciones concretas.

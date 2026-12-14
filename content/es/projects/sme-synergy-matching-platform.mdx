@@ -1,7 +1,7 @@
 ---
 title: "Plataforma de matching de sinergias entre pymes con IA"
 coverAlt: "Dashboard de matching con anillos de potencial de sinergia estratégica, de ingresos, de costes y financiera"
-summary: "Una plataforma web con IA que calcula puntuaciones de sinergia entre pequeñas y medianas empresas, para que un negocio vea hasta qué punto encaja con un posible socio. Construí el frontend en React y un algoritmo de puntuación a medida respaldado por un modelo de machine learning, y desplegué la aplicación en Vercel, donde está en producción."
+summary: "La clienta quería emparejar pequeñas y medianas empresas según la sinergia que crearían juntas, con una puntuación de un modelo de IA y no hecha a mano, en una web que los usuarios abrieran en el navegador. Así que construí el frontend en React y un algoritmo de puntuación a medida respaldado por un modelo de machine learning como un solo producto, y lo desplegué en Vercel, donde está en producción."
 description: "Plataforma web en React que puntúa la sinergia entre pymes con un algoritmo de matching a medida respaldado por ML, desplegada en Vercel. Desarrollo full-stack hasta una URL pública."
 outcomes:
   - "Puntuación de sinergia: valoración manual → un algoritmo a medida basado en un modelo de machine learning."
@@ -10,9 +10,15 @@ outcomes:
   - "Una aplicación web alojada que se abre en el navegador, no un notebook ni una hoja de cálculo."
 ---
 
-## El problema
+## El encargo
 
-La clienta quería una plataforma web que emparejara pequeñas y medianas empresas según la sinergia que crearían juntas, con una puntuación que saliera de un modelo de IA y no de una valoración manual. También tenía que ser una aplicación web real y alojada, que los usuarios abrieran en el navegador, no un notebook ni una hoja de cálculo.
+La clienta quería una plataforma web que emparejara pequeñas y medianas empresas según la sinergia que crearían juntas, para que un negocio vea hasta qué punto encaja con un posible socio.
+
+## Lo que tenía que averiguar
+
+- **¿De dónde debe salir la puntuación?** De un modelo de IA y no de una valoración manual, así que el núcleo es un algoritmo de puntuación a medida construido sobre un modelo de machine learning.
+- **¿Cómo llegará la gente a ella?** Desde el navegador, porque tenía que ser una aplicación web real y alojada, no un notebook ni una hoja de cálculo.
+- **¿Qué necesita ver cada empresa?** Sus puntuaciones de sinergia, en la interfaz y junto a la propia empresa.
 
 ## Qué construí
 
@@ -21,6 +27,6 @@ La clienta quería una plataforma web que emparejara pequeñas y medianas empres
 - La conexión entre el frontend y la lógica de puntuación, para que las puntuaciones aparezcan en la interfaz.
 - El despliegue en Vercel, que da a la clienta una plataforma en producción y accesible públicamente.
 
-## Cómo se entregó
+## Cómo se puso en marcha
 
 Construí la plataforma como un único producto, no como un modelo más una interfaz aparte. La app en React y el algoritmo de puntuación se desarrollaron juntos y se enviaron a Vercel como un solo despliegue, así que la clienta pudo compartir una URL y empezar a probar de inmediato.

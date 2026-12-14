@@ -1,7 +1,7 @@
 ---
 title: "Análisis de currículums con NLP y LLM"
 coverAlt: "Ilustración plana de unas manos con una lupa sobre un currículum en un escritorio"
-summary: "Análisis con NLP y LLM de dos grupos de currículums, de candidatos de alto valor y de bajo valor, para encontrar patrones y diferencias que no se aprecian a simple vista. A partir de un conjunto de unos 30 CV etiquetados por la clienta, hice un análisis exploratorio, diseñé características y ajusté un clasificador de alta precisión en Python."
+summary: "La clienta tenía currículums de candidatos potenciales de alto valor y de bajo valor y quería saber qué los separa, porque las diferencias no se apreciaban a simple vista. A partir de unos 30 CV etiquetados por ella, exploré el texto antes de tocar ningún modelo, diseñé características con lo que salió y ajusté en Python un clasificador con herramientas de NLP y LLM que separa los dos grupos con alta precisión."
 description: "Análisis de CV con NLP, ChatGPT y machine learning: EDA sobre unos 30 currículums etiquetados por la clienta, ingeniería de características y un clasificador de alta precisión."
 outcomes:
   - "El clasificador separa los 2 grupos de candidatos, de alto y de bajo valor, con alta precisión."
@@ -10,9 +10,15 @@ outcomes:
   - "Construido con herramientas de NLP y LLM (ChatGPT), con características sacadas del análisis exploratorio."
 ---
 
-## El problema
+## El encargo
 
-La clienta tenía dos conjuntos de currículums, de candidatos potenciales de alto valor y de bajo valor, y la pregunta era qué los separa, porque las diferencias no se apreciaban a simple vista. El encargo era usar herramientas de NLP e IA para encontrar los patrones, similitudes y diferencias ocultos entre los dos grupos. A ser posible, el trabajo también debía predecir a qué grupo pertenece un CV nuevo.
+La clienta tenía dos conjuntos de currículums, de candidatos potenciales de alto valor y de bajo valor, y la pregunta era qué los separa, y a ser posible cómo predecir a qué grupo pertenece un CV nuevo.
+
+## Lo que tenía que averiguar
+
+- **¿Por qué la respuesta no es evidente?** Las diferencias no se apreciaban a simple vista, así que el encargo era usar herramientas de NLP e IA para encontrar los patrones, similitudes y diferencias ocultos entre los dos grupos.
+- **¿Qué etiquetas hay?** Un conjunto de unos 30 CV etiquetados por la clienta, sobre el que se construyeron tanto la exploración como el clasificador.
+- **¿Qué tiene que salir de todo esto?** Una imagen explícita de en qué se diferencian los grupos y un modelo que sitúe un CV nuevo en uno de ellos.
 
 ## Qué construí
 
@@ -20,3 +26,7 @@ La clienta tenía dos conjuntos de currículums, de candidatos potenciales de al
 - Ingeniería de características basada en esas conclusiones del EDA, que convierte el texto de los CV en señales de las que el modelo puede aprender.
 - Un modelo de clasificación construido con herramientas de NLP y LLM (ChatGPT) que separa a los candidatos de alto valor de los de bajo valor.
 - Ajuste de parámetros contra el conjunto etiquetado hasta alcanzar una precisión alta. La clienta aportó unos 30 CV etiquetados, lo que hizo el EDA y el modelado mucho más fiables que con un corpus sin etiquetar.
+
+## Cómo se mide el éxito
+
+El clasificador se ajusta y se evalúa sobre el conjunto etiquetado de la clienta, donde separa los dos grupos con alta precisión, mientras que el análisis se valora por si convierte diferencias que no se veían a simple vista en patrones que la clienta puede ver.

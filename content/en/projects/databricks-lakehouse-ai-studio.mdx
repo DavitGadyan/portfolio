@@ -5,7 +5,7 @@ lastmod: 2026-11-06
 cover: /images/portfolio/databricks-lakehouse-cover.jpg
 coverVideo: /videos/covers/databricks-lakehouse.mp4
 coverAlt: "Lakehouse AI Studio cover: three stacked metal slabs, bronze, silver and gold, with a glowing orange sphere above them on a navy background, next to the title Lakehouse AI Studio and the line From raw data to trusted AI answers, with people in control"
-summary: "A full-stack accelerator for Databricks AI projects, where data flows through bronze, silver and gold with quality checks and then feeds plain-English questions, document search and fraud agents. Risky actions wait for a person, and each AI task runs on a local or a hosted model. Tested on 2.96M real NYC taxi trips and not an official Databricks product."
+summary: "Databricks clients want data from many sources in a governed lakehouse with provable numbers, then AI that makes nothing up and takes no unapproved action. The hard part is trust, not the model, so code computes scores and risk, a guard limits the SQL and a person approves risky actions. Tested on 2.96M real NYC taxi trips, it is a personal project, not an official Databricks product."
 description: "Databricks accelerator: medallion pipelines with quality checks, guarded text-to-SQL and RAG, fraud agents with human approval, Spark failure diagnosis, local or hosted models."
 categories:
   - databases-data-eng
@@ -51,9 +51,21 @@ featured: true
 order: 23
 ---
 
-## The problem
+## The ask
 
-Databricks job posts and published customer projects ask for the same things, which are to get data from many sources into a governed lakehouse and prove the numbers, and then to add AI that makes nothing up and takes no unapproved action. I analysed 12 Upwork posts and 172 published Databricks customer projects, and the analysis is in the repository. Then I built that product and ran it on real public data, so that a client sees the result before hiring. It is a personal project, not client work or an official Databricks product.
+Databricks clients want data from many sources in a governed lakehouse with numbers they can prove, and then AI on top that makes nothing up and takes no unapproved action. I built that product and ran it on real public data, so that a client sees the result before hiring, and it is a personal project, not client work or an official Databricks product.
+
+## What I needed to find out
+
+- **Is that really what the market asks for?** I analysed 12 Upwork posts and 172 published Databricks customer projects, which ask for the same things, and the analysis is in the repository.
+- **Where does the data come from?** From many places, so the platform supports eight kinds of source, from cloud files, HTTP and JDBC to Databricks tables, Delta Shares and PDFs.
+- **How does someone know a number is right?** Reconciliation accounts for every row and every dollar between layers, and every AI answer shows its SQL or its sources.
+- **Who decides on a risky action?** An approver, since high-risk actions, reruns, backfills and KPI promotions wait for a person and every decision lands in an append-only audit log.
+- **Where may the data go?** That changes per task, so each AI task runs on local Ollama, Databricks Model Serving or Microsoft Foundry, and sending its data to a hosted model needs explicit confirmation.
+
+## Finding the real problem
+
+The obvious way to build this is one AI layer on top of the data that answers and acts. But what those posts and projects share is the need to trust the numbers and the actions, so most of the design went into deciding what the model is allowed to do. Rules, scores and risk levels are computed by code and the model only explains them without being able to lower a risk level, and the SQL it writes runs only over gold tables through a read-only guard. The other thing that changes from client to client is the data, and because pipelines are defined in YAML and Spark SQL inside a pack, a new client setup becomes a new folder in `packs/` instead of new platform code.
 
 ## The product in use
 
@@ -107,8 +119,12 @@ Gold tables feed the guarded text-to-SQL, gold features feed the ML model tracke
 
 A React and TypeScript front end on Vite talks to a FastAPI backend, and Postgres with pgvector holds the application state and the document index. One `make setup` creates the environment and secrets, `make api` and `make web` run it, and `make demo` checks the whole demo path against a running API.
 
-## What is and is not verified
+## Risks and trade-offs
 
-Local mode is tested end to end, with 88 backend tests and AI evals per pack. The Databricks adapters, Microsoft Foundry and Delta Sharing are tested only against fakes until they are connected to real services. The Databricks Asset Bundle is included but has not run on a live workspace yet, and the interface labels the adapter as unverified until it has.
+Local mode is tested end to end, but the Databricks adapters, Microsoft Foundry and Delta Sharing are tested only against fakes until they are connected to real services. The Databricks Asset Bundle is included but has not run on a live workspace yet, so the interface labels the adapter as unverified until it has.
 
-Streaming means micro-batches over a folder, and there is no Kafka or Event Hubs source. Lineage is table-level from the pack declarations and is not read from Unity Catalog. The companies in the use-case catalog are market references from Databricks' published summit post, never customers of this product.
+I also kept some parts simpler than a production platform would need. Streaming means micro-batches over a folder, with no Kafka or Event Hubs source, and lineage is table-level from the pack declarations rather than read from Unity Catalog. The companies in the use-case catalog are market references from Databricks' published summit post, never customers of this product.
+
+## How success is measured
+
+Local mode is checked by 88 backend tests, the AI evals in each pack and `make demo`, which runs the whole demo path against a running API. On the data side, the quarantine and the reconciliation of rows and dollars between layers show whether the numbers hold, and on the AI side the audit log and the model router, which logs every call with its tokens and time, show what ran, on which model and who approved it.

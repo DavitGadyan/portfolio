@@ -5,7 +5,7 @@ lastmod: 2026-11-09
 cover: /images/portfolio/smartsearch-cover.jpg
 coverVideo: /videos/covers/smartsearch.mp4
 coverAlt: "SmartSearch cover: the title SmartSearch and the line Ecommerce search, ranking and A/B testing engine on a pale blue and sand backdrop, next to two tilted screenshots, the console's experiment report and the storefront home page with its search bar"
-summary: "An ecommerce search engine over 42,994 real furniture and decor products, where keyword and semantic retrieval are fused, a LightGBM ranker orders the results and every result explains its score. Offline NDCG@10 rises from 0.688 to 0.722 on 233k human relevance grades. An A/B engine issues ship, keep running or reject, and shopper behaviour is simulated and labelled as such."
+summary: "Search teams have to prove that a ranking change makes shoppers buy more, and offline scores are easy to inflate, since leaked clicks alone moved one baseline from 0.58 to 0.71. So SmartSearch, over 42,994 real WANDS products, judges its LightGBM ranker on 233k human grades with clicks zeroed, NDCG@10 0.688 to 0.722, and an A/B engine on simulated shoppers decides ship, keep running or reject."
 description: "Ecommerce search engine: hybrid retrieval, LightGBM learning to rank, A/B tests with honest verdicts, and a Claude assistant that checks out over the Agentic Commerce Protocol."
 categories:
   - data-science-ml
@@ -53,9 +53,21 @@ featured: true
 order: 24
 ---
 
-## The problem
+## The ask
 
-Ecommerce search teams must prove that a ranking change makes shoppers buy more, not only that it scores better offline. That takes a ranker judged on human grades without leakage, an experiment engine that reaches its own verdict and a clear line between real and simulated. SmartSearch builds that whole loop as a personal project, not client work. The catalog, queries and relevance grades come from Wayfair's public WANDS dataset, and the project is not affiliated with Wayfair.
+Ecommerce search teams must prove that a ranking change makes shoppers buy more, not only that it scores better offline. SmartSearch builds that whole loop as a personal project, not client work, and the catalog, queries and relevance grades come from Wayfair's public WANDS dataset, while the project is not affiliated with Wayfair.
+
+## What I needed to find out
+
+- **What counts as proof?** A change that makes shoppers buy more, measured online, so an offline win only earns a place in an A/B test.
+- **How is relevance judged fairly?** On human grades without leakage, the 233k WANDS judgments, with behavioural features zeroed for the headline number.
+- **Who reads the result?** A merchant in the console, so the experiment engine has to reach its own plain verdict instead of leaving a p-value to interpret.
+- **What about new queries and new shoppers?** Queries never searched during warm-up are scored on their own, and a new shopper gets a personalization boost of zero.
+- **Where is the line between real and simulated?** The catalog, queries and grades are real and all shopper behaviour is simulated, so every result has to say which side it comes from.
+
+## Finding the real problem
+
+An offline score is the obvious proof that a ranking change works, and it is easy to make it look better than it is. Before I froze the behavioural features, one split moved the baseline from 0.58 to 0.71 from leaked clicks alone, and a contextual bandit that looked 4% better in off-policy evaluation showed −6.2% conversion live. So the hard part was not building a better ranker but proving one, which is why the headline NDCG@10 has behavioural features zeroed and every offline win must still survive an A/B test that reaches its own verdict.
 
 ## The product in use
 
@@ -116,14 +128,20 @@ A Next.js 15 storefront and console talk to a FastAPI backend.
 - **ML runtime.** Inside the API process run bm25s indexes, model2vec embeddings held as an in-memory matrix, rank fusion, the LightGBM ranker, the affinity boost, the bandit, item-item similarity and the knowledge graph.
 - **Data.** PostgreSQL with pgvector holds the catalog, the append-only event log and the SQL marts the console reads, and Redis caches shopper profiles.
 - **Model registry.** MLflow keeps the models, and a new model is promoted only when its cross-validated NDCG@10 is at least as good as the champion's.
-- **Simulator.** It draws 20,000 shoppers from six personas and sends every search through the API's ranking code, with a position-biased click model is calibrated on the public Retailrocket clickstream.
+- **Simulator.** It draws 20,000 shoppers from six personas and sends every search through the API's ranking code, with a position-biased click model calibrated on the public Retailrocket clickstream.
 - **Decision layer.** It answers fixed-option questions (query intent, assistant routing, a relevance judge) through Microsoft-Decision-1 or a local fallback, so the system runs without credentials.
 
 One `make setup` downloads the data, builds the indexes, trains the ranker, runs the simulation and writes the experiment report.
 
-## What is real and what is simulated
+## Risks and trade-offs
+
+The main risk on a page like this is mistaking a simulated result for a real one, so this is where the line runs.
 
 - **Real.** The 42,994 products, the queries and the 233k graded relevance judgments (WANDS), plus the funnel ratios used to calibrate the simulator (Retailrocket).
 - **Simulated.** All shopper behaviour (20,000 personas, 2.6M events over 35 days), while prices, brands and stock are synthesized and flagged in the data.
 
 So the A/B results validate the pipeline and statistics, not a business case, and the conversion lift is not significant. Product photos are either generated from the catalog text (166) or representative photos from the Amazon Berkeley Objects dataset matched by text similarity (17,396), and both kinds are labelled on the product page. Checkout uses a mock payment provider, and tests created in the console read on simulated traffic with an assumed effect until real visitors arrive. The project is not affiliated with Wayfair or Amazon.
+
+## How success is measured
+
+Offline, every strategy is scored on NDCG@10, MRR and Recall@50 with 5-fold cross-validation and a confidence interval on the lift, and MLflow promotes a new model only when its NDCG@10 is at least as good as the champion's. Online, the A/B engine measures conversion, revenue per visitor and search click-through with an A/A test alongside, and its verdict, not the offline score, decides what ships.

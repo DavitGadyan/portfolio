@@ -4,7 +4,7 @@ date: 2024-09-30
 lastmod: 2026-10-29
 cover: /images/portfolio/rag_pinecone.png
 coverAlt: "RAG system diagram: data sources and Pinecone vector store, ChatGPT-4, retrieval step and UI"
-summary: "A research assistant for 2024 blockchain and crypto regulation across several jurisdictions, where LangChain pipelines load PDFs, CSVs, HTML and plain text into a Pinecone vector store. GPT-4 answers legal questions in a Streamlit UI and cites its sources inline, and the project ships with Docker configuration and deployment scripts so that other teams can adapt it."
+summary: "The goal was a chatbot that answers jurisdiction-specific questions on fast-moving 2024 crypto regulation in seconds. The sources were scattered across scanned PDFs, CSVs, notes and web pages, and the real gap was knowing which document a claim came from, so LangChain loads all four formats into one Pinecone index with source references and GPT-4 answers with inline citations, with retrieval in under a second."
 description: "RAG chatbot over multi-jurisdiction crypto regulation: LangChain, GPT-4, Pinecone vector store, Streamlit UI, OCR ingestion for scanned PDFs, Docker and Streamlit Cloud deployment."
 categories:
   - ai-agents
@@ -42,9 +42,20 @@ featured: true
 order: 34
 ---
 
-## The problem
+## The ask
 
-Crypto and blockchain regulation moved fast in 2024 and differs from one jurisdiction to the next, while the primary sources are scattered across scanned PDFs, CSV tables, plain-text notes and HTML pages on sites such as Global Legal Insights. Answering one question meant reading across all of them, and even then it was unclear which document a claim came from. The goal was a chatbot that answers jurisdiction-specific legal questions in seconds and shows the source for every answer.
+The goal was a chatbot that answers jurisdiction-specific legal questions on crypto and blockchain regulation in seconds and shows the source for every answer.
+
+## What I needed to find out
+
+- **What makes the questions hard?** Crypto and blockchain regulation moved fast in 2024 and differs from one jurisdiction to the next, so every answer depends on where the question applies.
+- **Where do the sources live?** They are scattered across scanned PDFs, CSV tables, plain-text notes and HTML pages on sites such as Global Legal Insights.
+- **How does a user know an answer is right?** Each claim has to trace back to its document, which is why the citations sit inline in the answer.
+- **Who else will run it?** Other teams that want to point it at their own legal or policy documents, so it had to ship as a documented package.
+
+## Finding the real problem
+
+Answering one question meant reading across all of those sources, and even then it was unclear which document a claim came from. Speed alone would not fix that, because a fast answer without a traceable source does not help with a legal question, so the design stores each document in Pinecone with its source reference and GPT-4 answers from the retrieved passages, which the UI can cite.
 
 ## What I built
 
@@ -58,3 +69,7 @@ Crypto and blockchain regulation moved fast in 2024 and differs from one jurisdi
 ## Data and infrastructure
 
 The retrieval layer is what makes the answers trustworthy, because each document is stored in Pinecone with its source reference and the UI can cite where a passage came from. Tuning the embedding dimensions and index parameters kept storage cheap without slowing similarity search. The app runs on Streamlit Cloud, and with the Docker configuration and scripts a team can also deploy it on its own infrastructure.
+
+## How success is measured
+
+Success is what a researcher can check for themselves, whether a question is answered from the one index in under a second and whether each claim can be followed through its inline citation to the document it came from.

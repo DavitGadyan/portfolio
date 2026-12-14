@@ -1,7 +1,7 @@
 ---
 title: "Análisis LDA y LIWC de tuits"
 coverAlt: "Pantalla de pyLDAvis: mapa de distancia entre cuatro temas y gráfico de barras de términos principales encabezado por covid"
-summary: "Analítica de texto para Hamad S. de los tuits de Trump sobre la Covid y otros temas. Tras el análisis exploratorio y el preprocesado en Python, modelé los temas con LDA y entregué los clústeres como HTML interactivo de pyLDAvis. Después puntué el corpus con LIWC2015, cuyo autor, el Dr. James W. Pennebaker, ayudó a resolver un problema de codificación."
+summary: "Hamad S. quería entender de qué tuiteaba Trump durante la Covid y sobre otros temas, tanto los temas como lo que el lenguaje revelaba psicológicamente, así que el corpus necesitaba dos métodos. Tras el análisis exploratorio y el preprocesado en Python, modelé los temas con LDA, entregados como HTML interactivo de pyLDAvis, y puntué el corpus con LIWC2015 cuando su autor, el Dr. James W. Pennebaker, ayudó a resolver un problema de codificación."
 description: "Modelado de temas con LDA y pyLDAvis y análisis psicolingüístico LIWC2015 de los tuits de Trump en la era Covid, en Python, entregado como visualizaciones HTML interactivas de temas."
 outcomes:
   - "2 métodos sobre el mismo corpus: modelado de temas con LDA y puntuación psicolingüística con LIWC."
@@ -10,15 +10,22 @@ outcomes:
   - "Archivo del diccionario LIWC2015: ilegible → decodificado. Su autor, el Dr. James W. Pennebaker, envió una versión decodificada."
 ---
 
-## El problema
+## El encargo
 
-El cliente quería entender de qué tuiteaba Trump durante la Covid, y sobre algunos otros temas, de dos maneras complementarias. La primera era en qué temas se agrupaban los tuits, y la segunda, qué revelaba psicológicamente el propio lenguaje. Eso exigía dos métodos sobre el mismo corpus, el modelado de temas con LDA para encontrar los temas y LIWC para dar la puntuación psicolingüística.
+El cliente quería entender de qué tuiteaba Trump durante la Covid, y sobre algunos otros temas, de dos maneras complementarias, en qué temas se agrupaban los tuits y qué revelaba psicológicamente el propio lenguaje.
+
+## Lo que tenía que averiguar
+
+- **¿Qué método responde a cada pregunta?** Dos métodos sobre el mismo corpus, el modelado de temas con LDA para encontrar los temas y LIWC para dar la puntuación psicolingüística.
+- **¿Cómo va a leer el cliente los temas?** En el navegador, así que los clústeres se exportan como archivos HTML interactivos de pyLDAvis y no como tablas estáticas.
+- **¿Está el corpus listo para modelar?** Solo después del análisis exploratorio y el preprocesado de texto, que fueron lo primero.
 
 ## Qué construí
 
 - Análisis exploratorio del corpus de tuits y, después, preprocesado de texto para dejarlo listo para el modelado.
 - Modelado de temas con LDA en Python, con los clústeres exportados como archivos HTML interactivos de pyLDAvis. En el navegador, el cliente puede explorar cada tema, sus términos principales y cómo se relacionan los temas entre sí.
 - Análisis LIWC en Python con el diccionario LIWC2015, que genera las puntuaciones de categorías lingüísticas y psicológicas del corpus completo.
-- Una solución para el propio diccionario. Nuestro archivo LIWC2015 estaba codificado de un modo que las herramientas no podían leer, así que contacté con el autor del trabajo, el Dr. James W. Pennebaker, que amablemente envió una versión decodificada.
 
-Muchas gracias al Dr. Pennebaker por desbloquear la parte de LIWC.
+## Qué falló y cómo lo arreglé
+
+La parte de LIWC se atascó porque nuestro archivo del diccionario LIWC2015 estaba codificado de un modo que las herramientas no podían leer, así que contacté con el autor del trabajo, el Dr. James W. Pennebaker, que amablemente envió una versión decodificada. Muchas gracias al Dr. Pennebaker por desbloquear la parte de LIWC.

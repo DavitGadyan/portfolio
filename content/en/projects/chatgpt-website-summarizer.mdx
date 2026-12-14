@@ -5,7 +5,7 @@ lastmod: 2026-10-29
 client: Blake Schindler
 cover: /images/portfolio/chatgpt.jpg
 coverAlt: "Hands typing on a laptop with a glowing Chat GPT head-and-gears graphic"
-summary: "A web application that takes a URL, scrapes the page and sends the content to ChatGPT, which summarises it and extracts the key details the client specified. The result comes back as a clean table that downloads as an Excel file. I built it in Python Dash with the ChatGPT API for a private client."
+summary: "Blake Schindler needed web pages turned into structured information quickly, and neither copying by hand nor a generic summariser would return the specific fields required. So I built a Python Dash app where the client pastes a URL, the page is scraped, and the ChatGPT API summarises it and extracts the key details the client specified into a clean table that downloads as an Excel file."
 description: "Python Dash web app that scrapes a URL, summarises it with the ChatGPT API, extracts client-specified fields and exports the result as a downloadable Excel table."
 categories:
   - ai-agents
@@ -31,9 +31,15 @@ outcomes:
 featured: false
 ---
 
-## The problem
+## The ask
 
-The client needed to turn web pages into structured information quickly, which meant pasting a URL and getting back a summary and a fixed set of key details in a format that opens in a spreadsheet. Reading each page and copying the details by hand did not scale, and a generic summariser would not return the specific fields the client wanted.
+The client needed to turn web pages into structured information quickly, which meant pasting a URL and getting back a summary and a fixed set of key details in a format that opens in a spreadsheet, because reading each page and copying the details by hand did not scale.
+
+## What I needed to find out
+
+- **What must the output contain?** The specific fields the client wanted, which a generic summariser would not return, so the model is asked for those details and not a free-form summary.
+- **Where does the result go?** Into a spreadsheet, so the app shows a clean table that downloads as an Excel file.
+- **How much should the user have to do?** Paste one link, and the app scrapes, summarises and fills the table.
 
 ## What I built
 

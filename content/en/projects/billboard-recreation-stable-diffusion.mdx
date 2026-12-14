@@ -5,7 +5,7 @@ lastmod: '2026-10-29'
 client: Leonardo Santamaria
 cover: /images/portfolio/ai_billboard_det_upscale.png
 coverAlt: "Before-and-after view of a roadside drinks billboard photo and its AI-regenerated upscaled artwork"
-summary: "A pipeline that finds a billboard in a street photo, cuts it out and regenerates it at higher resolution with new details. Grounding DINO detects the billboard and OpenCV crops it, then Stable Diffusion with ControlNet tile_resample and Ultimate SD Upscale rebuilds the advert. Every generation parameter is documented, so the result can be reproduced."
+summary: "The client wanted an AI recreation of the advert in a billboard photo, with new details. A general image model rewrites the whole street scene because it does not know where the billboard ends, so Grounding DINO finds it and OpenCV crops it first. Then Stable Diffusion with ControlNet at a denoising strength of 0.4 rebuilds only the advert at 1280x1664, with every parameter recorded."
 description: "Billboard recreation pipeline: Grounding DINO zero-shot detection, OpenCV extraction, Stable Diffusion with ControlNet tile_resample and Ultimate SD Upscale to regenerate the advert."
 categories:
   - computer-vision
@@ -34,9 +34,19 @@ outcomes:
 featured: false
 ---
 
-## The problem
+## The ask
 
-The client had a photo of a billboard and wanted an AI-generated recreation of the advert, which meant detecting the billboard, extracting its boundaries, upscaling it and changing details in the artwork. A general image model cannot do that reliably from a street photo, because it does not know where the billboard ends and the sky begins, and left alone it rewrites the whole scene.
+The client had a photo of a billboard and wanted an AI-generated recreation of the advert, which meant detecting the billboard, extracting its boundaries, upscaling it and changing details in the artwork.
+
+## What I needed to find out
+
+- **What may change and what must stay?** The details of the artwork may change, while the structure of the original advert has to stay and the rest of the scene is not touched.
+- **Is there billboard training data?** No, so detection had to work from a text prompt with no training on billboard data.
+- **Can the client repeat or adjust the result?** Only if every generation parameter is recorded, seed included.
+
+## Finding the real problem
+
+The obvious approach is to hand the photo to an image model and ask for a better advert, but a general model cannot do that reliably from a street photo. It does not know where the billboard ends and the sky begins, and left alone it rewrites the whole scene. So the real job was to separate the advert from the photo before any generation, and then to limit how much the model may change, which is what the detector, the crop and the low denoising strength are for.
 
 ## What I built
 
@@ -47,3 +57,7 @@ The client had a photo of a billboard and wanted an AI-generated recreation of t
 - A documented parameter set that covers prompt, negative prompt, sampler, steps, CFG scale, seed and refiner, so the exact output can be reproduced.
 
 The cover shows the before and after.
+
+## How success is measured
+
+The result is judged on the image itself, whether the original structure held while the details changed and whether the edges of the regenerated advert are clean. Because the full parameter set is recorded, the same output can be produced again, which turns a one-off generation into something the client can rerun or adjust.

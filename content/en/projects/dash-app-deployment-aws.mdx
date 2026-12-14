@@ -5,7 +5,7 @@ lastmod: 2026-10-29
 client: Jacqueline McShan
 cover: /images/portfolio/jacqueline-website.jpg
 coverAlt: "Jacqueline McShan's site: blue hero banner with portrait, About Me text and a Simulations menu"
-summary: "Deployment of Jacqueline McShan's Dash Plotly ML application to AWS. I revised the documentation and pinned package versions so the app installs reproducibly, made the code edits needed for hosting and ran it on an AWS EC2 instance, with Route 53 routing requests to her custom domain. The site is live at jacquelinemcshan.net."
+summary: "Jacqueline McShan wanted her Dash Plotly ML app, which worked on her machine, live under her own domain. The real job was making it reproducible rather than copying it to a server, so I pinned the package versions, revised the documentation and edited the code for hosting, then ran it on an AWS EC2 instance with Route 53 for the domain, live at jacquelinemcshan.net."
 description: "Dash Plotly application productionised on AWS: dependency pinning and documentation revision, EC2 hosting and Route 53 routing to a custom domain, live at jacquelinemcshan.net."
 categories:
   - cloud-devops-llmops
@@ -32,9 +32,19 @@ outcomes:
 featured: false
 ---
 
-## The problem
+## The ask
 
-Jacqueline McShan had a working Dash Plotly ML application on her machine and wanted it on the public web under her own domain. Going from a local script to a hosted service took three things. The dependency versions had to be settled, the install and run steps had to be documented, and the AWS services had to serve the app reliably without a heavy setup.
+Jacqueline McShan had a working Dash Plotly ML application on her machine and wanted it on the public web under her own domain.
+
+## What I needed to find out
+
+- **Which versions does the app really depend on?** They had to be settled, so the server would match the environment the app was developed in.
+- **Can someone else install and run it?** Only with the install and run steps written down, so the documentation needed revising.
+- **What does hosting need?** AWS services that serve the app reliably without a heavy setup, plus a way to send her domain to it.
+
+## Finding the real problem
+
+Copying the app to a server and starting it looks like the whole job, but an app that only runs on one laptop cannot be rehosted or fixed later. So I treated the deployment as a small productionisation job, and reproducible dependencies and clear documentation came first, before any AWS work.
 
 ## What I built
 
@@ -44,6 +54,10 @@ Jacqueline McShan had a working Dash Plotly ML application on her machine and wa
 - An AWS EC2 instance that hosts the Dash application.
 - Route 53 DNS configuration that sends requests for the custom domain to the instance.
 
-## How it was delivered
+## How it was rolled out
 
-I treated the deployment as a small productionisation job, not a copy-and-run. Reproducible dependencies and clear documentation came first, because an app that only runs on one laptop cannot be rehosted or fixed later. Once the package set was stable, the EC2 instance and the Route 53 records were straightforward.
+Once the package set was stable, the EC2 instance and the Route 53 records were straightforward, and the app went live at its own domain.
+
+## How success is measured
+
+The test is practical: the site answers at her domain, and the environment can be rebuilt from the documentation and the pinned versions on a new server, not only on the machine where it was written.

@@ -5,7 +5,7 @@ lastmod: '2026-10-29'
 client: Alan Arnott
 cover: /images/portfolio/gemini_langgraph.png
 coverAlt: "Illustration linking Google Gemini, a MultiAgent label and LangGraph, with two cartoon robots"
-summary: "A multi-agent document-review API for a law firm's due-diligence work, built with LangChain and LangGraph on Google Gemini. It checks cross-references, page numbers, party addresses, signature blocks and ABN/ACN identifiers, validates each ABN/ACN against an external API, and reads long contracts to return a Word review report."
+summary: "A law firm's due-diligence review API was rigid, with hard-coded prompts, a fixed list of ten recommendations, no room for long contracts and no check that ABN/ACN identifiers were real. So I built a LangChain and LangGraph multi-agent system on Google Gemini that takes the firm's own questions, runs five checks, validates every ABN/ACN against an external API and returns a Word review report."
 description: "Multi-agent legal document-review API on LangChain, LangGraph and Google Gemini: dynamic verification checks, external ABN/ACN validation, long-contract processing and Word reports."
 categories:
   - ai-agents
@@ -39,9 +39,21 @@ featured: true
 order: 33
 ---
 
-## The problem
+## The ask
 
-A law firm already used a document-review API in its due-diligence workflow, but it was rigid, with hard-coded prompts and recommendations that were always a fixed list of ten. It had no room for long contracts, and nothing checked that the Australian business identifiers (ABN/ACN) quoted in a document were real. This phase added dynamic verification checks, external validation and configurable output, driven by a multi-agent AI pipeline.
+A law firm already used a document-review API in its due-diligence workflow and wanted it to do more, so this phase added dynamic verification checks, external validation and configurable output, driven by a multi-agent AI pipeline.
+
+## What I needed to find out
+
+- **What held the existing API back?** It was rigid, with hard-coded prompts and recommendations that were always a fixed list of ten.
+- **Who decides what gets checked?** The firm, so the API had to accept any list of questions and variables from the web app and let the reviewer choose how many recommendations come back.
+- **What happens to long contracts?** The old API had no room for them, so the new workflow had to read long contracts and due-diligence materials end to end.
+- **How do we know an identifier is real?** Nothing checked that the Australian business identifiers (ABN/ACN) quoted in a document were real, so each one had to be confirmed against an outside source.
+- **What does the firm do with the result?** It works from Word review reports, so the output had to fit the firm's internal processes.
+
+## Finding the real problem
+
+It would have been easy to treat this as a matter of better prompts, but most of the limits came from what was fixed in code, the questions, the ten recommendations and the room for a document. So the questions and the number of recommendations became inputs from the web app, and long documents moved onto a multi-agent workflow on Gemini's extended context window. The identifiers needed a different answer, because whether an ABN/ACN is authentic is a fact to look up, which is why each one goes to an external verification API instead of being judged by the model.
 
 ## What I built
 
@@ -58,3 +70,7 @@ I designed and built a LangChain and LangGraph system on Google's Gemini LLM:
 ## Security and compliance
 
 Due diligence is a verification job, and the API treats it as one. It checks the document against itself through its cross-references, page numbers and signature blocks, and it checks ABN/ACN numbers against an external source of truth, so a mistyped or fabricated identifier is caught before anyone relies on it.
+
+## How success is measured
+
+Success for the firm is a Word report it can use as it is, built from its own questions with as many recommendations as the reviewer asked for. The identifier checks are measured against the external API, which also confirms that each one has the right digit count, rather than against the model's opinion.

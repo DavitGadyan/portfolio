@@ -1,7 +1,7 @@
 ---
 title: "LexDistill: Claude destilado en modelos locales de leyes e impuestos"
 coverAlt: "Gráfico de puntuación frente a latencia de LexDistill: puntuación en el test no visto frente a la latencia mediana por respuesta en cada ejecución, una línea por modelo desde su base sin ajustar (marcador pequeño) hasta sus versiones destiladas de Claude (marcador grande): Qwen3-14B 71,9 % y Mistral-Nemo 12B 70,9 % arriba con unos 27 s, después Qwen3-4B KD 60,1 %, Qwen3-8B 57,9 %, Phi-4 14B 56,2 %, Granite-3.3 8B 55,4 %, Qwen3-4B 55,1 % y Qwen3-1.7B 53,4 %, con una frontera de Pareto discontinua de la mejor puntuación para cada latencia"
-summary: "Claude responde bien a preguntas especializadas, pero cada respuesta cuesta dinero y envía los datos a una API externa. LexDistill enseña a siete modelos abiertos pequeños a responder como Claude en extranjería y fiscalidad de autónomos en España, y el mejor pasó del 59,2 % al 71,9 % en preguntas no vistas mientras las citas legales inventadas bajaban del 16 % al 0 %."
+summary: "Quien pregunta por extranjería o por la fiscalidad de los autónomos en España quiere respuestas tan buenas como las de Claude sin pagar por cada una ni enviar la pregunta a una API externa. Los modelos abiertos pequeños rompían el formato y se inventaban citas, así que destilé Claude en siete de ellos con respuestas comprobadas por código. El mejor pasó del 59,2 % al 71,9 % en preguntas no vistas y las citas inventadas bajaron del 16 % al 0 %."
 description: "Destilación de LLM: Claude como profesor, siete modelos abiertos (Qwen3, Granite, Phi-4, Mistral-Nemo) con QLoRA en una GPU de portátil, +49 pp, 0 % de citas inventadas, 0 $ de API."
 outcomes:
   - "Mejor modelo, puntuación en test no visto: 59,2 % → 71,9 %. Mistral-Nemo 12B: 27,1 % → 70,9 %."
@@ -11,11 +11,20 @@ outcomes:
   - "Funciona con 2,2 a 10,6 GB de memoria de GPU. Cada entrenamiento cupo en una GPU de portátil de 16 GB."
 ---
 
-## El problema
+## El encargo
 
-Los modelos grandes como Claude responden bien a preguntas especializadas, por ejemplo "¿cuál es el último día para presentar mi declaración trimestral de IVA?", pero cada respuesta se factura por tokens, necesita internet y envía la pregunta a una API externa, a menudo con datos personales. Un modelo abierto pequeño funciona gratis en un portátil, pero tal cual falla estas preguntas, se inventa citas legales y a menudo rompe el formato de salida.
+Los modelos grandes como Claude responden bien a preguntas especializadas, por ejemplo "¿cuál es el último día para presentar mi declaración trimestral de IVA?", pero cada respuesta se factura por tokens, necesita internet y envía la pregunta a una API externa, a menudo con datos personales. LexDistill comprueba si un modelo pequeño en una sola GPU de portátil puede aprender a responder como Claude en un campo concreto, que aquí es el derecho de extranjería en España (visados, situaciones de residencia, cambios de situación) y la fiscalidad de los autónomos (IVA, pagos fraccionados del IRPF, plazos de presentación).
 
-LexDistill comprueba si un modelo pequeño en una sola GPU de portátil puede aprender a responder como Claude en un campo concreto, que aquí es el derecho de extranjería en España (visados, situaciones de residencia, cambios de situación) y la fiscalidad de los autónomos (IVA, pagos fraccionados del IRPF, plazos de presentación).
+## Lo que tenía que averiguar
+
+- **¿A qué distancia está hoy un modelo pequeño?** Funciona gratis en un portátil, pero tal cual falla estas preguntas, se inventa citas legales y a menudo rompe el formato de salida.
+- **¿Pueden las respuestas del profesor ir directas al entrenamiento?** Sin revisar no, así que cada respuesta de Claude sigue un esquema JSON estricto y el código comprueba sus citas, referencias, cálculos, plazos y datos personales antes de que pase a ser dato de entrenamiento.
+- **¿En qué hardware tiene que caber?** En una RTX 4090 Laptop con 16 GB, tanto para entrenar como para responder.
+- **¿Cómo sé que una mejora es real?** Cada modelo destilado se compara con su propia base sin ajustar sobre preguntas que nunca aparecen en el entrenamiento, y uno de los conjuntos sale de una ley que se dejó fuera del entrenamiento.
+
+## Dónde estaba el problema de verdad
+
+La lectura obvia es que a un modelo pequeño le falta saber derecho y que hace falta uno más grande. Los resultados apuntan a otro sitio, porque las mayores ganancias fueron de los modelos que antes fallaban casi siempre el formato, mientras que los modelos base más fuertes, como Qwen3-14B y Phi-4 14B, ganaron menos. Así que buena parte de la distancia estaba en responder con la estructura esperada y citar la fuente real, y eso es lo que arregla entrenar con respuestas del profesor ya comprobadas. La otra parte eran los cálculos y las fechas, que no son una tarea de lenguaje, y por eso el código calcula las respuestas numéricas y de fechas y revisa las del profesor, y por eso el cálculo fiscal y los plazos siguen siendo las tareas más flojas de los alumnos.
 
 ## El panel en uso
 
@@ -95,9 +104,14 @@ La estimación de Sonnet usa la media medida en el propio proyecto, 2.494 tokens
 
 ![Economía: la calculadora de costes con Claude Sonnet y los 2.494 tokens de prompt y 731 de respuesta medidos, 12,30 $ por cada 1.000 peticiones solo con el profesor, la curva de coste mensual y el registro de uso de la API por etapa y modelo](/images/portfolio/lexdistill-economics.jpg)
 
-## Límites
+## Riesgos y compromisos
 
-- Es un prototipo de investigación, no asesoramiento legal ni fiscal, y sus respuestas pueden ser erróneas o estar desactualizadas.
-- Los conjuntos de evaluación son pequeños (de 23 a 51 preguntas), así que las diferencias de unos pocos puntos entre los mejores modelos destilados están dentro del ruido.
+Es un prototipo de investigación, no asesoramiento legal ni fiscal, y sus respuestas pueden ser erróneas o estar desactualizadas, por eso cada respuesta lleva sus citas literales y sus referencias. Preferí una afirmación que puedo demostrar a una más grande:
+
 - Claude no se puntuó en estos conjuntos, así que el resultado es "mucho mejor que el modelo pequeño sin ajustar, sin coste de API por petición", no "tan bueno como Claude".
+- Los conjuntos de evaluación son pequeños (de 23 a 51 preguntas), así que las diferencias de unos pocos puntos entre los mejores modelos destilados están dentro del ruido.
 - Los cálculos y las fechas siguen siendo el punto débil (cálculo fiscal y plazos en el mapa de calor), y el siguiente paso es dar al alumno la calculadora del código como herramienta.
+
+## Cómo se mide el éxito
+
+Cada ejecución se puntúa frente a su propia base sin ajustar en los tres conjuntos congelados, con una puntuación ponderada por tarea junto a la validez del esquema, las citas inventadas, los errores críticos, las abstenciones correctas y la calibración. La validez del formato y la comprobación de citas son las señales tempranas, mientras que lo que notaría un usuario son menos errores críticos de un modelo que cabe en su propia GPU sin coste de API por petición, y el panel sigue la memoria, la latencia y las curvas de entrenamiento de cada ejecución.

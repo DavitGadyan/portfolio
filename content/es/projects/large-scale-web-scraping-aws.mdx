@@ -1,7 +1,7 @@
 ---
 title: "Web scraping a gran escala en AWS (Scrapy, EC2, S3)"
 coverAlt: "Logotipo de Scrapy, un signo más y el logotipo de Amazon EC2 con un sello de seguridad"
-summary: "Un pipeline de web scraping a gran escala para Cary Sparrow, donde un crawler Scrapy en Python recoge datos de millones de páginas de indeed.com y rota proxies con Crawlera para no ser bloqueado. Un middleware propio envía cada elemento a AWS S3 con una convención de carpetas y nombres, y todo corre de forma programada en AWS EC2 con Ubuntu."
+summary: "Cary Sparrow necesitaba datos de millones de páginas de indeed.com entregados en S3 con un esquema fijo de carpetas y nombres. A ese volumen el crawler es lo fácil, porque una única IP acaba cortada y un rastreo lanzado a mano no es un pipeline, así que un spider de Scrapy rota proxies con Crawlera, envía cada elemento a S3 y se ejecuta de forma programada en AWS EC2, con 0 ejecuciones bloqueadas."
 description: "Crawler Scrapy programado en AWS EC2 con rotación de proxies Crawlera y middleware propio hacia S3: millones de datos de ofertas de empleo de Indeed en almacenamiento S3 estructurado."
 outcomes:
   - "Millones de datos de Indeed llegaron a S3 con la convención de carpetas y nombres del cliente, listos para su uso posterior."
@@ -10,9 +10,19 @@ outcomes:
   - "Un pipeline de 4 piezas: un crawler Scrapy, una capa de proxies, un middleware de almacenamiento en S3 y un planificador en la nube."
 ---
 
-## El problema
+## El encargo
 
-El cliente necesitaba datos de millones de páginas de indeed.com, no una muestra puntual, y tenían que llegar a un bucket de AWS S3 con una estructura de carpetas y una convención de nombres concretas para que otras herramientas pudieran consumirlos. A ese volumen fallan dos cosas. Una única IP que golpea un sitio millones de veces acaba cortada, y un rastreo que solo se ejecuta cuando alguien se acuerda de lanzarlo no es un pipeline de datos.
+El cliente necesitaba datos de millones de páginas de indeed.com, no una muestra puntual, y tenían que llegar a un bucket de AWS S3 con una estructura de carpetas y una convención de nombres concretas para que otras herramientas pudieran consumirlos.
+
+## Lo que tenía que averiguar
+
+- **¿Adónde va la salida y con qué forma?** A S3, con el esquema de carpetas y nombres de archivo del cliente, pactado de antemano, para que las herramientas posteriores lean directamente del bucket.
+- **¿Es un rastreo o un pipeline?** Un pipeline, así que tenía que ejecutarse según una programación en una máquina siempre encendida y no cuando alguien lo lanzara.
+- **¿Qué hará el sitio a ese volumen?** Bloquear una única dirección que lo golpee millones de veces, así que las peticiones tenían que salir de un conjunto cambiante de direcciones.
+
+## Dónde estaba el problema de verdad
+
+Escribir un spider para las páginas de ofertas de Indeed era lo fácil. A ese volumen fallan dos cosas, porque una única IP que golpea un sitio millones de veces acaba cortada y un rastreo que solo se ejecuta cuando alguien se acuerda de lanzarlo no es un pipeline de datos, así que la capa de proxies, el middleware de almacenamiento y la programación importaban tanto como el propio crawler.
 
 ## Qué construí
 
@@ -26,3 +36,7 @@ El cliente necesitaba datos de millones de páginas de indeed.com, no una muestr
 EC2 aporta la máquina siempre encendida y la programación lanza cada ejecución, mientras que Crawlera se encarga del lado de red y S3 guarda la salida con la estructura acordada. La convención de carpetas y nombres se pactó de antemano, así que los datos quedaban listos para su uso posterior directamente desde el bucket.
 
 Es un sistema pequeño, pero tiene la forma que acaban adoptando la mayoría de los scrapers en producción: un crawler sobre un framework, una capa de proxies, un middleware de almacenamiento y un planificador en un host en la nube.
+
+## Cómo se mide el éxito
+
+Aquí las medidas son sencillas, si una ejecución del rastreo queda bloqueada y si cada elemento llega al bucket con la estructura de carpetas y nombres pactada, porque eso es lo que permite a las herramientas posteriores usar los datos sin un paso manual.

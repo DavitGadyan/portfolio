@@ -1,7 +1,7 @@
 ---
 title: "Recreación de vallas con IA (Grounding DINO + Stable Diffusion)"
 coverAlt: "Comparativa de una valla publicitaria fotografiada en carretera y su recreación ampliada por IA"
-summary: "Un pipeline que localiza una valla publicitaria en una foto de calle, la recorta y la regenera a mayor resolución con nuevos detalles. Grounding DINO detecta la valla y OpenCV la recorta, y después Stable Diffusion con ControlNet tile_resample y Ultimate SD Upscale reconstruye el anuncio. Todos los parámetros de generación quedan documentados, así que el resultado se puede reproducir."
+summary: "El cliente quería una recreación con IA del anuncio de una valla a partir de una foto, con nuevos detalles. Un modelo de imagen genérico reescribe toda la escena de calle porque no sabe dónde termina la valla, así que primero Grounding DINO la localiza y OpenCV la recorta. Después Stable Diffusion con ControlNet y una fuerza de denoising de 0,4 reconstruye solo el anuncio a 1.280 × 1.664, con todos los parámetros registrados."
 description: "Recreación de vallas con IA: detección zero-shot con Grounding DINO, extracción con OpenCV y Stable Diffusion con ControlNet tile_resample y Ultimate SD Upscale para regenerarla."
 outcomes:
   - "Anuncio regenerado a 1.280 × 1.664 px con nuevos detalles."
@@ -11,9 +11,19 @@ outcomes:
   - "Todos los parámetros de generación quedan registrados, semilla incluida. El cliente puede repetir o ajustar el resultado."
 ---
 
-## El problema
+## El encargo
 
-El cliente tenía la foto de una valla publicitaria y quería una recreación del anuncio generada por IA, lo que suponía detectar la valla, extraer sus límites, ampliarla y cambiar detalles de la creatividad. Un modelo de imagen genérico no lo hace de forma fiable a partir de una foto de calle, porque no sabe dónde termina la valla y empieza el cielo y, si se le deja solo, reescribe toda la escena.
+El cliente tenía la foto de una valla publicitaria y quería una recreación del anuncio generada por IA, lo que suponía detectar la valla, extraer sus límites, ampliarla y cambiar detalles de la creatividad.
+
+## Lo que tenía que averiguar
+
+- **¿Qué puede cambiar y qué debe quedarse?** Pueden cambiar los detalles de la creatividad, mientras que la estructura del anuncio original se mantiene y el resto de la escena no se toca.
+- **¿Hay datos de entrenamiento de vallas?** No, así que la detección tenía que funcionar con un prompt de texto, sin entrenamiento con datos de vallas.
+- **¿Puede el cliente repetir o ajustar el resultado?** Solo si quedan registrados todos los parámetros de generación, semilla incluida.
+
+## Dónde estaba el problema de verdad
+
+Lo obvio es darle la foto a un modelo de imagen y pedirle un anuncio mejor, pero un modelo genérico no lo hace de forma fiable a partir de una foto de calle. No sabe dónde termina la valla y empieza el cielo y, si se le deja solo, reescribe toda la escena. Así que el trabajo de verdad era separar el anuncio de la foto antes de generar nada y después limitar cuánto puede cambiar el modelo, que es para lo que sirven el detector, el recorte y la fuerza de denoising baja.
 
 ## Qué construí
 
@@ -24,3 +34,7 @@ El cliente tenía la foto de una valla publicitaria y quería una recreación de
 - Un conjunto de parámetros documentado que incluye prompt, prompt negativo, sampler, pasos, escala CFG, semilla y refiner, para que la salida exacta se pueda reproducir.
 
 La portada muestra el antes y el después.
+
+## Cómo se mide el éxito
+
+El resultado se juzga en la propia imagen, si la estructura original se mantuvo mientras cambiaban los detalles y si los bordes del anuncio regenerado quedan limpios. Como el conjunto completo de parámetros queda registrado, la misma salida se puede volver a producir, lo que convierte una generación puntual en algo que el cliente puede repetir o ajustar.

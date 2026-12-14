@@ -1,7 +1,7 @@
 ---
 title: "Contraste de hipótesis sobre tickers bursátiles"
 coverAlt: "Gráfico bursátil con líneas de precios, velas y columnas de cifras en azul y naranja"
-summary: "Contraste estadístico de la hipótesis de un cliente de que los cambios de precio en tickers bursátiles con nombres parecidos se influyen entre sí. Reuní los datos de mercado, formulé la idea como hipótesis contrastable e hice el análisis de series temporales en Python, y el resultado confirmó una relación medible. Los detalles exactos son confidenciales a petición del cliente."
+summary: "El cliente intuía que los tickers bursátiles con nombres parecidos se mueven juntos, y quería saber si era cierto antes de construir nada encima. Una impresión sacada de un gráfico no bastaba para decidirlo, así que reuní los datos de mercado, formulé la idea como hipótesis contrastable e hice un análisis de series temporales en Python, que confirmó una relación medible. Los detalles son confidenciales a petición del cliente."
 description: "Contraste de hipótesis y análisis de series temporales en Python sobre datos de mercado, confirmando una relación de precios medible entre tickers con nombres parecidos."
 outcomes:
   - "Hipótesis del cliente confirmada. Los cambios de precio de tickers con nombres parecidos muestran una relación medible."
@@ -10,9 +10,15 @@ outcomes:
   - "La idea, los tickers y el método exacto son confidenciales a petición del cliente."
 ---
 
-## El problema
+## El encargo
 
-El cliente tenía una intuición sobre el mercado bursátil, la de que los tickers con nombres parecidos se mueven juntos y un cambio de precio en uno se refleja en los demás. Quería saber si el efecto era real antes de construir nada encima. La idea era suya, así que la formulación exacta y los tickers son confidenciales, y lo que puedo describir es la forma del trabajo.
+El cliente tenía una intuición sobre el mercado bursátil, la de que los tickers con nombres parecidos se mueven juntos y un cambio de precio en uno se refleja en los demás, y quería saber si el efecto era real antes de construir nada encima.
+
+## Lo que tenía que averiguar
+
+- **¿Qué contaría como respuesta?** Un resultado estadístico y no una impresión sacada de un gráfico, así que primero había que formular la idea como hipótesis contrastable.
+- **¿Qué datos necesita el contraste?** Los precios de mercado de los grupos de tickers con nombres parecidos que le interesaban, limpios en un único conjunto de datos.
+- **¿Qué se puede enseñar aquí?** Solo la forma del trabajo, porque la idea era suya, así que la formulación exacta y los tickers son confidenciales.
 
 ## Qué construí
 
@@ -20,3 +26,7 @@ El cliente tenía una intuición sobre el mercado bursátil, la de que los ticke
 - Una formulación de la idea del cliente como hipótesis contrastable, para que la respuesta fuera un resultado estadístico y no una impresión sacada de un gráfico.
 - Un análisis de series temporales en Python de cómo los cambios de precio de un ticker se relacionan con los de sus homólogos de nombre parecido.
 - Un breve informe con el método y la evidencia que respalda el resultado.
+
+## Cómo se mide el éxito
+
+El propio contraste es la medida, porque el cliente decide sobre un resultado estadístico y no sobre lo que parece mostrar un gráfico, y el informe le permite revisar el método y la evidencia que hay detrás.

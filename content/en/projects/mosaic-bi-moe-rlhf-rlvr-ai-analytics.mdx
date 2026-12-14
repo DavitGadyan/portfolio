@@ -5,7 +5,7 @@ lastmod: 2026-11-27
 cover: /images/portfolio/mosaicbi-cover.jpg
 coverVideo: /videos/covers/mosaicbi.mp4
 coverAlt: "Mosaic BI cover: company data sources flow through a glowing AI Gateway shield (policy, audit, secrets vault, OWASP LLM Top 10) into a Mixture-of-Experts router that sends work to Data, Finance, Marketing, Sales, Customer, Statistician and Executive experts, an executive dashboard on the right and a Continuous Learning loop of RLHF and RLVR underneath"
-summary: "Mosaic BI is an AI business-intelligence department: a manager asks why revenue fell and its analyst experts investigate through an AI Gateway mapped to the OWASP Top 10 for LLM applications. Every number comes from governed SQL and every finding is checked against its evidence. A learning loop turns reviewer feedback and those checks into training data for each expert."
+summary: "Managers want to know why revenue fell without waiting days for a team of analysts, but a chatbot that answers in seconds can invent a number or leak another client's data. So in Mosaic BI the model never produces a figure: seven analyst experts take every number from governed SQL through an OWASP-mapped AI Gateway, and the sample company's −22.96% revenue drop is fully explained with a residual of 0.00."
 description: "AI analyst team for business questions: MoE router of 7 experts, OWASP-mapped AI Gateway, verified SQL evidence, RLHF + RLVR learning loop with QLoRA, GRPO and DPO."
 categories:
   - ai-agents
@@ -46,9 +46,20 @@ featured: true
 order: 30
 ---
 
-## The problem
+## The ask
 
-Managers ask questions such as "why did our revenue fall 18% this quarter?", and a good answer takes a data analyst, a finance analyst, marketing and sales people and a statistician, plus a few days. A chatbot answers in seconds, but can invent a number, run a query it should not, or leak one client's data into another's answer. Mosaic BI gives the fast answer with the discipline of the real team, because numbers come only from governed SQL, every finding is checked, and every model call goes through one security gateway.
+Managers ask questions such as "why did our revenue fall 18% this quarter?", and they want the answer a real team would give, which today takes a data analyst, a finance analyst, marketing and sales people, a statistician and a few days.
+
+## What I needed to find out
+
+- **What counts as a good answer?** One where every number comes from governed SQL and every finding can be traced to the evidence it cites, so a manager can check it instead of trusting it.
+- **What must never happen?** The system must not invent a number, run a query it should not, or leak one client's data into another's answer, so every model call goes through one security gateway.
+- **Which analysts does a question need?** Only the ones the question and the data support, so marketing runs only if a spend metric exists.
+- **How does a manager know the explanation is complete?** The revenue bridge has to add up, with the residual always shown and the split labelled as an accounting decomposition, not causal proof.
+
+## Finding the real problem
+
+A chatbot already answers in seconds, so speed was never what managers were missing. The gap was discipline, because a fluent answer with one invented figure is worse than a slow one, which meant the language model should never produce a number at all. So the numbers come from deterministic SQL and analysis packs, the model only explains them, and verifiers drop any finding whose figure is not in its evidence. The recorded runs show the effect, since the offline deterministic provider gives the same numbers as Claude and only the wording changes.
 
 ## The product in use
 
@@ -136,3 +147,7 @@ There are 351 automated tests.
 - 110 training-pipeline tests.
 
 The frontend passes lint, type checks and a production build. The recorded runs used the offline deterministic provider, which gives the same numbers as Claude because numbers never come from the model, so only the wording changes. The sample company, Meridian Goods, is synthetic, with 18 months of data in nine related tables.
+
+## How success is measured
+
+The same deterministic verifiers that gate every answer at runtime also score the training data, and Training Studio tracks their pass rate per verifier and per role, which is the early signal. The end-to-end test checks a full investigation against a hidden ground truth, and a new adapter only reaches users if it beats the prompt-only baseline with no safety or factuality regression, first on a canary share and then for everyone.

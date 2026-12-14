@@ -5,7 +5,7 @@ lastmod: 2026-12-08
 cover: /images/portfolio/duplexai-cover.jpg
 coverVideo: /videos/covers/duplexai-window.mp4
 coverAlt: "DuplexAI cover, a generated photo of a laptop, a white desk microphone and white headphones on a light oak desk in a bright office; the laptop shows the real DuplexAI analyst workspace with revenue cards, a revenue-by-segment chart, the quarterly detail table and the live voice session panel. Text: Voice AI, self-hosted. DuplexAI. A private voice agent that keeps talking while it researches. First reply in 0.65 s. 3 reports compared: 11 to 17 s. One 16 GB GPU, no cloud AI"
-summary: "DuplexAI is a self-hosted voice agent that runs on one 16 GB GPU, where a fast Voice Agent keeps talking while a separate Reasoning Agent reads the company's reports. The first spoken reply starts in 0.65 s and comparing three quarterly reports takes 11 to 17 s with 4 cited sources, without calling any external AI service."
+summary: "A company that keeps inference on its own hardware needs a voice assistant that answers in about a second and can read its reports. One model doing both freezes the conversation while it reads, so I split the work between a Voice Agent and a background Reasoning Agent on one 16 GB GPU. The first spoken reply starts in 0.65 s, and comparing three reports takes 11 to 17 s."
 description: "Self-hosted real-time voice agent on one 16 GB GPU: faster-whisper, Qwen3.5 on llama.cpp, Kokoro TTS, LangGraph reasoning agent over NATS, BGE-M3 RAG, FastAPI, Next.js."
 categories:
   - ai-agents
@@ -50,9 +50,21 @@ featured: true
 order: 18
 ---
 
-## The problem
+## The ask
 
-A voice assistant feels natural only when it answers in about a second, and it is useful only when it can read company data. Hosted voice APIs are fast, but they take speech, transcripts and documents out of the company, and when one model does both the talking and the research, the conversation freezes while it reads. A company that keeps inference on its own hardware needs both things at once, a reply in under a second and deep work that runs in the background.
+A company that keeps inference on its own hardware needs a voice assistant that does two things at once, a reply in under a second and deep work on its own data that runs in the background, because a voice assistant feels natural only when it answers in about a second and is useful only when it can read company data.
+
+## What I needed to find out
+
+- **What does natural mean in numbers?** A reply in about a second, so the target was the first spoken reply 1.5 s after the user stops talking.
+- **Why not a hosted voice API?** Hosted voice APIs are fast, but they take speech, transcripts and documents out of the company, so no external AI service may be called.
+- **What hardware is there?** One 16 GB GPU, which has to hold the voice model, the reasoning model and speech recognition together.
+- **Who decides on an action with a side effect?** The user, so such a tool waits for an Approve click and every step is audited.
+- **How does the user know a research answer is right?** Each one lists the report passages it used, and a citation can only point to a passage that was retrieved.
+
+## Finding the real problem
+
+The obvious answer to a slow or shallow assistant is one bigger model that does everything. But when one model does both the talking and the research, the conversation freezes while it reads, and on the first CPU-only build the three-report comparison alone took 3 to 4 minutes. So the real problem was not model size but two jobs with very different time budgets sharing one turn, since the user is waiting for the reply and only needs the research once it is ready. That is why a small model owns the conversation while a separate one reads in the background, and why turn-taking, interruption and permissions are plain code instead of a model decision, because they have to behave the same way every time.
 
 ## The product in use
 
@@ -117,11 +129,11 @@ These figures were measured on 8 December 2026 on an RTX 4090 Laptop GPU (16 GB 
 
 ![Evaluations page: 4 of 5 scenarios and 20 of 21 checks passed, 100% routing on human-labelled cases, 100% task completion, reply p50 4.3 s; a chart of first-audio median per session against the dashed 1.5 s target, and the latest run with the one failed scenario, a follow-up that was not answered from the result](/images/portfolio/duplexai-evaluations.jpg)
 
-## The trade-off I chose
+## Risks and trade-offs
 
-I chose two small models instead of one large one. A larger model would reason better, but it could not answer in under a second while reading three reports, and it would leave no room in 16 GB for speech recognition. So a 4B model decides and speaks while a 9B model works in the background. The cost is that the 9B model makes mistakes a larger one would not, and in the one failed evaluation check a follow-up answer came back without a citation, which is why every result shows its sources.
+I chose two small models instead of one large one. A larger model would reason better, but it could not answer in under a second while reading three reports, and it would leave no room in 16 GB for speech recognition, so a 4B model decides and speaks while a 9B model works in the background. The cost is that the 9B model makes mistakes a larger one would not, and in the one failed evaluation check a follow-up answer came back without a citation, which is why every result shows its sources.
 
-## Limits, stated plainly
+What the numbers above do not show:
 
 - No physical microphone was used. Every user line is synthetic speech fed into the browser's capture path, so real voices, accents and background noise are not measured.
 - Latency figures come from single sessions or small samples of 14 runs at most, so they are not production service levels.
@@ -133,3 +145,7 @@ I chose two small models instead of one large one. A larger model would reason b
 - Resistance to prompt injection is not measured, and nothing here claims compliance with any standard.
 - The transport is WebSocket, with no WebRTC, telephony or speaker diarization.
 - Model licences have not been reviewed for commercial use, and the Qwen3.5 files are community quantisations.
+
+## How success is measured
+
+The figures come from the project's own benchmark, end-to-end and evaluation suites, which track the latency of each step at the median and p95, routing against human-labelled requests, task completion and the network-isolation checks. Time to the final transcript and to the first token are the early signals, while what a user feels is how soon the agent starts talking and how long a research answer takes to come back with its sources.

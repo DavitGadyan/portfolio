@@ -5,7 +5,7 @@ lastmod: 2026-12-08
 cover: /images/portfolio/edgevoice-cover.jpg
 coverVideo: /videos/covers/edgevoice-window.mp4
 coverAlt: "EdgeVoice cover, a generated photo of an Android phone clamped to a packaging machine in a bright factory; the phone shows the real EdgeVoice app as recorded on the Android emulator, with the transcript of Start recording, Stop the process waiting for a spoken yes, and Yes, confirm. Text: Offline speech, Android. EdgeVoice. Voice commands that work with no network and never act on a guess. Whisper INT8: 61.5 MB, 5.5% WER. 24 of 24 test commands recognised. Qualcomm Snapdragon NPU: 21 ms"
-summary: "EdgeVoice is an offline voice-command component for equipment, with a Kotlin Android app. Whisper tiny.en and a fixed command grammar run on the device, and a dangerous command needs a spoken yes within 10 seconds. INT8 cuts the model from 230.9 MB to 61.5 MB, and on a Galaxy S24 NPU, profiled through Qualcomm AI Hub, the encoder runs in 21 ms."
+summary: "An operator on a shop floor or in a vehicle needs voice commands that work with no network and never start a machine on a misheard word. The hard part is the decision, not the transcript, so Whisper tiny.en runs on the device and a fixed grammar decides, with a spoken yes for dangerous commands. INT8 cuts the model from 230.9 MB to 61.5 MB."
 description: "Offline voice commands for equipment: Silero VAD, Whisper tiny.en on ONNX Runtime, INT8 quantisation, Kotlin Android app, QNN on a Snapdragon NPU, spoken confirmation step."
 categories:
   - data-science-ml
@@ -46,9 +46,21 @@ featured: true
 order: 14
 ---
 
-## The problem
 
-On a shop floor, in a warehouse or in a vehicle, the operator's hands are busy and the network is often missing or not allowed, so cloud speech services do not work there, and they also send audio off the site. Equipment has a harder rule than a voice assistant too, because a misheard word must never start or stop a machine. So the model must fit on a phone, feel instant and refuse to act on a guess.
+## The ask
+
+On a shop floor, in a warehouse or in a vehicle, the operator's hands are busy, so equipment there needs voice commands that work where the network is often missing or not allowed.
+
+## What I needed to find out
+
+- **Can the audio go to a cloud speech service?** No, because those need the network and they also send audio off the site, so the model has to run on the device.
+- **What is the cost of a mistake?** Higher than for a voice assistant, because a misheard word must never start or stop a machine.
+- **What hardware does it have to fit?** A phone, where the model must load, feel instant and still be accurate enough in noise.
+- **How does the operator know a dangerous command was understood?** The app asks for a spoken yes and acts only when it arrives in time.
+
+## Finding the real problem
+
+The obvious focus is transcription accuracy, but even a good model mishears now and then, so the real problem was what happens after the transcript. That is why the decision belongs to plain rules and not to a model: a fixed grammar with explicit thresholds picks run, confirm or ignore, and no language model takes part, which keeps the behaviour predictable and testable. The same reasoning ruled out trusting appearances on the hardware side, since a model that loads with the Qualcomm provider is not proof that it runs on the NPU, so I profiled it there.
 
 ## The Android app in use
 
@@ -102,7 +114,9 @@ Measured on the development machine (Intel Core i5-1038NG7, ONNX Runtime on CPU,
 | Qualcomm Snapdragon NPU (Galaxy S24), encoder, 30 s window | **21.2 ms** median, 100 runs, 100% of operators on the NPU |
 | Qualcomm Snapdragon NPU (Galaxy S24), decoder | **1.9 ms** per token, 100% of operators on the NPU |
 
-## Limits, stated plainly
+## Risks and trade-offs
+
+I traded 0.4 points of word error rate for a model that shrank from 230.9 MB to 61.5 MB, and the table above shows that cost. The rest is what the numbers do not cover:
 
 - The Galaxy S24 figures are a Qualcomm AI Hub profile of the two models on a hosted phone, not the app running in someone's hand.
 - Accuracy on the NPU, where the model runs in FP16, was not measured.
@@ -110,3 +124,7 @@ Measured on the development machine (Intel Core i5-1038NG7, ONNX Runtime on CPU,
 - The command test uses synthetic voices, which are cleaner than people in a workshop.
 - The noise test mixes white noise and babble into clean recordings instead of using recorded rooms. Babble noise, other people talking, is the hard case for a model this small.
 - The model is English only, so the app refuses a translation command with that reason instead of guessing.
+
+## How success is measured
+
+Accuracy and speed are measured on the same 100 LibriSpeech utterances for both models, in quiet and in two kinds of noise, so every change to the model or its quantisation is compared like for like. The early signals are word error rate and the time to the final transcript on the development machine, while what matters on the floor is that the right commands run and unrelated speech never causes an action, which the command clips and the unrelated sentences test directly.

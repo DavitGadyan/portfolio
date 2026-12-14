@@ -5,7 +5,7 @@ lastmod: 2026-12-06
 cover: /images/portfolio/pragma-llm-encoder-cover-light.jpg
 coverVideo: /videos/covers/pragma-llm-encoder-window.mp4
 coverAlt: "Pragma LLM Encoder cover on a light background: the Pragma icon and the Revolut logo, the kicker Fintech & Banking, the title Pragma LLM Encoder, the line One foundation model over raw customer histories, six banking applications, a window with the live 3D view of the model, and four measured results: 18 of 19 bank and task tests beat the baseline, 119 of 120 documented banking rules respected, +50% on recurring payments as the average of three banks, 4.1M parameters trained with federated learning and LoRA"
-summary: "Banks build a separate model for every question, while Pragma LLM Encoder is one foundation model that reads a customer's raw history and serves six banking applications. It follows the published PRAGMA architecture, with federated pre-training across three banks and LoRA adapters, and it beats a token-count baseline on 18 of 19 tests while respecting 119 of 120 banking rules."
+summary: "Banks build a separate model for every question, so I rebuilt the PRAGMA architecture as one foundation model over a customer's raw history, pre-trained across three simulated banks. A bigger model did worse at this data size and a Wide & Deep head fixed the missed rare events, so one encoder with LoRA adapters beats a token-count baseline on 18 of 19 tests and respects 119 of 120 banking rules."
 description: "Banking foundation model: one encoder for credit, fraud, LTV, recurring payments, engagement and next-best product; federated + LoRA, 18 of 19 tests won, live 3D demo."
 categories:
   - finance-quant
@@ -47,13 +47,22 @@ featured: true
 order: 4
 ---
 
-## The problem
+## The ask
 
-Banks build a separate model for every question, such as who will default on a loan, which payment is fraud or who wants a savings account. Each model has its own hand-made features, pipeline and team, which is slow to build and hard to keep consistent, and each one sees only part of the customer.
-
-The PRAGMA paper (Revolut Research and NVIDIA, arXiv:2604.08649) proposes one foundation model over a customer's raw event history instead. I rebuilt that architecture from the paper, trained it on three banks with federated learning and then measured it on six banking applications against a strong baseline.
+Banks build a separate model for every question, such as who will default on a loan, which payment is fraud or who wants a savings account, and each one has its own hand-made features, pipeline and team while seeing only part of the customer. The PRAGMA paper (Revolut Research and NVIDIA, arXiv:2604.08649) proposes one foundation model over a customer's raw event history instead, so I rebuilt that architecture from the paper, trained it on three banks with federated learning and measured it on six banking applications against a strong baseline.
 
 This is an independent implementation of a published paper, so it is not a Revolut product and has no affiliation with Revolut.
+
+## What I needed to find out
+
+- **What counts as success?** Beating, on held-out customers, a baseline that sees the same raw history, logistic regression on the log counts of every token, so any gain comes from the model and not from better inputs.
+- **Can the banks pool their data?** No, so each bank trains on its own customers and shares only model updates, and the server screens every update before averaging it.
+- **How cheap must a new application be?** Small enough that one encoder serves them all, with each task adding only a LoRA adapter and a small head.
+- **How do I know the model learned sensible banking behaviour and not just a score?** By testing documented business rules from public sources, where the score must move the expected way on average and for at least 65% of customers.
+
+## Finding the real problem
+
+The usual way to get more from a foundation model is a bigger one, so I also trained PRAGMA-M with 80.8M parameters (5 h 28 min). At this data size it reached a worse validation loss than PRAGMA-S and only 96 of 120 rules with a frozen head, which meant the limit was not model size. The misses that mattered were about how the history was read, single rare events and the sign of a balance, so the fixes went into the tokens and the task head, and the small model is the one shown.
 
 ## The live demo
 
@@ -80,6 +89,8 @@ This is an independent implementation of a published paper, so it is not a Revol
 ![Inside the Event Encoder: layer 5 of 5, three heads, and the real per-token outputs for one of this customer's events](/images/portfolio/pragma-event-encoder.jpg)
 
 ![The task head: the real input values for this customer and what each part of the head reads](/images/portfolio/pragma-task-head.jpg)
+
+The PRAGMA architecture itself, in all three sizes, can also be explored layer by layer in my [3D model of the PRAGMA backbone](/materials/models/pragma/).
 
 ## Six applications from one encoder
 
@@ -108,16 +119,17 @@ The results are for held-out test customers, with PRAGMA-S fine-tuned with LoRA.
 - **Speed.** The viewer takes 0.05 to 0.2 s per customer on a laptop CPU, and one plain run takes 13.5 ms.
 - **Training cost.** Everything ran on one RTX 4090 Laptop GPU, with 77 minutes of pooled pre-training, 71 minutes of federated pre-training and about 9 minutes per task adapter.
 
-## What I fixed along the way
+## What went wrong and how I fixed it
 
-- **Single rare events were missed.** With pooling alone, the model treated one complaint like any app visit, and adding the wide token-count part to the task head (Wide & Deep) fixed it. Rules respected went from 109 to 119 of 120, and test scores rose for most tasks.
-- **Overdrawn balances looked like small positive ones.** An overdrawn customer was scored as safer until I split the money buckets by sign, which fixed it.
-- **Bigger was not better.** I also trained PRAGMA-M with 80.8M parameters (5 h 28 min), but at this data size it reached a worse validation loss than PRAGMA-S and only 96 of 120 rules with a frozen head, so the small model is the one shown.
+- **Single rare events were missed.** With pooling alone, the model treated one complaint like any app visit, because a single event disappears in an average, so I added the wide token-count part to the task head (Wide & Deep). Rules respected went from 109 to 119 of 120, and test scores rose for most tasks.
+- **Overdrawn balances looked like small positive ones.** An overdrawn customer was scored as safer, and the cause was the money buckets, which did not separate negative from positive amounts, so splitting them by sign fixed it.
 
-## Limits
+## Risks and trade-offs
 
 - The three training banks are simulated, so no real customer data is involved. The banking rules are built into that simulated data, so passing them shows that the model learned what the data contains and is not evidence on real customers.
 - Berka is the only real dataset, and there the baseline still wins on credit default, so the next step is more real, labelled data.
 - It is not deployed at any bank, but the architecture and pipeline are built to retrain on a bank's own data.
 
-The PRAGMA architecture itself, in all three sizes, can also be explored layer by layer in my [3D model of the PRAGMA backbone](/materials/models/pragma/).
+## How success is measured
+
+Every application is scored on held-out test customers with its own metric, PR-AUC, macro-F1 or mAP, against the token-count baseline, and each result is checked per bank as well as on average. Validation loss decided between model sizes, while the 120 rule tests check behaviour, since a model can raise a score for the wrong reason.

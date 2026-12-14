@@ -1,7 +1,7 @@
 ---
 title: "LocalPilot: asistente de IA privado y sin conexión con un LLM local"
 coverAlt: "Portada de LocalPilot, una foto generada de un portátil sobre un banco de mantenimiento en una fábrica luminosa, con un casco, un archivador y una llave de carraca; el portátil muestra la pantalla real de LocalPilot, donde la pregunta sobre el fallo F12 de la cinta se responde con un número de fuente y la línea Cites CV-200 Belt Conveyor, p. 5. Texto: Offline LLM, RAG. LocalPilot. A private assistant that answers from your manuals and cites the page. Qwen2.5 1.5B on a laptop CPU. 27 of 30 cite the right page. 6 of 6 unknowns: not found"
-summary: "LocalPilot es un asistente de mantenimiento que funciona por completo en la máquina local, así que los manuales nunca salen de la instalación. Un modelo de 1.5B en la CPU de un portátil redacta la respuesta y una gramática obliga a citar la página del manual. En una prueba de 36 preguntas sin red, 27 de 30 respuestas citaron la página correcta, frente a 3 de 30 sin ella."
+summary: "Los equipos de mantenimiento necesitan respuestas de manuales confidenciales sin poder usar la nube. Un modelo de 1.5B en la CPU de un portátil ignoraba la petición de citar y uno más grande no cabía, así que una gramática obliga a cerrar cada afirmación con su página. En una prueba de 36 preguntas sin red, 27 de 30 respuestas citaron la página correcta, frente a 3 de 30 antes."
 description: "Asistente RAG sin conexión con un LLM local: Qwen2.5 1.5B Q4_K_M en llama.cpp, recuperación con bge-small, citas forzadas por gramática, órdenes de trabajo confirmadas."
 outcomes:
   - "Respuestas que citan la página correcta del manual: 3 de 30 → 27 de 30 con la gramática de citas, en una prueba sin red."
@@ -11,9 +11,21 @@ outcomes:
   - "La nota de un técnico se convierte en una orden de trabajo. Solo se guarda si una persona confirma en 5 minutos."
 ---
 
-## El problema
 
-El conocimiento de mantenimiento vive en manuales en PDF que nadie tiene tiempo de buscar, y un chatbot en la nube no es una opción en muchas instalaciones porque los documentos son confidenciales y la red está restringida. Un asistente que se inventa un par de apriete o un paso de bloqueo es peor que no tener ninguno, así que la versión útil funciona en la máquina que ya está ahí, muestra de dónde sale cada afirmación y reconoce cuándo los manuales no tienen la respuesta.
+## El encargo
+
+El conocimiento de mantenimiento vive en manuales en PDF que nadie tiene tiempo de buscar, así que los técnicos necesitan un asistente que responda con esos manuales en instalaciones donde un chatbot en la nube no es una opción.
+
+## Lo que tenía que averiguar
+
+- **¿Pueden salir los manuales de la instalación?** No, los documentos son confidenciales y la red está restringida, así que el asistente tiene que funcionar en la máquina que ya está ahí.
+- **¿Qué es peor que no responder?** Un par de apriete o un paso de bloqueo inventados, así que el asistente tiene que reconocer cuándo los manuales no tienen la respuesta.
+- **¿Cómo sabe un técnico que una respuesta es correcta?** Cada afirmación tiene que mostrar la página del manual de la que sale.
+- **¿Quién guarda una orden de trabajo?** Una persona, así que no se guarda nada hasta que alguien la confirma.
+
+## Dónde estaba el problema de verdad
+
+La primera versión respondía bien pero casi nunca mostraba su fuente, porque un modelo tan pequeño ignora la petición de citar y solo señaló la página correcta en 3 de 30 respuestas. Un modelo más grande citaría por sí solo, pero no cabría en la CPU de un portátil con 2,6 GB, así que la solución tenía que venir del control y no del tamaño. Convertí la cita en una regla impuesta por una gramática, lo que llevó las citas a 27 de 30, y cuando la recuperación no encuentra nada lo bastante bueno el modelo ni siquiera se llama.
 
 ## Qué construí
 
@@ -50,14 +62,18 @@ Medido en la máquina de desarrollo: Intel Core i5-1038NG7, 4 hilos, Docker sin 
 | Velocidad de generación con la gramática de citas | 7,9 tokens/s (14,6 sin ella) |
 | Memoria máxima con el modelo cargado | 2,6 GB |
 
-## El compromiso que elegí
+## Riesgos y compromisos
 
 La gramática reduce la velocidad de generación más o menos a la mitad, de 14,6 a 7,9 tokens por segundo, porque cada token se comprueba contra las continuaciones permitidas. Las respuestas son cortas, así que el tiempo mediano de respuesta no cambió, y a un técnico le vale más una respuesta comprobable que una más rápida que podría ser inventada. Un modelo más grande citaría por sí solo, pero no cabría en la CPU de un portátil con 2,6 GB.
 
-## Límites, dichos con claridad
+Los límites de estas cifras:
 
 - Los tres manuales de equipos de la prueba se escribieron para este proyecto, y sus productos no existen. Tratan de una cinta transportadora, una estación de carga de baterías de carretillas y un compresor de aire de tornillo rotativo, y junto a ellos se indexan las guías de despliegue y las fichas de modelo del propio proyecto.
 - Treinta preguntas son un conjunto pequeño.
 - Los tiempos proceden de un portátil con aplicaciones de escritorio abiertas, así que varían, y el mismo prompt tardó entre 16,8 s y 30,7 s en procesarse en la ejecución solo del modelo.
 - Las capturas de arriba se tomaron con la máquina escasa de memoria, así que sus tiempos en vivo son más lentos que la mediana de la evaluación.
 - Un modelo de 1.5B en Q4 todavía puede leer mal una tabla o mezclar dos datos, y por eso cada afirmación apunta a la página que hay que comprobar.
+
+## Cómo se mide el éxito
+
+Cada cambio se puntúa con el mismo conjunto fijo de preguntas en un contenedor sin red, así que una cifra mejor no puede salir de un prompt con suerte ni de la nube. Los aciertos de la recuperación y los tiempos que se muestran con cada respuesta son las primeras señales, mientras que lo que nota un técnico es una respuesta que cita la página correcta y un no encontrado claro cuando los manuales no dicen nada.

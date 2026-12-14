@@ -5,7 +5,7 @@ lastmod: 2026-10-31
 cover: /images/portfolio/yolo26-cover.jpg
 coverVideo: /videos/covers/yolo26.mp4
 coverAlt: "Robot cell safety monitor: a worker next to a UR10 robot arm with pose keypoints, floor zones and a red PROTECTIVE STOP banner"
-summary: "Three computer-vision systems on Ultralytics YOLO26, all running in real time on a laptop CPU. A workout monitor counts reps and gives form cues, a drone system reads parking occupancy with oriented boxes, and a safety monitor measures how close workers get to robots. Each one exports to Raspberry Pi, the Pi AI Camera, Jetson or mobile."
+summary: "Fitness apps, parking operators and factories keep asking for the same three vision systems, and each has to run in real time on cheap hardware. Detection comes from pre-trained YOLO26 models, so the real work was around them, such as making a parking map follow a drifting drone, plus state machines and zone logic. False parking events fell from 32 to 3 on a 35-second clip."
 description: "Three YOLO26 computer-vision systems: pose-based rep counting, drone parking occupancy with oriented boxes, and human-robot safety monitoring. Real time on CPU, edge exports."
 categories:
   - computer-vision
@@ -47,9 +47,21 @@ featured: true
 order: 7
 ---
 
-## The problem
+## The ask
 
-Three briefs come up again and again in computer-vision work. Fitness apps and connected gyms need rep counting and form feedback from an ordinary camera, parking operators want live occupancy without $200–400 in-ground sensors per space, and factories need to know how close people get to robots that have left their cages. I built all three on the same YOLO26 toolkit, so that they run in real time on a laptop CPU and export to cheap edge hardware.
+Three briefs come up again and again in computer-vision work. Fitness apps and connected gyms need rep counting and form feedback from an ordinary camera, parking operators want live occupancy without $200–400 in-ground sensors per space, and factories need to know how close people get to robots that have left their cages.
+
+## What I needed to find out
+
+- **What hardware will it run on?** Nothing with a GPU, so all three had to run in real time on a laptop CPU and export to cheap edge hardware.
+- **What counts as a rep?** Only a full-range movement, so each exercise needs its own rule that separates full reps from partial ones.
+- **What does a parking operator need to receive?** Live occupancy per slot, which the device sends as only a few bytes of JSON per minute.
+- **What do the existing safety devices miss?** Laser scanners only see an ankle-height slice, so the robot monitor had to add hand-level awareness from a single camera.
+- **Is there robot training data?** No, so the robots had to be found from text prompts, with no robot dataset at all.
+
+## Finding the real problem
+
+In each system the obvious move would have been a better detector, but the failures came from around the model. On the drone clip the false events came from misalignment, because the drone drifts and the slot map has to follow it, and that alone produced 32 false slot events in 35 seconds until a homography step brought them down to 3. Shadows were the next trap, since a dark car missed in shadow is far more common than a phantom car, so freeing a slot needs more evidence than filling it. In the robot cell the missing piece was scale, which the worker's own torso provides to turn a pixel distance into metres. So I built all three on the same YOLO26 toolkit and spent the effort on drift compensation, state machines and zone logic.
 
 ## What I built
 
@@ -87,13 +99,11 @@ Laser scanners only see an ankle-height slice, so this monitor adds hand-level a
 
 A distance transform gives the pixel distance from any of 12 body keypoints, wrists included, to the robot mask, and the worker's own torso is the scale that converts it to metres. Floor zones, a hysteresis state machine and a person-down detector drive a recommended robot speed of 100, 30 or 0 %, and the state machine escalates immediately and releases after one second. A timestamped event log is ready for a PLC, OPC UA or MQTT. If a worker blocks the camera's view of the robot, the last robot mask is kept for six seconds.
 
-It is a decision-support and near-miss analytics layer next to certified safety devices, not a safety function on its own.
-
 UR10 cell going SAFE → STOP → SLOW → STOP → SAFE, then a cobot assembly line (24 s):
 
 <Video src="/videos/yolo-robot-cell-safety.mp4" poster="/videos/yolo-robot-cell-safety.jpg" title="Robot cell safety monitor" ratio="1280/572" />
 
-## How it was delivered
+## How it was rolled out
 
 The three projects share one small toolkit, so a new use case is mostly a run script and a YAML file. Another exercise is one rule entry, another parking lot is a slot file and a reference frame, and another robot cell is a YAML with prompts, thresholds and floor polygons.
 
@@ -108,4 +118,12 @@ Frame rates were measured on an i9 laptop CPU while two training jobs shared the
 - Parking runs at 5.5 FPS at 1024 px, including stabilisation and dashboard.
 - The safety monitor runs at about 9 FPS with two models per frame.
 
-The code is on GitHub with annotated videos and per-session JSON reports. The demo clips are short excerpts of public YouTube videos, used for technical demonstration.
+The code is on GitHub with annotated videos and per-session JSON reports.
+
+## Risks and trade-offs
+
+The robot monitor is a decision-support and near-miss analytics layer next to certified safety devices, not a safety function on its own, so it recommends a robot speed and logs events while the certified devices stay in charge of safety. The demo clips are short excerpts of public YouTube videos, used for technical demonstration, so the counts and false events above come from test clips and not from a full site.
+
+## How success is measured
+
+Each system has a plain measure that can be tracked per clip or per session, which is reps counted against the true count, false slot events per drone pass and frame rate on a laptop CPU. Every workout session also writes a JSON report with reps, a form score and the issues raised, and the robot cell keeps a timestamped event log, so results can be followed over time and not only in a demo.

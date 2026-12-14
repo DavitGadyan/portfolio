@@ -5,7 +5,7 @@ lastmod: 2026-11-16
 cover: /images/portfolio/aigateway-cover-light.jpg
 coverVideo: /videos/covers/aigateway-window.mp4
 coverAlt: "Private AI Gateway cover on a light background: the title Private AI Gateway and the line One secure door between your company and every AI model, four features (secrets vault per project, budgets and rate limits, PII and prompt-injection guardrails, usage and cost per team), two windows with the console's overview and guardrails pages, and the stack: LiteLLM, OpenBao, Keycloak SSO, FastAPI, Next.js, Presidio, PostgreSQL, Redis, Docker, Kubernetes"
-summary: "A self-hosted AI gateway that every company app and AI agent goes through to reach a model. Provider keys stay in an OpenBao vault where each team opens only its own, while budgets stop spend at the cap and guardrails mask personal data. It is built on LiteLLM OSS with 44 tests, with a second build on AWS Bedrock AgentCore."
+summary: "Every team had its own AI account, keys in code and chat, no view of the bill and customer data in prompts. Those came from one gap, since nothing stood between the apps and the providers, so I built a self-hosted gateway on LiteLLM OSS where keys stay in an OpenBao vault per team, budgets stop spend at the cap and guardrails mask personal data, with 44 tests."
 description: "Self-hosted AI gateway: keys in an OpenBao vault per team, budgets and rate limits, PII and prompt-injection guardrails, cost per team, plus an AWS AgentCore version."
 categories:
   - ai-agents
@@ -44,9 +44,21 @@ featured: true
 order: 26
 ---
 
-## The problem
+## The ask
 
-Every team had bought its own AI account, API keys sat in code and chat, and nobody knew the total bill until the invoice arrived. Staff pasted customer e-mails and card numbers into prompts, and switching to a cheaper or better model meant changing every app. One gateway fixes this, because it holds the keys, caps the spend, checks what goes out and records every call, and it runs on the company's own servers or cloud account.
+A company wants every team and every AI agent to use language models without keys in code, surprise bills or customer data leaving in prompts, and it wants that on its own servers or cloud account.
+
+## What I needed to find out
+
+- **Where do the keys live today?** Every team had bought its own AI account and API keys sat in code and chat, so the keys had to move into a vault where each team opens only its own.
+- **Who spends what?** Nobody knew the total bill until the invoice arrived, so spend had to be visible per team and stop at a cap.
+- **What leaves the company in a prompt?** Staff pasted customer e-mails and card numbers into prompts, so what goes out has to be checked, and the check itself must not send the text to a third party.
+- **Who may change a limit or a model?** A project owner asks with a reason and a security admin decides, and nobody can approve their own request.
+- **What does switching models cost?** It meant changing every app, so apps should call stable names and let the platform team decide what sits behind them.
+
+## Finding the real problem
+
+Keys, bills, leaked data and model lock-in look like four problems with four fixes. They share one cause, though, which is that every app talked to its provider directly, so there was no single place to hold keys, count spend or check what goes out. One gateway in that path fixes all of it at once, because it holds the keys, caps the spend, checks what goes out and records every call, and it runs on the company's own servers or cloud account.
 
 ## The product in use
 
@@ -104,3 +116,7 @@ Apps reach only the gateway and the vault, and only the gateway reaches model pr
 The 44 tests cover guardrails, limits and live rotation, and the 16 end-to-end tests prove the claims on this page, such as the 403 on cross-project reads and the 5-second revocation. They also show that every blocked request is logged exactly once.
 
 The screenshots use a demo company, and the chart history includes generated demo data.
+
+## How success is measured
+
+Every call leaves a log row with tokens, cost, latency and guardrail findings, so the overview's requests, cost, blocked calls and p95 latency come from the traffic itself, per project and per model. The security claims are measured by the end-to-end tests above rather than by the screenshots, while what a finance or security lead feels is spend per team with a CSV export for chargeback and no provider key outside the vault.

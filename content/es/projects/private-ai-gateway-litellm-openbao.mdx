@@ -1,7 +1,7 @@
 ---
 title: "Private AI Gateway: acceso seguro y autoalojado a LLM para cada equipo"
 coverAlt: "Portada de Private AI Gateway sobre fondo claro: el título Private AI Gateway y la frase Una puerta segura entre tu empresa y todos los modelos de IA, cuatro funciones (bóveda de secretos por proyecto, presupuestos y límites de uso, guardarraíles de datos personales y prompt injection, uso y coste por equipo), dos ventanas con las páginas de resumen y guardarraíles de la consola, y el stack: LiteLLM, OpenBao, Keycloak SSO, FastAPI, Next.js, Presidio, PostgreSQL, Redis, Docker, Kubernetes"
-summary: "Un gateway de IA autoalojado por el que pasan todas las aplicaciones y agentes de IA de la empresa. Las claves de los proveedores viven en una bóveda OpenBao donde cada equipo solo abre la suya, los presupuestos cortan el gasto y los guardarraíles enmascaran los datos personales. Hecho sobre LiteLLM OSS con 44 tests, con otra versión en AWS Bedrock AgentCore."
+summary: "Cada equipo tenía su propia cuenta de IA, claves en el código y en los chats, ninguna visión de la factura y datos de clientes en los prompts. Todo venía de un mismo hueco, porque nada se interponía entre las aplicaciones y los proveedores, así que construí un gateway autoalojado sobre LiteLLM OSS con una bóveda OpenBao por equipo, presupuestos que cortan el gasto y guardarraíles que enmascaran los datos personales, con 44 tests."
 description: "Gateway de IA autoalojado: claves en una bóveda OpenBao por equipo, presupuestos y límites, guardarraíles de PII e inyección de prompts, coste por equipo y versión en AWS."
 outcomes:
   - "Claves de proveedores: código y chats → solo en la bóveda. Una clave revocada deja de funcionar en todas partes en 5 segundos como máximo."
@@ -11,9 +11,21 @@ outcomes:
   - "Cambiar de modelo: tocar cada aplicación → tocar 0 aplicaciones. Las apps llaman a nombres estables como chat-default."
 ---
 
-## El problema
+## El encargo
 
-Cada equipo había contratado su propia cuenta de IA, las claves de API estaban en el código y en los chats, y nadie conocía la factura total hasta que llegaba. La plantilla pegaba correos y números de tarjeta de clientes en los prompts, y cambiar a un modelo más barato o mejor obligaba a tocar cada aplicación. Un único gateway lo resuelve, porque guarda las claves, limita el gasto, revisa lo que sale y registra cada llamada, y además funciona en los servidores de la empresa o en su cuenta en la nube.
+Una empresa quiere que cada equipo y cada agente de IA use modelos de lenguaje sin claves en el código, sin sorpresas en la factura y sin que salgan datos de clientes en los prompts, y lo quiere en sus propios servidores o en su cuenta en la nube.
+
+## Lo que tenía que averiguar
+
+- **¿Dónde están hoy las claves?** Cada equipo había contratado su propia cuenta de IA y las claves de API estaban en el código y en los chats, así que tenían que pasar a una bóveda donde cada equipo solo abre la suya.
+- **¿Quién gasta qué?** Nadie conocía la factura total hasta que llegaba, así que el gasto tenía que verse por equipo y detenerse en un tope.
+- **¿Qué sale de la empresa en un prompt?** La plantilla pegaba correos y números de tarjeta de clientes en los prompts, así que lo que sale hay que revisarlo, y esa revisión no puede enviar el texto a un tercero.
+- **¿Quién puede cambiar un límite o un modelo?** El responsable de un proyecto lo pide con un motivo y un administrador de seguridad decide, y nadie puede aprobar su propia solicitud.
+- **¿Cuánto cuesta cambiar de modelo?** Obligaba a tocar cada aplicación, así que las aplicaciones debían llamar a nombres estables y dejar que el equipo de plataforma decida qué hay detrás.
+
+## Dónde estaba el problema de verdad
+
+Claves, facturas, datos filtrados y dependencia de un modelo parecen cuatro problemas con cuatro arreglos. Sin embargo comparten una causa, y es que cada aplicación hablaba directamente con su proveedor, así que no había un único sitio donde guardar las claves, contar el gasto o revisar lo que sale. Un gateway en ese camino lo resuelve todo a la vez, porque guarda las claves, limita el gasto, revisa lo que sale y registra cada llamada, y además funciona en los servidores de la empresa o en su cuenta en la nube.
 
 ## El producto en uso
 
@@ -71,3 +83,7 @@ Las aplicaciones solo llegan al gateway y a la bóveda, y solo el gateway llega 
 Los 44 tests cubren guardarraíles, límites y rotación en vivo, y los 16 de extremo a extremo demuestran lo que afirma esta página, como el 403 en lecturas entre proyectos y la revocación en 5 segundos. También comprueban que cada petición bloqueada se registra exactamente una vez.
 
 Las capturas usan una empresa de demostración, y el historial de los gráficos incluye datos de demostración generados.
+
+## Cómo se mide el éxito
+
+Cada llamada deja una fila en el registro con tokens, coste, latencia y hallazgos de los guardarraíles, así que las peticiones, el coste, las llamadas bloqueadas y la latencia p95 del panel salen del propio tráfico, por proyecto y por modelo. Lo que afirma la página en seguridad se mide con los tests de extremo a extremo de arriba y no con las capturas, mientras que lo que nota un responsable de finanzas o de seguridad es el gasto por equipo con exportación CSV para repercutir costes y ninguna clave de proveedor fuera de la bóveda.

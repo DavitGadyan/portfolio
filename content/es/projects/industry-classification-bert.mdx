@@ -1,7 +1,7 @@
 ---
 title: "Clasificación sectorial de empresas (BERT + etiquetado con GPT-4)"
 coverAlt: "Diagrama de flujo: empresas de Nueva York pasan por GPT-4 y BERT hasta etiquetas sectoriales"
-summary: "Un pipeline que asigna códigos NAICS/SIC a empresas de Nueva York que no tenían etiquetas. El emparejamiento difuso por nombre y ubicación con registros recupera los códigos conocidos, el etiquetado few-shot con GPT-4 amplía el conjunto de entrenamiento sin anotación manual y un clasificador BERT, comparado con SVM y Random Forest, predice el resto. Incluye revisiones de calidad y un paquete de replicación."
+summary: "El cliente tenía registros de empresas de Nueva York sin etiquetas sectoriales y necesitaba un código NAICS/SIC para cada una, sin poder anotarlas a mano. El hueco real era que no había conjunto de entrenamiento, así que el emparejamiento difuso con registros recuperó los códigos conocidos, el etiquetado few-shot con GPT-4 amplió el conjunto y un clasificador BERT, elegido frente a SVM y Random Forest, predice el resto, de ninguna empresa con código a todas."
 description: "Clasificación NAICS/SIC de empresas de Nueva York sin etiquetas: emparejamiento difuso con registros, etiquetado few-shot con GPT-4 y clasificador BERT, con control de calidad."
 outcomes:
   - "Empresas con código NAICS/SIC: ninguna → todas. Las emparejadas lo reciben de los registros, el resto de BERT."
@@ -11,9 +11,20 @@ outcomes:
   - "Un paquete de replicación permite a los responsables volver a ejecutar todo el flujo."
 ---
 
-## El problema
+## El encargo
 
-El cliente tenía registros de empresas de Nueva York sin ninguna etiqueta sectorial, en los que solo figuraban un nombre, un propietario, una dirección, código postal, ciudad y estado, y los años de constitución o disolución. Necesitaba códigos NAICS/SIC para todas las empresas, y la anotación manual no era una opción con ese volumen.
+El cliente tenía registros de empresas de Nueva York sin ninguna etiqueta sectorial, y necesitaba códigos NAICS/SIC para todas ellas.
+
+## Lo que tenía que averiguar
+
+- **¿Qué contiene cada registro?** Solo un nombre, un propietario, una dirección, código postal, ciudad y estado, y los años de constitución o disolución.
+- **¿Se pueden etiquetar a mano?** No, la anotación manual no era una opción con ese volumen.
+- **¿Cómo se confía en un código?** Las revisiones manuales aleatorias comprueban tanto los emparejamientos con registros como las predicciones del modelo.
+- **¿Quién tiene que volver a ejecutarlo?** Los responsables del cliente, así que lo que se entregaba tenía que ser un pipeline que pudieran repetir, no solo las predicciones.
+
+## Dónde estaba el problema de verdad
+
+Un clasificador es la herramienta obvia para asignar códigos sectoriales, pero necesita ejemplos etiquetados y no había ninguno, así que el problema real era montar un conjunto de entrenamiento sin anotar nada a mano. Parte de la respuesta ya existía, porque una empresa que aparece en un registro secundario se puede emparejar por nombre y dirección y recuperar su código conocido con un simple emparejamiento, sin modelo. Esas coincidencias, ampliadas con etiquetado few-shot con GPT-4, formaron el conjunto de entrenamiento, y un clasificador BERT entrenado con él predice después las empresas que ningún registro cubre.
 
 ## Qué construí
 
@@ -23,6 +34,10 @@ El cliente tenía registros de empresas de Nueva York sin ninguna etiqueta secto
 - Controles de calidad en forma de revisiones manuales aleatorias de los emparejamientos con registros y de las predicciones del modelo, para mantener alta la calidad de los datos.
 - Documentación completa y un paquete de replicación que cubren la lógica de emparejamiento, la estrategia de etiquetado y los flujos de entrenamiento e inferencia.
 
-## Cómo se entregó
+## Cómo se puso en marcha
 
 Fui el único ingeniero, y no entregué solo las predicciones sino un pipeline que los responsables del cliente pueden volver a ejecutar. La documentación y el paquete de replicación reproducen de principio a fin el emparejamiento, el etiquetado y el entrenamiento e inferencia del modelo.
+
+## Cómo se mide el éxito
+
+Los tres modelos se compararon en precisión y coste de inferencia antes de elegir BERT, y la calidad se comprueba después con revisiones manuales aleatorias de los emparejamientos y de las predicciones. Lo que recibe el cliente al final es un código para cada empresa y un flujo que sus responsables pueden volver a ejecutar.

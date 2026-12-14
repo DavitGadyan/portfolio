@@ -1,7 +1,7 @@
 ---
 title: "EdgeVoice: comandos de voz sin red en Android, Whisper y NPU Qualcomm"
 coverAlt: "Portada de EdgeVoice, una foto generada de un teléfono Android sujeto a una máquina de envasado en una fábrica luminosa; el teléfono muestra la app real de EdgeVoice grabada en el emulador de Android, con la transcripción de Start recording, Stop the process a la espera de un sí hablado y Yes, confirm. Texto: Offline speech, Android. EdgeVoice. Voice commands that work with no network and never act on a guess. Whisper INT8: 61.5 MB, 5.5% WER. 24 of 24 test commands recognised. Qualcomm Snapdragon NPU: 21 ms"
-summary: "EdgeVoice es un componente de comandos de voz sin conexión para equipos, con una app Android en Kotlin. Whisper tiny.en y una gramática fija de comandos se ejecutan en el dispositivo, y un comando peligroso necesita un sí hablado en 10 segundos. INT8 reduce el modelo de 230,9 MB a 61,5 MB y, en la NPU de un Galaxy S24 perfilada con Qualcomm AI Hub, el codificador tarda 21 ms."
+summary: "Un operario en una planta o en un vehículo necesita comandos de voz que funcionen sin red y nunca arranquen una máquina por una palabra mal entendida. Lo difícil es decidir, no transcribir, así que Whisper tiny.en funciona en el dispositivo y una gramática fija decide, con un sí hablado para los comandos peligrosos. INT8 reduce el modelo de 230,9 MB a 61,5 MB."
 description: "Comandos de voz sin conexión para equipos: Silero VAD, Whisper tiny.en en ONNX Runtime, cuantización INT8, app Android en Kotlin, QNN en una NPU Snapdragon y confirmación hablada."
 outcomes:
   - "Tamaño del modelo Whisper con INT8: 230,9 MB → 61,5 MB, a cambio de 0,4 puntos de tasa de error de palabras (5,5 % frente a 5,1 %)."
@@ -11,9 +11,21 @@ outcomes:
   - "Funciona sin red y el audio nunca sale del dispositivo. Un comando peligroso necesita un sí hablado en 10 segundos."
 ---
 
-## El problema
 
-En una planta, en un almacén o en un vehículo, el operario tiene las manos ocupadas y la red suele faltar o no estar permitida, así que los servicios de voz en la nube no funcionan ahí, y además envían el audio fuera de la instalación. Los equipos tienen también una regla más dura que un asistente de voz, porque una palabra mal entendida nunca debe arrancar ni parar una máquina. Así que el modelo tiene que caber en un teléfono, parecer instantáneo y negarse a actuar sobre una suposición.
+## El encargo
+
+En una planta, en un almacén o en un vehículo, el operario tiene las manos ocupadas, así que los equipos necesitan comandos de voz que funcionen donde la red suele faltar o no estar permitida.
+
+## Lo que tenía que averiguar
+
+- **¿Puede ir el audio a un servicio de voz en la nube?** No, porque esos servicios necesitan red y además envían el audio fuera de la instalación, así que el modelo tiene que ejecutarse en el dispositivo.
+- **¿Cuánto cuesta un error?** Más que en un asistente de voz, porque una palabra mal entendida nunca debe arrancar ni parar una máquina.
+- **¿En qué hardware tiene que caber?** En un teléfono, donde el modelo tiene que cargar, parecer instantáneo y seguir siendo lo bastante preciso con ruido.
+- **¿Cómo sabe el operario que un comando peligroso se ha entendido?** La app pide un sí hablado y solo actúa si llega a tiempo.
+
+## Dónde estaba el problema de verdad
+
+Lo obvio es centrarse en la precisión de la transcripción, pero incluso un buen modelo entiende mal de vez en cuando, así que el problema de verdad era qué pasa después de la transcripción. Por eso la decisión es cosa de reglas sencillas y no de un modelo: una gramática fija con umbrales explícitos elige entre ejecutar, confirmar o ignorar, y no interviene ningún modelo de lenguaje, lo que hace el comportamiento predecible y comprobable. El mismo razonamiento me llevó a no fiarme de las apariencias en el hardware, porque que un modelo cargue con el proveedor de Qualcomm no demuestra que se ejecute en la NPU, así que lo perfilé allí.
 
 ## La app Android en uso
 
@@ -67,7 +79,9 @@ Medido en la máquina de desarrollo (Intel Core i5-1038NG7, ONNX Runtime en CPU,
 | NPU Qualcomm Snapdragon (Galaxy S24), codificador, ventana de 30 s | **21,2 ms** de mediana, 100 ejecuciones, 100 % de los operadores en la NPU |
 | NPU Qualcomm Snapdragon (Galaxy S24), decodificador | **1,9 ms** por token, 100 % de los operadores en la NPU |
 
-## Límites, dichos con claridad
+## Riesgos y compromisos
+
+Cambié 0,4 puntos de tasa de error de palabras por un modelo que pasó de 230,9 MB a 61,5 MB, y la tabla de arriba muestra ese coste. Lo demás es lo que las cifras no cubren:
 
 - Las cifras del Galaxy S24 son un perfil de Qualcomm AI Hub de los dos modelos en un teléfono alojado, no la app funcionando en la mano de alguien.
 - La precisión en la NPU, donde el modelo se ejecuta en FP16, no se midió.
@@ -75,3 +89,7 @@ Medido en la máquina de desarrollo (Intel Core i5-1038NG7, ONNX Runtime en CPU,
 - La prueba de comandos usa voces sintéticas, más limpias que las de personas en un taller.
 - La prueba de ruido mezcla ruido blanco y de voces sobre grabaciones limpias en lugar de usar salas grabadas. El ruido de voces, otras personas hablando, es el caso difícil para un modelo tan pequeño.
 - El modelo solo entiende inglés, así que la app rechaza un comando de traducción indicando ese motivo en lugar de adivinar.
+
+## Cómo se mide el éxito
+
+La precisión y la velocidad se miden con las mismas 100 frases de LibriSpeech para los dos modelos, en silencio y con dos tipos de ruido, así que cada cambio en el modelo o en su cuantización se compara en igualdad de condiciones. Las primeras señales son la tasa de error de palabras y el tiempo hasta la transcripción final en la máquina de desarrollo, mientras que lo que importa en la planta es que se ejecuten los comandos correctos y que una frase ajena nunca provoque una acción, y eso lo prueban directamente los clips de comandos y las frases ajenas.

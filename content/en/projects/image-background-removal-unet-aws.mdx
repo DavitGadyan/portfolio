@@ -5,7 +5,7 @@ lastmod: 2026-10-29
 client: Rashed Buqaraa
 cover: /images/portfolio/back-rem.jpg
 coverAlt: "Before and after: blue sneakers photographed on stone, then isolated on a white background"
-summary: "A background-removal service for apparel photography, built for Rashed Buqaraa. A U-Net encoder-decoder segmentation network in Python separates the garment from its background, and it ran on an AWS EC2 instance as a web service that takes an image URL and returns the cut-out. Results were high quality, and the service could be demoed live from the browser."
+summary: "Rashed Buqaraa needed apparel photos with a clean, consistent background for product pages, and cutting garments out by hand did not scale past a handful of products. So I built a U-Net segmentation service in Python, ran it on AWS EC2 behind an endpoint that takes an image URL, and the client checked the high-quality cut-outs on real catalogue photos from a browser."
 description: "U-Net image segmentation service in Python that removes backgrounds from apparel photos, deployed on AWS EC2 as a web endpoint that takes an image URL."
 categories:
   - computer-vision
@@ -36,9 +36,15 @@ outcomes:
 featured: false
 ---
 
-## The problem
+## The ask
 
-E-commerce apparel images need a clean, consistent background, and cutting garments out by hand does not scale past a handful of products. The client wanted a service that takes an apparel photo and returns the same image with the background removed, at a quality good enough for product pages without manual retouching.
+The client wanted a service that takes an apparel photo and returns the same image with the background removed, at a quality good enough for e-commerce product pages without manual retouching.
+
+## What I needed to find out
+
+- **Why not keep cutting out by hand?** E-commerce apparel images need a clean, consistent background, and doing that by hand does not scale past a handful of products.
+- **What goes in and what comes out?** One image URL goes in, and the same image comes back without its background, so other systems can call it as easily as a browser.
+- **How will the client judge quality?** On real catalogue photos, which meant the model had to ship as a hosted endpoint and not as a notebook.
 
 ## What I built
 
@@ -46,6 +52,10 @@ E-commerce apparel images need a clean, consistent background, and cutting garme
 - A Python inference service around the model, which accepts an image URL, runs the segmentation and returns the image without its background.
 - Deployment on an AWS EC2 instance, exposed over HTTP, so the service could be called from a browser or from other systems.
 
-## How it was delivered
+## How it was rolled out
 
-The point of the project was to ship the model as a hosted endpoint, not a notebook. On EC2 the client could point the service at any product image URL and see the output at once, which made it easy to check quality on real catalogue photos before integrating it anywhere. The original demo instance has since been retired.
+On EC2 the client could point the service at any product image URL and see the output at once, which made it easy to check quality before integrating it anywhere. The original demo instance has since been retired.
+
+## How success is measured
+
+Success was a cut-out clean enough for a product page without manual retouching. The client judged that on real catalogue photos called from a browser, and the results on apparel photography were very good.

@@ -5,7 +5,7 @@ lastmod: 2026-11-04
 cover: /images/portfolio/azure-ai-automation-cover.jpg
 coverVideo: /videos/covers/azure-ai-automation.mp4
 coverAlt: "Azure AI Automation cover: \"From messy PDFs to governed AI operations\" next to the dashboard, an approval waiting for a human and a German invoice with its extracted fields"
-summary: "An Azure and LLM platform for construction and manufacturing back offices, which turns invoices, inspection reports, certificates and drawings in English and German into validated records with a source quote for every field. Staff get cited answers from company documents only, every write action of the agent waits for human approval, and every call is traced with its cost."
+summary: "Back offices in construction and manufacturing need their English and German invoices, reports and certificates turned into records and answers they can trust, on Azure. Wiring the services together was plumbing, and the real risk was a model being wrong without anyone noticing, so every field quotes its source, every agent write waits for a human and golden sets decide changes, which took QA correctness from 0.875 to 1.00."
 description: "Azure + LLM platform: PDFs to validated records with provenance, cited RAG answers that abstain, approval-gated agents, and traces, cost and evals. Python, React, pgvector, Bicep."
 categories:
   - ai-agents
@@ -51,9 +51,20 @@ featured: true
 order: 10
 ---
 
-## The problem
+## The ask
 
-Teams that connect Azure AI services to real operations hit the same walls. Many services must be orchestrated, state must survive async steps and human approvals, and tool calls crash the agent loop. Compliance asks for GDPR, audit and identity, and nobody can tell whether a prompt change made answers better or worse. This build answers each of those in one deployable application, shown on the daily documents of a construction or manufacturing back office in English and German.
+A construction or manufacturing back office works every day with invoices, inspection reports, certificates and drawings in English and German, and it needs them turned into validated records and cited answers by one deployable application, with a person approving anything the system writes.
+
+## What I needed to find out
+
+- **What does compliance ask for?** GDPR, audit and identity, so personal data is redacted before external LLM calls, the region is EU by default and every action lands in an audit log.
+- **Which actions must a person approve?** Every write, such as creating a ticket, changing a purchase order or e-mailing a supplier, while read tools run at once.
+- **How does a user know an answer or a field is right?** Every extracted field quotes its exact source text on the page, and every answer carries numbered citations or says "insufficient context".
+- **Where does it have to run?** On Azure Container Apps with a managed identity, and also on a laptop, so everything Azure-specific sits behind a provider with a local default.
+
+## Finding the real problem
+
+Teams that connect Azure AI services to real operations hit the same walls, because many services must be orchestrated, state must survive async steps and human approvals, and tool calls crash the agent loop. Most of that is plumbing that plain code solves, with one provider interface per service, retries and persisted transcripts. The harder walls are the ones where a model can be wrong without anyone noticing, a field read from the wrong place, an answer with no source or a write the agent should not make, so each of them got a check that code or a person can verify. The last wall, that nobody can tell whether a prompt change made answers better or worse, became golden sets compared run against run, which is how the bilingual retrieval gap described below was found.
 
 ## The product in use
 
@@ -109,3 +120,7 @@ Everything Azure-specific sits behind a provider with a local default, so the wh
 4. **Auth and compliance.** Roles and JWT are used locally, with managed identity, Key Vault and RBAC in Bicep. PII is redacted before external LLM calls, and there is a right-to-erasure delete path, an EU region by default and an audit log of every action.
 5. **Hallucination control.** Answers come only from numbered passages, with a citation validity check and an abstention marker. The evals add LLM-judged faithfulness, and every extracted field has a provenance quote.
 6. **Observability and prompt quality.** Span exporters send to Postgres and Application Insights, cost comes from the gen_ai usage attributes, and versioned prompts and golden sets are compared run against run.
+
+## How success is measured
+
+A prompt, an embedding model or a threshold changes only after two golden-set runs are compared side by side on retrieval, answers, abstention and extraction. The traces give the early signal, tokens and cost for every call, while what the back office feels is a record or an answer it can check against its source.

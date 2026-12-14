@@ -5,7 +5,7 @@ lastmod: 2026-11-02
 cover: /images/portfolio/hubaiops-cover-light.jpg
 coverVideo: /videos/covers/hubaiops-window.mp4
 coverAlt: "HubAIOps cover on a light background: the title HubAIOps, the line A HubSpot AI-readiness audit app with Claude-written plans, three points (31 checks across 7 AI use cases, 15 measured live by a read-only OAuth scan, a Do Now / Do Next / Do Later plan) beside two windows with the landing page and a readiness report"
-summary: "A HubSpot optimization site and audit app that scores a portal across 7 AI use cases with 31 checks, 15 of them measured live by a read-only OAuth scan. Claude turns the findings into a Do Now / Do Next / Do Later plan on a shareable results page, alongside a case-study library, lead capture and an admin view."
+summary: "A HubSpot consultancy wanted an audit that starts the first strategy call from a diagnosis, because Breeze AI agents fail quietly on messy fields, duplicates and permission gaps rather than on the AI. So the app scores a portal across 7 AI use cases with 31 checks, 15 measured live by a read-only scan, and Claude turns the findings into a Do Now / Do Next / Do Later plan."
 description: "HubSpot AI-readiness audit app: 31 checks across 7 AI use cases, a read-only OAuth portal scan and a Claude-written, prioritized optimization plan. Next.js, TypeScript."
 categories:
   - ai-agents
@@ -49,9 +49,20 @@ featured: true
 order: 11
 ---
 
-## The problem
+## The ask
 
-HubSpot's Breeze AI agents don't fail loudly. They keep producing confident output from messy fields, duplicate records, stale lifecycle data and permission gaps. A HubSpot consultancy wanted a credible, AI-ready front door instead of a brochure, and an audit that measures a portal so the first strategy call starts from a diagnosis.
+A HubSpot consultancy wanted a credible, AI-ready front door instead of a brochure, and an audit that measures a portal so the first strategy call starts from a diagnosis.
+
+## What I needed to find out
+
+- **What does the audit have to judge?** Readiness for each AI use case, from the data foundation and permissions to the three Breeze agents and governance, because a portal can be ready for one and not for another.
+- **What can be measured instead of asked?** Not all of it, so 15 of the 31 checks run on a read-only HubSpot connection and the rest come from a self-assessment where "Not sure" counts as a gap.
+- **Can customer records reach the model?** No, so only counts and percentages are stored, and the access token is encrypted and deleted after the scan.
+- **Who acts on the result?** Each fix names an owner, the client or the expert, with its first step inside HubSpot and the risk if done wrong.
+
+## Finding the real problem
+
+When an AI agent gives poor answers, the natural suspect is the agent. HubSpot's Breeze AI agents don't fail loudly, though, and keep producing confident output from messy fields, duplicate records, stale lifecycle data and permission gaps, so the cause sits upstream in the portal's data. That is why the audit measures the data per use case rather than testing the AI, why the scores come from severity-weighted checks, and why Claude is used only to turn those findings into a plan.
 
 ## The product in use
 
@@ -101,3 +112,7 @@ It runs one HubSpot object per request to stay inside serverless time limits.
 6. **Measure outcomes, not usage.** Name an AI owner and hold a weekly review.
 7. **Workflows are upstream of AI.** Audit, fix and document automation before adding more.
 8. **Migrations are the best time to fix meaning.** Reconcile and deduplicate on the way in.
+
+## How success is measured
+
+The audit is itself the measure, a severity-weighted readiness score from 0 to 100 per use case, so a portal can be scored before the work and again after it, as the case studies show. The lessons above set the rule for after launch, which is to measure outcomes rather than usage, with a named AI owner and a weekly review.

@@ -2,11 +2,11 @@
 title: "Virgil.ai: Agentic Health-Insurance Assistant"
 date: 2026-02-03
 lastmod: 2026-12-04
-client: Virgil.ai (acquired by One Health)
+client: Virgil.ai
 cover: /images/portfolio/virgilai.jpg
 coverVideo: /videos/covers/virgil-alia.mp4
 coverAlt: "Virgil.ai onboarding assistant: chat-style enrolment screen for US health-insurance plans"
-summary: "An AI assistant that signs up US users for health insurance and finds the plan that fits them. It checks medication cover on every plan and returns an underwriting decision in minutes instead of days. Under the hood it is a LangGraph multi-agent system on FastAPI and Kubernetes on AWS, with applicant data encrypted to HIPAA and GDPR requirements."
+summary: "Virgil.ai wanted US applicants to go from first question to health plan in one session. The slow part was never the typing but the checks around it, medication cover on every plan and days of underwriting, so I gave those checks to LangGraph agents with their own tools. An underwriting decision now comes back in minutes instead of days, with applicant data encrypted to HIPAA and GDPR requirements."
 description: "Virgil.ai: LangGraph multi-agent assistant that onboards users and selects US health-insurance plans. FastAPI, Kubernetes on AWS, HIPAA and GDPR, encrypted data."
 categories:
   - ai-agents
@@ -49,9 +49,20 @@ featured: true
 order: 1
 ---
 
-## The problem
+## The ask
 
-Choosing a health plan in the United States is slow, because applicants check whether their medications are covered, compare plans line by line and then wait days for underwriting. One Health, the broker agency that acquired Virgil.ai, wanted one session to do all of it.
+Virgil.ai wanted one session to take an applicant in the United States from the first question to a health plan, because choosing a plan was slow. The system later went into production with a partner insurance company, which acquired Virgil.ai.
+
+## What I needed to find out
+
+- **Where does the time go for an applicant?** In three places: checking whether their medications are covered, comparing plans line by line, and then waiting days for underwriting.
+- **What do the carriers need before they give a price?** The answers to the health questionnaire and a signed set of disclosures, because without them the data cannot go to underwriting.
+- **Who is on the application?** Usually more than one person, since dependents are added on the same page and one application covers the family.
+- **Where can the data live?** Health data is regulated, so everything had to run on AWS to HIPAA and GDPR requirements, encrypted in the database and in transit.
+
+## Finding the real problem
+
+The forms themselves were not what made enrolment slow. The time went into the checks around them, the medication lookups, the plan comparison and the wait for underwriting, so that is where the agents work, while the form part became a chat that only asks what the carriers need.
 
 ## What I built
 
@@ -95,3 +106,7 @@ Each page is there because the agents and the insurance carriers need its answer
 ## Security and compliance
 
 Health data is regulated, so the system runs on AWS and was built to HIPAA and GDPR requirements, with applicant and AI data encrypted in the database and in transit. That is why a licensed broker could use the product with real clients.
+
+## How success is measured
+
+Success is counted in what an applicant feels: how long the underwriting decision takes, which went from days to minutes, how many forms they fill in by hand, which is now none, and how many of them finish enrolment.

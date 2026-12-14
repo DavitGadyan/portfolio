@@ -5,7 +5,7 @@ lastmod: 2026-10-29
 client: Dale Hefferman
 cover: /images/portfolio/algo-trading.jpg
 coverAlt: "Close-up of a trading screen with green candlestick bars, indicator lines and price figures"
-summary: "Two crypto trading bots in Python for Dale Hefferman. One trades the price lag of a smaller exchange, caused by its time zone and size, and the other executes signals from a custom TradingView strategy. Both trade through exchange APIs such as Binance and run in the cloud. They were profitable at times, but fees and market changes meant constant monitoring."
+summary: "Dale Hefferman wanted bots to replace watching crypto charts by hand, with an open brief to find an edge. Market analysis showed a smaller exchange lagged the larger markets because of its time zone and size, so one Python bot trades that lag and another executes signals from a custom TradingView strategy, through exchange APIs such as Binance. They were profitable at times, but fees and market changes meant constant monitoring."
 description: "Python crypto trading bots on exchange APIs such as Binance: one trading a time-zone lag on a smaller exchange, one executing custom TradingView strategy signals, deployed in the cloud."
 categories:
   - finance-quant
@@ -33,19 +33,35 @@ featured: true
 order: 31
 ---
 
-## The problem
+## The ask
 
 The client wanted bots that trade cryptocurrencies automatically on a few exchanges, Binance among them, because until then trading meant watching charts by hand. The brief was open: find an edge, build something that trades it, and keep it running.
 
+## What I needed to find out
+
+- **Whose rules does each bot follow?** One runs the client's own custom TradingView strategy, so its rules run without anyone at the keyboard, while the other needed an edge that nobody had found yet.
+- **What has to be true when a signal fires?** The bot has to be running, which rules out a laptop and calls for an always-on process in the cloud.
+- **What decides whether it works?** Whether the trades still make money after the exchange's trading fees.
+
+## Finding the real problem
+
+Since the brief left the edge open, I started with market analysis of the target exchange rather than with a strategy. It showed that the exchange lagged behind the larger markets because of its time zone and relatively small size, so when a general trend in a coin such as BTC was already visible elsewhere, that lag could be traded.
+
 ## What I built
 
-- Market analysis of the target exchange, which showed that it lagged behind the larger markets because of its time zone and relatively small size. When a general trend in a coin such as BTC was already visible elsewhere, that lag could be traded.
+- Market analysis of the target exchange, which found that lag.
 - A Python bot that trades on that lag through the exchange API.
 - A second bot that listens for signals from a custom TradingView strategy and executes the orders automatically, so the client's own strategy rules run without anyone at the keyboard.
 - Cloud deployment of the signal bot, so it stays connected to the exchange and to TradingView around the clock.
 
-## How it was delivered
+## Risks and trade-offs
+
+Did it make money? It depends. The bots were profitable at times, but high trading fees and a changing market meant the edge was not stable, and the algorithm needed constant monitoring and tweaking. That is the honest read on most retail crypto strategies, and I would rather report it than hide it.
+
+## How it was rolled out
 
 A trading bot is only useful if it is running when the signal arrives, so both bots were built to run unattended and not from a laptop. The TradingView bot is an always-on listener, which means that when the strategy fires, the webhook arrives and the order goes out. Keeping the process alive and monitoring what it did mattered as much as the strategy.
 
-Did it make money? It depends. The bots were profitable at times, but high trading fees and a changing market meant the edge was not stable, and the algorithm needed constant monitoring and tweaking. That is the honest read on most retail crypto strategies, and I would rather report it than hide it.
+## How success is measured
+
+A bot is judged on what it earns after fees, so watching what each one did mattered as much as keeping it alive, and that monitoring is where the unstable edge showed up and the tuning started.

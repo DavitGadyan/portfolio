@@ -5,7 +5,7 @@ lastmod: '2026-10-29'
 client: Andrea Graziano
 cover: /images/portfolio/R_progm_lang.jpg
 coverAlt: "R language logo beside a circuit-board human profile on a dark blue background"
-summary: "An R REST API that puts a KPI-scoring algorithm for CTE medical image experts into production inside an existing Vue.js expert-testing platform, with interactive R Plotly graphs that show the results to the client's specification. I was the sole developer across three consecutive contracts, and each one added improvements and new features to the last."
+summary: "The client had an R algorithm that calculates KPIs for CTE medical image experts, but it ran only as a script outside their Vue.js expert-testing platform. So I wrapped it in an R REST API that the platform calls and added interactive R Plotly graphs built to the client's specification, as the sole developer across three consecutive contracts, each one adding improvements and new features to the last."
 description: "R REST API serving a KPI algorithm for CTE medical image experts, integrated into a Vue.js expert-testing platform with interactive R Plotly graphs, over three contracts."
 categories:
   - fullstack-uiux
@@ -31,9 +31,15 @@ outcomes:
 featured: false
 ---
 
-## The problem
+## The ask
 
-The client ran a medical expert-testing system built in Vue.js and also had an algorithm, written in R, that calculates KPIs for CTE medical image experts. It worked as a script but not as part of the product, so it had to go into production where the Vue.js application could call it. The users also needed to see its results as interactive graphs, not raw numbers.
+The client ran a medical expert-testing system built in Vue.js and also had an algorithm, written in R, that calculates KPIs for CTE medical image experts, and they wanted it in production with its results shown to users as interactive graphs.
+
+## What I needed to find out
+
+- **What already worked?** The algorithm worked as a script but not as part of the product, so the job was to put it into production where the Vue.js application could call it.
+- **Where do users see the results?** Inside the existing platform, as interactive graphs and not raw numbers, so nothing could become a separate tool.
+- **Who decides what the graphs show?** The client, so they were built to the client's specifications and instructions.
 
 ## What I built
 
@@ -41,8 +47,12 @@ The client ran a medical expert-testing system built in Vue.js and also had an a
 - Interactive graphs built with R Plotly for the users of the main application, to the client's specifications and instructions.
 - Improvements and new features over three consecutive contracts, each of which extended the API and the visualisations from the one before.
 
-## How it was delivered
+## How it was rolled out
 
 The work ran as three consecutive contracts, and each one improved what already existed and added new features on top. I was the sole developer and worked from the client's specifications. I integrated directly with the existing Vue.js front end, so the R service and the graphs became part of the platform and not a separate tool.
 
 The end result was what the client was looking for, and the cooperation continued naturally across all three contracts.
+
+## How success is measured
+
+Each contract was judged against the client's specifications, and the plainest signal is that the work kept going, with every contract extending the API and the graphs of the one before.

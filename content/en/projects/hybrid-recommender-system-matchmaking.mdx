@@ -5,7 +5,7 @@ lastmod: 2026-10-29
 client: Rafi Newman
 cover: /images/portfolio/recommender-system.jpg
 coverAlt: "Flat illustration of a man grabbing shopping bags streaming from a monitor with a cart icon"
-summary: "A hybrid recommender for Rafi Newman's matchmaking website, in three Python layers. Client rules such as gender pairing and a maximum age difference run first, collaborative filtering then suggests pairs from members' previous choices, and an ensemble of Logistic Regression, Random Forest and a neural network scores them. Its matches agreed with the pairs the company's experts recommended by hand."
+summary: "Rafi Newman's matchmaking website paired members largely by hand and wanted pairs proposed automatically, within its rules and good enough for its experts. Hard rules and learned preferences need different tools, so a three-layer Python pipeline applies the client's rules first, collaborative filtering suggests pairs from past choices, and an ensemble of Logistic Regression, Random Forest and a neural network scores them, matching the pairs the experts picked by hand."
 description: "Three-layer hybrid recommender for a matchmaking site: business rules, collaborative filtering and a Logistic Regression, Random Forest and neural-network ensemble in Python."
 categories:
   - data-science-ml
@@ -35,9 +35,19 @@ outcomes:
 featured: false
 ---
 
-## The problem
+## The ask
 
-A matchmaking website paired its members largely by hand, relying on in-house experts who knew the rules and the people. The client wanted a recommender that proposes pairs automatically, one that respects the hard rules the business already applied and learns from what members had chosen before. The experts still had to recognise its matches as good.
+A matchmaking website paired its members largely by hand, relying on in-house experts who knew the rules and the people, and the client wanted a recommender that proposes pairs automatically.
+
+## What I needed to find out
+
+- **What must never happen?** A pair that breaks one of the hard rules the business already applied, such as a maximum age difference.
+- **What should it learn from?** What members had chosen before, so the behaviour of similar members informs new recommendations.
+- **Who judges the result?** The in-house experts, who still had to recognise its matches as good.
+
+## Finding the real problem
+
+The ask mixed two kinds of knowledge, hard rules that are never up for debate and preferences that only show in members' choices, and each kind calls for a different tool. So the rules run first as plain code, which means nothing that breaks a business rule reaches the ranking stage, and machine learning only ranks pairs that are already allowed.
 
 ## What I built
 
@@ -45,3 +55,7 @@ A matchmaking website paired its members largely by hand, relying on in-house ex
 - A collaborative-filtering layer that suggests pairs from members' previous choices, so the behaviour of similar members informs new recommendations.
 - A content-based final layer, built as a machine learning model in which an ensemble of Logistic Regression, Random Forest and a neural network scores candidate pairs on their attributes.
 - A Python pipeline that runs the three layers in sequence, with each layer narrowing or ranking the output of the one before.
+
+## How success is measured
+
+The test that mattered was the experts' own, so the recommendations were compared with the pairs they picked by hand, and agreement there is what let the recommender run alongside the existing process. The rule layer is checked separately, since no rule-breaking pair may reach the ranking stage.

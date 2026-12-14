@@ -1,7 +1,7 @@
 ---
 title: "Visión artificial con YOLO26/27: fitness, parking y seguridad robótica"
 coverAlt: "Monitor de seguridad en celda robótica: un operario junto a un brazo UR10 con puntos clave de pose, zonas de suelo y un cartel rojo de parada de protección"
-summary: "Tres sistemas de visión artificial sobre Ultralytics YOLO26, todos en tiempo real en la CPU de un portátil. Uno cuenta repeticiones y corrige la técnica, otro lee la ocupación de un aparcamiento desde un dron y el tercero mide cuánto se acercan los operarios a los robots. Se exportan a Raspberry Pi, Pi AI Camera, Jetson o móvil."
+summary: "Las apps de fitness, los aparcamientos y las fábricas piden una y otra vez los mismos tres sistemas de visión, y cada uno tiene que funcionar en tiempo real en hardware barato. La detección viene de modelos YOLO26 preentrenados, así que el trabajo real estaba alrededor, como hacer que el mapa de plazas siga a un dron que deriva, más máquinas de estados y lógica de zonas. Los falsos eventos de plaza bajaron de 32 a 3 en un clip de 35 segundos."
 description: "Tres sistemas de visión artificial con YOLO26: conteo de repeticiones por pose, ocupación de aparcamiento desde dron con cajas orientadas y seguridad persona-robot. Tiempo real en CPU."
 outcomes:
   - "Falsos eventos de plaza en un clip de dron de 35 segundos: 32 → 3 con compensación de deriva."
@@ -11,9 +11,21 @@ outcomes:
   - "Los 3 sistemas funcionan en tiempo real sin GPU, a 5,5–15 FPS, y se exportan a hardware edge barato."
 ---
 
-## El problema
+## El encargo
 
-Tres encargos se repiten una y otra vez en visión artificial. Las apps de fitness y los gimnasios conectados necesitan contar repeticiones y corregir la técnica con una cámara corriente, los operadores de aparcamientos quieren ocupación en vivo sin sensores enterrados de 200–400 $ por plaza, y las fábricas necesitan saber cuánto se acercan las personas a robots que ya no están enjaulados. Construí los tres sobre el mismo kit de YOLO26, de modo que funcionan en tiempo real en la CPU de un portátil y se exportan a hardware edge barato.
+Tres encargos se repiten una y otra vez en visión artificial. Las apps de fitness y los gimnasios conectados necesitan contar repeticiones y corregir la técnica con una cámara corriente, los operadores de aparcamientos quieren ocupación en vivo sin sensores enterrados de 200–400 $ por plaza, y las fábricas necesitan saber cuánto se acercan las personas a robots que ya no están enjaulados.
+
+## Lo que tenía que averiguar
+
+- **¿En qué hardware va a funcionar?** En nada con GPU, así que los tres tenían que ir en tiempo real en la CPU de un portátil y exportarse a hardware edge barato.
+- **¿Qué cuenta como repetición?** Solo un movimiento completo, así que cada ejercicio necesita su propia regla que separe las repeticiones completas de las parciales.
+- **¿Qué necesita recibir un operador de aparcamiento?** La ocupación en vivo de cada plaza, que el dispositivo envía en solo unos pocos bytes de JSON por minuto.
+- **¿Qué se les escapa a los dispositivos de seguridad actuales?** Los escáneres láser solo ven una franja a la altura del tobillo, así que el monitor de la celda tenía que añadir conciencia a nivel de mano con una sola cámara.
+- **¿Hay datos de entrenamiento de robots?** No, así que los robots había que encontrarlos con prompts de texto, sin ningún conjunto de datos de robots.
+
+## Dónde estaba el problema de verdad
+
+En cada sistema lo obvio habría sido un detector mejor, pero los fallos venían de alrededor del modelo. En el clip del dron los falsos eventos venían de la desalineación, porque el dron deriva y el mapa de plazas tiene que seguirlo, y eso solo ya producía 32 falsos eventos de plaza en 35 segundos hasta que un paso de homografía los bajó a 3. Las sombras eran la siguiente trampa, ya que un coche oscuro que pasa desapercibido en la sombra es mucho más frecuente que un coche fantasma, así que liberar una plaza exige más evidencia que ocuparla. En la celda robótica lo que faltaba era la escala, que da el propio torso del operario para pasar una distancia en píxeles a metros. Por eso construí los tres sobre el mismo kit de YOLO26 y dediqué el esfuerzo a la compensación de deriva, las máquinas de estados y la lógica de zonas.
 
 ## Qué construí
 
@@ -51,13 +63,11 @@ Los escáneres láser solo ven una franja a la altura del tobillo, así que este
 
 Una transformada de distancia da la distancia en píxeles desde cualquiera de 12 puntos clave del cuerpo, muñecas incluidas, hasta la máscara del robot, y el torso del propio operario es la escala que la convierte a metros. Las zonas de suelo, una máquina de estados con histéresis y un detector de persona caída fijan una velocidad recomendada del robot del 100, 30 o 0 %, y la máquina de estados escala al instante y relaja tras un segundo. Un registro de eventos con marca de tiempo queda listo para un PLC, OPC UA o MQTT. Si un operario tapa la vista del robot, la última máscara se conserva seis segundos.
 
-Es una capa de apoyo a la decisión y de analítica de cuasi-accidentes junto a dispositivos de seguridad certificados, no una función de seguridad por sí misma.
-
 Celda UR10 pasando por SAFE → STOP → SLOW → STOP → SAFE, y después una línea de montaje con cobots (24 s):
 
 <Video src="/videos/yolo-robot-cell-safety.mp4" poster="/videos/yolo-robot-cell-safety.jpg" title="Monitor de seguridad en celda robótica" ratio="1280/572" />
 
-## Cómo se entregó
+## Cómo se puso en marcha
 
 Los tres proyectos comparten un pequeño kit, así que un caso de uso nuevo es sobre todo un script de ejecución y un archivo YAML. Otro ejercicio es una regla más, otro aparcamiento es un archivo de plazas y un fotograma de referencia, y otra celda robótica es un YAML con prompts, umbrales y polígonos de suelo.
 
@@ -72,4 +82,12 @@ Las tasas de fotogramas se midieron en la CPU de un portátil i9 mientras dos en
 - El aparcamiento va a 5,5 FPS a 1024 px, con estabilización y panel incluidos.
 - El monitor de seguridad va a unos 9 FPS con dos modelos por fotograma.
 
-El código está en GitHub con vídeos anotados e informes JSON por sesión. Los clips de demostración son extractos breves de vídeos públicos de YouTube, usados con fines de demostración técnica.
+El código está en GitHub con vídeos anotados e informes JSON por sesión.
+
+## Riesgos y compromisos
+
+El monitor de la celda es una capa de apoyo a la decisión y de analítica de cuasi-accidentes junto a dispositivos de seguridad certificados, no una función de seguridad por sí misma, así que recomienda una velocidad del robot y registra eventos mientras la seguridad sigue en manos de los dispositivos certificados. Los clips de demostración son extractos breves de vídeos públicos de YouTube, usados con fines de demostración técnica, así que los conteos y los falsos eventos de arriba salen de clips de prueba y no de una instalación completa.
+
+## Cómo se mide el éxito
+
+Cada sistema tiene una medida sencilla que se puede seguir por clip o por sesión, que son las repeticiones contadas frente a las reales, los falsos eventos de plaza por pasada de dron y los fotogramas por segundo en la CPU de un portátil. Cada sesión de entrenamiento escribe además un informe JSON con las repeticiones, una nota de técnica y los fallos detectados, y la celda robótica guarda un registro de eventos con marca de tiempo, así que los resultados se pueden seguir en el tiempo y no solo en una demo.

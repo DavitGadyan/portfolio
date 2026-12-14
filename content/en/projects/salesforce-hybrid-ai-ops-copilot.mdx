@@ -5,7 +5,7 @@ lastmod: 2026-11-04
 cover: /images/portfolio/sf-ops-copilot-cover.jpg
 coverVideo: /videos/covers/sf-ops-copilot.mp4
 coverAlt: "SF Ops Copilot cover: \"AI on your Salesforce data, safely\", a policy router sending Salesforce data to Claude or GPT with PII masked, to a private LLM in the network, or back to Salesforce at no cost, above a decision trace with three masked values"
-summary: "SF Ops Copilot lets a team use AI on Salesforce data without leaking customer data or overpaying for one model. A policy router sends each request to Salesforce, Claude, ChatGPT or a private LLM and masks PII first, while other modules review Apex and Flows, work dormant leads and plan sandbox refreshes. Nothing is written until a person approves it."
+summary: "Teams want AI on their Salesforce data without leaking it or overpaying for one model, which turned out to be a routing problem, not a model choice. A policy sends each request to Salesforce, Claude, ChatGPT or a private LLM by sensitivity, stakes and cost, masking PII first, so a deal-risk assessment drops from $0.007 on Opus to $0.0001 on Haiku and nothing is written without a person's approval."
 description: "SF Ops Copilot routes each Salesforce request to Salesforce, Claude, ChatGPT or a private LLM with PII masked, adds Apex review, a revenue agent and refresh plans, all approval-gated."
 categories:
   - ai-agents
@@ -47,9 +47,20 @@ featured: true
 order: 12
 ---
 
-## The problem
+## The ask
 
-Teams hiring for Salesforce and AI work describe the same five problems. They want AI on their CRM data but cannot let that data leak, and AI is getting expensive while they are locked into one vendor. Apex and Flows written with AI break in production, thousands of old leads sit unworked, and sandbox refreshes and org migrations eat days of admin time. SF Ops Copilot answers each one in one app, with Salesforce kept as the system of record.
+Teams hiring for Salesforce and AI work describe the same five problems. They want AI on their CRM data but cannot let that data leak, and AI is getting expensive while they are locked into one vendor, on top of AI-written Apex and Flows that break in production, thousands of old leads nobody works and sandbox refreshes and org migrations that eat days of admin time. SF Ops Copilot answers each one in one app, with Salesforce kept as the system of record.
+
+## What I needed to find out
+
+- **Which data may go to which model?** Medical and card data may go only to a model inside the company's network, while names, e-mails and phones can reach an outside model once they are tokenised.
+- **Does every request need a model at all?** No, because some questions, such as a pipeline question, can be answered by Salesforce itself with a SOQL query.
+- **Who is allowed to change Salesforce?** Only a person, so agents propose actions and a human approves, edits or drops each one.
+- **How does a user know an AI output is right?** Every fact in a draft is checked against the record, and code findings start from deterministic rules before a model adds to them.
+
+## Finding the real problem
+
+Leaks and cost look like two separate problems, and the obvious answer to both is to pick one good model. Measured per request they turn out to be one problem of allocation, because the same deal-risk assessment costs very different amounts on different models, some questions need no model at all, and some data must never leave the network. So the core of the app is a policy router that decides per request, and the same idea runs through code review, where cheap rules go first and Claude only confirms their findings and adds what rules cannot see.
 
 ## The product in use
 
@@ -104,3 +115,7 @@ Next.js 15 with Tailwind sits in front of a FastAPI backend with five parts:
 - A core holds the Anthropic SDK client and a SQLite store for runs, audit and approvals.
 
 Claude Opus 5.5 returns structured outputs from Pydantic schemas, in a tool loop with strict tools and cached system prompts. The app runs with no keys on the demo org, and it takes an Anthropic key for the agents, Salesforce credentials for a live org and any OpenAI-compatible endpoint for the private model.
+
+## How success is measured
+
+Every run, model call and routing decision is logged with its tokens and cost, and the compare mode runs one record across every connected model, so the price of each route is measured rather than assumed. Quality is checked at the point of use, with rule findings confirmed by Claude in code review, drafts checked fact by fact against the record, and every write held in the approvals queue until a person approves it.

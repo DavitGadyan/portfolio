@@ -1,7 +1,7 @@
 ---
 title: "Despliegue de una app Dash de ML en AWS"
 coverAlt: "Sitio de Jacqueline McShan: cabecera azul con retrato, texto About Me y un menú Simulations"
-summary: "Despliegue en AWS de la aplicación Dash Plotly de ML de Jacqueline McShan. Revisé la documentación y fijé las versiones de los paquetes para una instalación reproducible, hice los cambios de código necesarios y la puse en una instancia AWS EC2, con Route 53 dirigiendo las peticiones a su dominio propio. El sitio está en producción en jacquelinemcshan.net."
+summary: "Jacqueline McShan quería su aplicación Dash Plotly de ML, que funcionaba en su máquina, en la web y bajo su propio dominio. El trabajo de verdad era hacerla reproducible, no copiarla a un servidor, así que fijé las versiones de los paquetes, revisé la documentación y adapté el código para alojarla, y la puse en una instancia AWS EC2 con Route 53 para el dominio, en jacquelinemcshan.net."
 description: "Aplicación Dash Plotly puesta en producción en AWS: fijación de dependencias y revisión de la documentación, alojamiento en EC2 y enrutado con Route 53 a un dominio propio."
 outcomes:
   - "Dónde se ejecuta la app: su máquina → una instancia AWS EC2, como servicio alojado."
@@ -10,9 +10,19 @@ outcomes:
   - "Documentación revisada. La configuración puede reconstruirse a partir de ella, no solo en una única máquina."
 ---
 
-## El problema
+## El encargo
 
-Jacqueline McShan tenía una aplicación Dash Plotly de ML que funcionaba en su máquina y la quería en la web pública bajo su propio dominio. Pasar de un script local a un servicio alojado exigía tres cosas. Había que fijar las versiones de las dependencias y documentar cómo se instala y se ejecuta la app, y los servicios de AWS tenían que servirla con fiabilidad sin una configuración pesada.
+Jacqueline McShan tenía una aplicación Dash Plotly de ML que funcionaba en su máquina y la quería en la web pública bajo su propio dominio.
+
+## Lo que tenía que averiguar
+
+- **¿De qué versiones depende de verdad la app?** Había que fijarlas, para que el servidor coincidiera con el entorno en el que se desarrolló la app.
+- **¿Puede otra persona instalarla y ejecutarla?** Solo si los pasos de instalación y ejecución están por escrito, así que había que revisar la documentación.
+- **¿Qué necesita el alojamiento?** Servicios de AWS que sirvan la app con fiabilidad sin una configuración pesada, y una forma de dirigir su dominio hacia ella.
+
+## Dónde estaba el problema de verdad
+
+Copiar la app a un servidor y arrancarla parece todo el trabajo, pero una app que solo funciona en un portátil no se puede volver a alojar ni arreglar más adelante. Por eso traté el despliegue como un pequeño trabajo de puesta en producción, y las dependencias reproducibles y una documentación clara fueron lo primero, antes de tocar AWS.
 
 ## Qué construí
 
@@ -22,6 +32,10 @@ Jacqueline McShan tenía una aplicación Dash Plotly de ML que funcionaba en su 
 - Una instancia AWS EC2 que aloja la aplicación Dash.
 - La configuración DNS en Route 53 que envía las peticiones del dominio propio a la instancia.
 
-## Cómo se entregó
+## Cómo se puso en marcha
 
-Traté el despliegue como un pequeño trabajo de puesta en producción, no como un copiar y ejecutar. Las dependencias reproducibles y una documentación clara fueron lo primero, porque una app que solo funciona en un portátil no se puede volver a alojar ni arreglar más adelante. Con el conjunto de paquetes ya estable, la instancia EC2 y los registros de Route 53 fueron sencillos.
+Con el conjunto de paquetes ya estable, la instancia EC2 y los registros de Route 53 fueron sencillos, y la app quedó en producción en su propio dominio.
+
+## Cómo se mide el éxito
+
+La prueba es práctica: el sitio responde en su dominio, y el entorno se puede reconstruir en un servidor nuevo a partir de la documentación y las versiones fijadas, no solo en la máquina donde se escribió.

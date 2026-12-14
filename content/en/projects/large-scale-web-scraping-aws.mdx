@@ -5,7 +5,7 @@ lastmod: 2026-10-29
 client: Cary Sparrow
 cover: /images/portfolio/scrapy_awsec2.jpg
 coverAlt: "Scrapy logo, a plus sign and the Amazon EC2 logo with a secure badge"
-summary: "A large-scale web scraping pipeline for Cary Sparrow, where a Python Scrapy crawler collects data from millions of indeed.com pages and rotates proxies through Crawlera so it is not blocked. A custom middleware pushes every item into an AWS S3 bucket under a defined folder and naming convention, and it all runs on a schedule on an AWS EC2 Ubuntu instance."
+summary: "Cary Sparrow needed data from millions of indeed.com pages delivered into S3 under a fixed folder and naming scheme. At that volume the crawler is the easy part, because a single IP gets cut off and a crawl started by hand is not a pipeline, so a Scrapy spider rotates proxies through Crawlera, streams each item to S3 and runs on a schedule on AWS EC2, with 0 blocked runs."
 description: "Scheduled Scrapy crawler on AWS EC2 with Crawlera proxy rotation and a custom S3 middleware, extracting millions of Indeed job-listing data points into structured S3 storage."
 categories:
   - databases-data-eng
@@ -34,9 +34,19 @@ outcomes:
 featured: false
 ---
 
-## The problem
+## The ask
 
-The client needed data from millions of indeed.com pages, not a one-off sample, and it had to land in an AWS S3 bucket under a specific folder structure and naming convention so that other tooling could pick it up. Two things break at that volume. A single IP that hits a site millions of times gets cut off, and a crawl that only runs when someone remembers to start it is not a data pipeline.
+The client needed data from millions of indeed.com pages, not a one-off sample, landing in an AWS S3 bucket under a specific folder structure and naming convention so that other tooling could pick it up.
+
+## What I needed to find out
+
+- **Where does the output go, and in what shape?** Into S3 under the client's folder and file-naming scheme, agreed up front, so downstream tools read straight from the bucket.
+- **Is this one crawl or a pipeline?** A pipeline, so it had to run on a schedule on an always-on machine rather than whenever someone starts it.
+- **What will the site do at that volume?** Block a single address that hits it millions of times, so requests had to come from a changing pool of addresses.
+
+## Finding the real problem
+
+Writing a spider for Indeed's listing pages was the easy part. Two things break at that volume, because a single IP that hits a site millions of times gets cut off, and a crawl that only runs when someone remembers to start it is not a data pipeline, so the proxy layer, the storage middleware and the schedule mattered as much as the crawler itself.
 
 ## What I built
 
@@ -50,3 +60,7 @@ The client needed data from millions of indeed.com pages, not a one-off sample, 
 EC2 provides the always-on machine and the schedule starts each run, while Crawlera handles the network side and S3 holds the output under the agreed structure. The folder and naming convention were agreed up front, so the data was ready for downstream use directly from the bucket.
 
 It is a small system, but it has the shape most production scrapers end up with: a framework crawler, a proxy layer, a storage middleware and a scheduler on a cloud host.
+
+## How success is measured
+
+The measures here are plain ones, whether a crawl run gets blocked and whether every item lands in the bucket under the agreed folder and naming scheme, because that is what lets the downstream tooling use the data without a manual step.

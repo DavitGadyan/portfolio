@@ -1,7 +1,7 @@
 ---
 title: "Resolución de entidades y deduplicación de registros"
 coverAlt: "Render 3D de stock de una lupa que destaca una figura roja entre figuras grises"
-summary: "Resolución de entidades para Dave Imrem, para eliminar registros duplicados del mismo cliente real, entre conjuntos de datos y dentro de ellos. Evalué el toolkit JedAI y lo descarté por su tiempo de cómputo, y después entrené dedupe, una librería Python de machine learning, con un conjunto etiquetado. El análisis de la salida confirmó que detectaba bien los duplicados."
+summary: "Dave Imrem necesitaba datos de clientes limpios, con cada cliente real contado una sola vez entre sus conjuntos de datos y dentro de ellos. Las reglas escritas a mano no ven cómo una persona se convierte en tres filas y JedAI costaba demasiado cómputo, así que entrené dedupe, una librería Python de machine learning, con pares etiquetados, y el análisis de su salida confirmó que encontraba los duplicados correctos."
 description: "Resolución de entidades y deduplicación de registros en Python: JedAI evaluado y descartado por coste de cómputo; librería dedupe basada en ML entrenada con un conjunto etiquetado."
 outcomes:
   - "Cada cliente se cuenta 1 vez en todos los análisis posteriores. Los duplicados se emparejan y se eliminan."
@@ -10,13 +10,27 @@ outcomes:
   - "El modelo aprendió de un conjunto etiquetado de pares reales coincidentes y no coincidentes, no de reglas escritas a mano."
 ---
 
-## El problema
+## El encargo
 
-Las empresas registran al mismo cliente más de una vez, porque una grafía distinta, un correo nuevo o un segundo formulario convierten a una persona en tres filas. La resolución de entidades determina qué registros se refieren a la misma entidad real, entre conjuntos de datos y dentro de ellos, para poder eliminar los duplicados antes de cualquier análisis. Donde más importa es en grandes conjuntos de datos del sector público y federal en salud, transporte, finanzas y cuerpos de seguridad, pero la necesidad del cliente era la versión empresarial de siempre, que es tener datos de clientes limpios.
+El cliente necesitaba datos de clientes limpios, lo que significaba encontrar y eliminar los registros duplicados que se refieren al mismo cliente real, entre conjuntos de datos y dentro de ellos, antes de cualquier análisis.
+
+## Lo que tenía que averiguar
+
+- **¿Cómo aparecen los duplicados?** Una grafía distinta, un correo nuevo o un segundo formulario convierten a una persona en tres filas.
+- **¿Con qué tiene que poder la herramienta?** Con los datos del propio cliente, a un coste de cómputo que siga siendo práctico.
+- **¿Cómo sabemos que las coincidencias son correctas?** Analizando la salida del modelo antes de recomendarlo.
+
+## Dónde estaba el problema de verdad
+
+La resolución de entidades importa sobre todo en grandes conjuntos de datos del sector público y federal en salud, transporte, finanzas y cuerpos de seguridad, pero la necesidad del cliente era la versión empresarial de siempre, así que la pregunta era qué herramienta empareja bien a un coste de cómputo asumible. JedAI, el toolkit open source de resolución de entidades, era el primer candidato evidente, pero su tiempo de cómputo era demasiado alto para los datos del cliente, y unas reglas escritas a mano solo detectarían las variaciones que alguien hubiera previsto. Eso apuntaba a un modelo que aprende de ejemplos etiquetados qué registros coinciden.
 
 ## Qué construí
 
-- Una evaluación de JedAI, el toolkit open source de resolución de entidades, que descarté porque su tiempo de cómputo era demasiado alto para los datos del cliente.
+- Una evaluación de JedAI, que descarté porque su tiempo de cómputo era demasiado alto para los datos del cliente.
 - Un pipeline de deduplicación sobre [dedupe](https://github.com/dedupeio/dedupe), una librería Python open source que usa machine learning para aprender qué registros coinciden.
 - Un conjunto de entrenamiento etiquetado para el ciclo de aprendizaje activo de la librería, de modo que el modelo aprendió de pares reales coincidentes y no coincidentes, y no de reglas escritas a mano.
 - Un análisis de la salida del modelo, para confirmar que encontraba los duplicados correctos antes de recomendarlo.
+
+## Cómo se mide el éxito
+
+El análisis de la salida fue el filtro, porque la librería solo se recomendó cuando sus coincidencias resultaron correctas, y el resultado que queda para el cliente es que cada cliente se cuenta una sola vez en todos los análisis posteriores.

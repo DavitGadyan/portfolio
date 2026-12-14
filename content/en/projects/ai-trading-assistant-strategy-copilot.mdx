@@ -6,7 +6,7 @@ client: "Nemanja Jovic"
 cover: /images/portfolio/ai-trading-assistant-cover-light.jpg
 coverVideo: /videos/covers/ai-trading-assistant-window.mp4
 coverAlt: "AI Trading Assistant cover on a light background: the title AI Trading Assistant, the line A copilot that holds you to your own strategy, three points (reasons inside the trader's own steps and rules; every reply names decision, rules, evidence, uncertainty; learns only from feedback a judge model passes) beside two windows with the sessions list and the session screen running the demo placeholder plan"
-summary: "An AI trading copilot for a discretionary trader, built under NDA. The trader's own method is loaded as steps, rules and reference documents, and the assistant reasons only inside them, so that every answer names the decision, the rules applied, the evidence and the uncertainty. Reviewed feedback becomes the next version only after an independent judge model passes it."
+summary: "A discretionary trader wanted a copilot that knows his own documented method and says so when a decision leaves it, built under NDA. Most traders lose not because the plan is bad but because they stop following it, so the assistant reasons only inside his steps and rules, names the decision, rules, evidence and uncertainty in every reply, and learns only from feedback an independent judge passes."
 description: "AI trading copilot built under NDA: the trader's own method lives in editable configuration and the assistant reasons inside it, cites evidence and learns from reviewed feedback."
 categories:
   - ai-agents
@@ -54,11 +54,20 @@ featured: true
 order: 22
 ---
 
-## The problem
+## The ask
 
-Most discretionary traders do not lose because their plan is bad. They lose because, under pressure, they stop following it, for example when an entry is taken before the confirmation, a stop is moved or a session drifts away from the rules. The client trades a documented method of his own, and he wanted what a good independent consultant provides, which is someone who knows the plan, looks at the same chart and says "this is not what your plan says" every time.
+The client trades a documented method of his own, and he wanted what a good independent consultant provides, which is someone who knows the plan, looks at the same chart and says "this is not what your plan says" every time. In his words, the assistant had to understand a proprietary trading methodology, interpret complex market structures, integrate with external charting tools, keep contextual awareness across trading sessions and support nuanced, discretionary decision-making.
 
-He also wanted the opposite of a generic trading chatbot. In his words, the assistant had to understand a proprietary trading methodology, interpret complex market structures, integrate with external charting tools, keep contextual awareness across trading sessions and support nuanced, discretionary decision-making. All of that is covered by an NDA, so this page describes the engineering, not the method.
+## What I needed to find out
+
+- **Who owns the method and who changes it?** The trader does, so it had to live in configuration he edits and publishes as versions, and the strategy evolves without a developer.
+- **How does the trader know a reply is right?** It has to name the decision, the rules applied, the evidence used and the uncertainty, and cite only the evidence it was shown.
+- **Where does the market data come from?** Live sessions read the chart from the trader's charting tool, while backtests run on CSV files, a market-data library or synthetic series.
+- **What has to stay private?** The method and everything derived from it is covered by an NDA, so this page describes the engineering, not the method, and models run with no-training and zero-retention settings where the provider offers them.
+
+## Finding the real problem
+
+Most discretionary traders do not lose because their plan is bad, they lose because under pressure they stop following it, for example when an entry is taken before the confirmation, a stop is moved or a session drifts away from the rules. That is why a generic trading chatbot, however much it knows about markets, would answer the wrong question, and the client wanted the opposite of one. What helps is an assistant that knows his plan and holds him to it, so the method is loaded as steps and rules the assistant reasons inside, and code strips any claim it cannot back with evidence.
 
 ## What I built
 
@@ -114,3 +123,7 @@ The client's trading methodology, rules, documents, examples and evaluation case
 Upwork review, 5.0 out of 5, 12 October 2026. Endorsed: Reliable, Committed to Quality, Solution Oriented, Clear Communicator, Accountable for Outcomes.
 
 The project was delivered in 25 hours between 21 September and 12 October 2026 at $80 per hour, $2,000 in total.
+
+## How success is measured
+
+A candidate update is scored by the independent judge on a frozen holdout set and goes live only when it passes without regressing against the live version, while the backend and frontend tests run offline with the mock model. What the trader feels is a session that stays inside their own rules.

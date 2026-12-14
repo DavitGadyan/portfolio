@@ -1,7 +1,7 @@
 ---
 title: "Motor de lead scoring y detección de churn con IA (S1mple.ai)"
 coverAlt: "Dashboard en Next.js con puntuaciones de leads y riesgo de abandono por cuenta"
-summary: "Un motor de IA dentro de S1mple.ai que puntúa leads por probabilidad de volver a convertir y detecta riesgo de abandono, con un dashboard en Next.js que muestra las puntuaciones. El backend es FastAPI y LangChain, los conectores MCP lo enlazan con HubSpot, Monday, Zoho y cuatro bases de datos, y escala en Kubernetes."
+summary: "El cliente quería dejar de repartir el presupuesto de marketing por igual en todo el CRM y centrarse en las cuentas donde el esfuerzo cambia el resultado. Los datos ya estaban en su CRM y su base de datos, así que construí un único motor que los usa sin migrarlos mediante conectores MCP y da a cada contacto una puntuación de repetir conversión y otra de abandono, con el razonamiento en un dashboard en Next.js."
 description: "SaaS de lead scoring y detección de churn con IA: dashboard Next.js, FastAPI, LangChain, conectores MCP a HubSpot/Monday/Zoho y Postgres/MySQL/Supabase/MongoDB, Kubernetes."
 outcomes:
   - "Esfuerzo de marketing: repartido por igual en el CRM → centrado en las cuentas que pueden volver a convertir o en riesgo de abandono."
@@ -11,9 +11,20 @@ outcomes:
   - "1 motor de puntuación, independiente del CRM y de la base de datos. Ahora es un módulo de la plataforma S1mple.ai."
 ---
 
-## El problema
+## El encargo
 
-El presupuesto de marketing se reparte por igual en todo el CRM porque nadie sabe qué cuentas merecen atención. El cliente quería puntuar cada contacto por probabilidad de repetir conversión y por riesgo de abandono, a partir de los datos que ya tenía en su CRM y su base de datos, para que las campañas se centren en las pocas cuentas donde el esfuerzo cambia el resultado.
+El cliente quería puntuar cada contacto de su CRM por probabilidad de repetir conversión y por riesgo de abandono, a partir de los datos que ya tenía, para que las campañas se centren en las pocas cuentas donde el esfuerzo cambia el resultado.
+
+## Lo que tenía que averiguar
+
+- **¿Por qué hoy se reparte el presupuesto por igual?** Porque nadie sabe qué cuentas merecen atención, así que cada contacto necesita una puntuación que responda a esa pregunta.
+- **¿Qué señales importan?** Dos por contacto, la probabilidad de volver a convertir y el riesgo de abandono, cada una en el dashboard con el razonamiento que hay detrás.
+- **¿Dónde están los datos?** En lo que el cliente ya tenga, que puede ser HubSpot, Monday o Zoho como CRM y PostgreSQL, MySQL, Supabase o MongoDB como base de datos, así que el motor tenía que usarlos sin migrarlos.
+- **¿Adónde van los resultados?** Al dashboard y de vuelta al CRM, desde donde se lanzan las campañas.
+
+## Dónde estaba el problema de verdad
+
+Lo obvio para leer tantos sistemas es escribir un conector para cada CRM y cada base de datos, pero con tres CRM y cuatro bases de datos eso se convierte en mucho código pegamento a medida. Por eso hice de los servidores MCP la capa de integración, de modo que el agente lee y escribe mediante herramientas y el motor de puntuación queda independiente del CRM y de la base de datos.
 
 ## Qué construí
 
@@ -23,3 +34,7 @@ El presupuesto de marketing se reparte por igual en todo el CRM porque nadie sab
 - Conectores CRM para HubSpot, Monday y Zoho.
 - Conectores de base de datos para PostgreSQL, MySQL, Supabase y MongoDB, para que el motor funcione sobre lo que el cliente ya tiene.
 - Kubernetes para escalar y gestionar los contenedores.
+
+## Cómo se mide el éxito
+
+Aquí el éxito es un cambio en hacia dónde va el esfuerzo de marketing, así que la pregunta es si las campañas siguen las dos señales en lugar de todo el CRM. Como cada puntuación llega con su razonamiento en el dashboard, quien lleva el marketing puede revisar una alerta de abandono o una puntuación antes de actuar, y el motor es ya un módulo de la plataforma S1mple.ai.

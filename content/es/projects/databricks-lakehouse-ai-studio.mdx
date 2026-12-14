@@ -1,7 +1,7 @@
 ---
 title: "Lakehouse AI Studio para Databricks: pipelines, RAG y agentes de IA"
 coverAlt: "Portada de Lakehouse AI Studio: tres placas metálicas apiladas, bronce, plata y oro, con una esfera naranja luminosa encima sobre fondo azul marino, junto al título Lakehouse AI Studio y la línea From raw data to trusted AI answers, with people in control"
-summary: "Un acelerador full-stack para proyectos de IA en Databricks, donde los datos pasan por bronce, plata y oro con controles de calidad y alimentan preguntas en lenguaje natural, búsqueda en documentos y agentes de fraude. Las acciones de riesgo esperan a una persona y cada tarea usa un modelo local o alojado. Probado con 2,96 millones de viajes reales de taxi de Nueva York."
+summary: "Los clientes de Databricks quieren datos de muchas fuentes en un lakehouse gobernado con cifras demostrables, y después IA que no invente nada ni ejecute acciones sin aprobar. Lo difícil es la confianza, no el modelo, así que el código calcula puntuaciones y riesgo, un guardián limita el SQL y una persona aprueba las acciones de riesgo. Probado con 2,96 millones de viajes reales de taxi de Nueva York, es un proyecto personal, no un producto oficial de Databricks."
 description: "Acelerador para Databricks: pipelines medallón con calidad, texto a SQL vigilado y RAG, agentes antifraude con aprobación humana, diagnóstico de Spark, modelos locales o alojados."
 outcomes:
   - "2,96 millones de viajes reales de taxi de Nueva York pasan por bronce, plata y oro."
@@ -11,9 +11,21 @@ outcomes:
   - "88 tests de backend y evaluaciones de IA por pack. Cada tarea de IA usa un modelo local o uno alojado."
 ---
 
-## El problema
+## El encargo
 
-Las ofertas de trabajo de Databricks y los proyectos de clientes publicados piden lo mismo, que es llevar datos de muchas fuentes a un lakehouse gobernado y demostrar las cifras, y después añadir IA que no invente nada ni ejecute acciones que nadie aprobó. Analicé 12 ofertas de Upwork y 172 proyectos de clientes publicados por Databricks, y el análisis está en el repositorio. Luego construí ese producto y lo ejecuté con datos públicos reales, para que un cliente vea el resultado antes de contratar. Es un proyecto personal, no un trabajo para un cliente ni un producto oficial de Databricks.
+Los clientes de Databricks quieren llevar datos de muchas fuentes a un lakehouse gobernado con cifras que puedan demostrar, y después añadir IA que no invente nada ni ejecute acciones que nadie aprobó. Construí ese producto y lo ejecuté con datos públicos reales para que un cliente vea el resultado antes de contratar, y es un proyecto personal, no un trabajo para un cliente ni un producto oficial de Databricks.
+
+## Lo que tenía que averiguar
+
+- **¿Es eso lo que pide de verdad el mercado?** Analicé 12 ofertas de Upwork y 172 proyectos de clientes publicados por Databricks, que piden lo mismo, y el análisis está en el repositorio.
+- **¿De dónde vienen los datos?** De muchos sitios, así que la plataforma admite ocho tipos de fuente, desde ficheros en la nube, HTTP y JDBC hasta tablas de Databricks, Delta Shares y PDF.
+- **¿Cómo sabe alguien que una cifra es correcta?** La conciliación da cuenta de cada fila y cada dólar entre capas, y cada respuesta de la IA muestra su SQL o sus fuentes.
+- **¿Quién decide una acción de riesgo?** Un aprobador, porque las acciones de alto riesgo, las nuevas ejecuciones, los backfills y las promociones de KPI esperan a una persona, y cada decisión queda en un registro de auditoría de solo escritura.
+- **¿Adónde pueden ir los datos?** Depende de cada tarea, así que cada tarea de IA usa Ollama en local, Databricks Model Serving o Microsoft Foundry, y enviar sus datos a un modelo alojado exige una confirmación explícita.
+
+## Dónde estaba el problema de verdad
+
+La forma obvia de construirlo es una capa de IA encima de los datos que responda y actúe. Pero lo que comparten esas ofertas y esos proyectos es la necesidad de fiarse de las cifras y de las acciones, así que casi todo el diseño se dedicó a decidir qué puede hacer el modelo. Las reglas, las puntuaciones y los niveles de riesgo los calcula el código y el modelo solo los explica, sin poder bajar un nivel de riesgo, y el SQL que escribe solo se ejecuta sobre tablas oro a través de un guardián de solo lectura. Lo otro que cambia de un cliente a otro son los datos, y como los pipelines se definen en YAML y Spark SQL dentro de un pack, configurar un cliente nuevo es una carpeta nueva en `packs/` y no código nuevo de plataforma.
 
 ## El producto en uso
 
@@ -67,8 +79,12 @@ Las tablas oro alimentan el texto a SQL vigilado, las características oro alime
 
 Un frontend en React y TypeScript sobre Vite habla con un backend en FastAPI, y Postgres con pgvector guarda el estado de la aplicación y el índice de documentos. Un `make setup` crea el entorno y los secretos, `make api` y `make web` lo arrancan, y `make demo` comprueba todo el recorrido de demostración contra una API en marcha.
 
-## Qué está verificado y qué no
+## Riesgos y compromisos
 
-El modo local está probado de extremo a extremo, con 88 tests de backend y evaluaciones de IA por pack. Los adaptadores de Databricks, Microsoft Foundry y Delta Sharing solo están probados contra simulaciones hasta que se conecten a servicios reales. El Databricks Asset Bundle se incluye, pero todavía no se ha ejecutado en un workspace en vivo, y la interfaz marca el adaptador como no verificado hasta entonces.
+El modo local está probado de extremo a extremo, pero los adaptadores de Databricks, Microsoft Foundry y Delta Sharing solo están probados contra simulaciones hasta que se conecten a servicios reales. El Databricks Asset Bundle se incluye, pero todavía no se ha ejecutado en un workspace en vivo, así que la interfaz marca el adaptador como no verificado hasta entonces.
 
-El streaming son microlotes sobre una carpeta, y no hay fuente Kafka ni Event Hubs. El linaje es a nivel de tabla a partir de las declaraciones del pack y no se lee de Unity Catalog. Las empresas del catálogo de casos de uso son referencias de mercado de la publicación de la cumbre de Databricks, nunca clientes de este producto.
+También dejé algunas partes más sencillas de lo que necesitaría una plataforma en producción. El streaming son microlotes sobre una carpeta, sin fuente Kafka ni Event Hubs, y el linaje es a nivel de tabla a partir de las declaraciones del pack, no leído de Unity Catalog. Las empresas del catálogo de casos de uso son referencias de mercado de la publicación de la cumbre de Databricks, nunca clientes de este producto.
+
+## Cómo se mide el éxito
+
+El modo local se comprueba con 88 tests de backend, las evaluaciones de IA de cada pack y `make demo`, que recorre todo el camino de la demostración contra una API en marcha. En los datos, la cuarentena y la conciliación de filas y dólares entre capas muestran si las cifras cuadran, y en la IA el registro de auditoría y el enrutador de modelos, que registra cada llamada con sus tokens y su tiempo, muestran qué se ejecutó, con qué modelo y quién lo aprobó.

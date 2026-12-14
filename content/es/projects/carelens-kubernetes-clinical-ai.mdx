@@ -1,7 +1,7 @@
 ---
 title: "CareLens: IA clínica en Kubernetes y Azure, lista para HIPAA"
 coverAlt: "Portada de CareLens: «Healthcare AI, safe on Kubernetes», de PDF clínicos a datos estructurados y revisados, con las etiquetas Claude AI, Azure + Terraform y HIPAA, SOC 2, GDPR junto a un documento de cristal protegido por un escudo"
-summary: "Un producto consciente de HIPAA que convierte PDF clínicos en registros al estilo FHIR con Claude sobre una plataforma Kubernetes de producción. Los datos sanitarios identificables se eliminan antes de llamar a la IA, una persona revisora aprueba cada resultado y cada acceso queda en una auditoría encadenada por hash. Los despliegues se revierten solos y los controles se asocian a HIPAA, SOC 2 y RGPD."
+summary: "Los equipos regulados necesitan algo más que una demo de IA que funciona en un portátil: privacidad antes de que el modelo vea nada, un paso de aprobación, auditoría y despliegues seguros. CareLens convierte PDF clínicos en registros al estilo FHIR con Claude solo después de eliminar la PHI, con una persona revisora que aprueba cada resultado, auditoría encadenada por hash y canaries que se revierten solos, todo asociado a HIPAA, SOC 2 y RGPD."
 description: "De PDF clínicos a datos al estilo FHIR con Claude en una plataforma Kubernetes: redacción de PHI, revisión humana, auditoría encadenada, canary, GitOps y Terraform para AKS."
 outcomes:
   - "Puertas de seguridad: Checkov 0 fallos de 2.140 comprobaciones, Trivy 0 hallazgos HIGH/CRITICAL corregibles, Gitleaks limpio."
@@ -11,9 +11,21 @@ outcomes:
   - "23 tests de backend y 162/162 manifiestos de Helm válidos. Ninguna credencial cloud de larga duración."
 ---
 
-## El problema
+## El encargo
 
-La mayoría de las demostraciones de IA se quedan en «funciona en mi portátil», mientras que el trabajo regulado necesita el resto, es decir, privacidad antes de que el modelo vea nada, un paso de aprobación, un rastro de auditoría, monitorización, copias de seguridad y despliegues seguros. Las ofertas de Kubernetes y Azure piden lo mismo en términos de plataforma: un AKS privado con Key Vault, entornos en Terraform con puertas de aprobación, CI/CD con análisis de seguridad y despliegues que se revierten solos, y muchas añaden «sustituir el servicio externo de PDF por procesamiento dentro del clúster». CareLens es una sola base de código que muestra todo eso funcionando sobre una carga sanitaria, para que un proyecto empiece por las funciones y no por la fontanería.
+El trabajo regulado necesita algo más que una demo de IA que funciona en un portátil, y las ofertas de Kubernetes y Azure piden lo mismo en términos de plataforma: un AKS privado con Key Vault, entornos en Terraform con puertas de aprobación, CI/CD con análisis de seguridad y despliegues que se revierten solos. CareLens es una sola base de código que muestra todo eso funcionando sobre una carga sanitaria, para que un proyecto empiece por las funciones y no por la fontanería.
+
+## Lo que tenía que averiguar
+
+- **¿Qué tiene que pasar antes de que el modelo vea un documento?** Primero va la privacidad, así que los identificadores Safe Harbor se sustituyen por marcadores estables y el resultado se vuelve a escanear antes de cualquier llamada.
+- **¿Quién decide si un resultado es correcto?** Una persona revisora, que aprueba o rechaza cada resultado, y quien sube un documento no puede aprobar su propio trabajo.
+- **¿Cómo se demuestra después qué pasó?** Con una tabla de auditoría de solo inserción, encadenada con SHA-256, que registra cada inicio de sesión, consulta de PHI, subida, revisión, borrado y llamada a herramienta del Copilot.
+- **¿Dónde se procesan los PDF?** Dentro del clúster, porque muchas ofertas añaden «sustituir el servicio externo de PDF por procesamiento dentro del clúster».
+- **¿Qué pasa cuando un despliegue sale mal?** Se revierte solo, porque el canary de la API exige 5xx por debajo del 2 % y p95 por debajo de 1 s en cada paso.
+
+## Dónde estaba el problema de verdad
+
+La mayoría de las demostraciones de IA se quedan en la llamada al modelo, en «funciona en mi portátil», mientras que el trabajo regulado necesita el resto, es decir, privacidad antes de que el modelo vea nada, un paso de aprobación, un rastro de auditoría, monitorización, copias de seguridad y despliegues seguros. Así que traté la extracción con Claude como un paso dentro de una plataforma y puse el esfuerzo de diseño en lo que pasa antes, después y alrededor de cada despliegue.
 
 ## El producto en uso
 
@@ -62,6 +74,14 @@ Terraform validado describe un AKS privado detrás de Azure Firewall y un WAF de
 
 Una matriz de controles asocia cada salvaguarda técnica de HIPAA, cada criterio de SOC 2 y cada artículo del RGPD al código o la configuración que lo implementa. «Lista para HIPAA» significa que esas salvaguardas técnicas están mapeadas, y no es una certificación.
 
+## Riesgos y compromisos
+
+El modelo nunca ve PHI en bruto, y cuando el segundo escaneo todavía encuentra un identificador la llamada se bloquea y el documento va a una persona, lo que cambia algo de trabajo manual por mantener los identificadores fuera de cada llamada al modelo. Cada registro extraído sigue sin aprobar hasta que una persona revisora lo valida. La demostración se grabó con el extractor sin conexión porque no había clave de API en el momento de grabar, y por eso la tarjeta de resumen muestra «Mock extraction». El pipeline, la eliminación de PHI, la revisión y la auditoría son reales, y los datos de pacientes de ejemplo son sintéticos.
+
+## Cómo se mide el éxito
+
+Cuando está en marcha, la plataforma sigue la tasa de errores y el p95 con reglas de registro, y esas mismas cifras deciden cada paso del canary, mientras que la cadena de auditoría se comprueba cada 30 minutos y las alertas cubren extracciones fallidas, errores y picos de gasto del LLM. Antes de publicar nada tienen que pasar las puertas de calidad de abajo, y lo que nota un equipo clínico es un registro revisado con una cita de origen detrás de cada valor.
+
 ## En qué punto está
 
 Las puertas de calidad en el momento de escribir esto:
@@ -72,4 +92,4 @@ Las puertas de calidad en el momento de escribir esto:
 - Checkov 0 fallos de 2.140 comprobaciones, Trivy 0 hallazgos HIGH/CRITICAL corregibles y un historial limpio en Gitleaks.
 - `terraform validate` en los tres entornos.
 
-La demostración se grabó con el extractor sin conexión porque no había clave de API en el momento de grabar, y por eso la tarjeta de resumen muestra «Mock extraction». El pipeline, la eliminación de PHI, la revisión y la auditoría son reales, y los datos de pacientes de ejemplo son sintéticos. El siguiente paso es ejecutar de principio a fin las demostraciones del clúster kind y el primer apply de Terraform.
+El siguiente paso es ejecutar de principio a fin las demostraciones del clúster kind y el primer apply de Terraform.

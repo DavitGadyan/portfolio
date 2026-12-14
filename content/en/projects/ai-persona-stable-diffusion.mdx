@@ -5,7 +5,7 @@ lastmod: '2026-10-29'
 client: W Krogmann
 cover: /images/portfolio/fit_aitana2.jpg
 coverAlt: "AI-generated photoreal portrait of a woman with pink hair against a white background"
-summary: "A photoreal AI persona in the style of Aitana Lopez for a social-media client, made by fine-tuning Stable Diffusion through Automatic1111 on a local NVIDIA 2080 Ti. I curated the dataset, trained the model and ran a daily content pipeline that produced consistent, on-brand images to grow the follower base."
+summary: "A social-media client wanted a photoreal AI persona in the style of Aitana Lopez, with new images every day to grow the follower base. A stock model gives a convincing face once but not the same face on demand, so I curated a dataset, fine-tuned Stable Diffusion through Automatic1111 on a local NVIDIA 2080 Ti and ran a daily pipeline of consistent, on-brand images."
 description: "AI persona content pipeline: Stable Diffusion fine-tuned via Automatic1111 on a local NVIDIA 2080 Ti GPU, with a curated dataset and daily photoreal social-media imagery."
 categories:
   - computer-vision
@@ -31,9 +31,19 @@ outcomes:
 featured: false
 ---
 
-## The problem
+## The ask
 
-AI-generated content had become a market of its own, and the client wanted a virtual persona in the style of Aitana Lopez (@fit_aitana), a photoreal character whose images could be published every day to build an audience. A stock model can produce a convincing face once, but the hard part is getting the same face, in the same aesthetic, on demand.
+AI-generated content had become a market of its own, and the client wanted a virtual persona in the style of Aitana Lopez (@fit_aitana), a photoreal character whose images could be published every day to build an audience.
+
+## What I needed to find out
+
+- **What does the account need?** Realistic, engaging images on a fixed daily cadence, to keep it active and growing.
+- **What must stay the same from one image to the next?** The face and the aesthetic, because a persona that changes face is not a persona.
+- **Where should training and generation run?** In-house, on a local machine with an NVIDIA 2080 Ti, which keeps turnaround short.
+
+## Finding the real problem
+
+A stock model can produce a convincing face once, so realism was never the hard part. The hard part is getting the same face, in the same aesthetic, on demand, which is why the work went into a dataset that defines the persona's look and a model fine-tuned on it.
 
 ## What I built
 
@@ -42,6 +52,10 @@ AI-generated content had become a market of its own, and the client wanted a vir
 - A Stable Diffusion model fine-tuned on that dataset, with the 2080 Ti doing the training runs.
 - A daily generation routine that produced realistic, engaging images on a fixed cadence to keep the account active and growing.
 
-## How it was delivered
+## How it was rolled out
 
 I was the sole builder across all four stages: environment setup, data preparation, model training and ongoing generation. The whole stack ran on one local GPU, which kept turnaround short, so changes to the aesthetic could be tested and regenerated the same day.
+
+## How success is measured
+
+Success was counted in what the account needs: new images on the daily cadence, the same face in each of them, and how quickly a change to the aesthetic reaches new images.

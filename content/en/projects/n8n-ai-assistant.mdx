@@ -4,7 +4,7 @@ date: 2025-06-01
 lastmod: 2026-10-29
 cover: /images/portfolio/ai_assistant_f.png
 coverAlt: "n8n canvas: AI Agent node wired to OpenAI, memory, Calendar, Gmail, search and X tools"
-summary: "A low-code AI assistant built in n8n on OpenAI GPT-4o for entrepreneurs and busy professionals. One agent workflow researches topics on the web, manages Google Calendar events, sends email through Gmail, saves contacts to Google Sheets and drafts posts for X. It is published on GitHub as an open workflow that others can reuse."
+summary: "Founders and busy professionals spread their daily admin across five tools, and while each task is small, switching between them all day is not. So I built one n8n agent on OpenAI GPT-4o that takes a plain-language request and calls the right tool, from web research and Google Calendar to Gmail, Google Sheets and X. It is published on GitHub as an open workflow."
 description: "AI productivity assistant built in n8n with OpenAI GPT-4o: web research, Google Calendar event management, Gmail sending, contact capture to Google Sheets and X post generation."
 categories:
   - ai-agents
@@ -32,9 +32,15 @@ outcomes:
 featured: false
 ---
 
-## The problem
+## The ask
 
-Daily admin for a founder or a busy professional is spread across five tools, which are a search engine, a calendar, email, a contact list and a social account. Each task is small, but switching between the tools all day is not. I wanted one assistant that takes a plain-language request and carries it out across those tools, and I built it in n8n so that the whole thing stays visible and editable as a workflow.
+A founder or a busy professional wants one assistant that takes a plain-language request and carries it out across the five tools their daily admin is spread over, which are a search engine, a calendar, email, a contact list and a social account.
+
+## What I needed to find out
+
+- **Where does the time go?** Each task is small, but switching between the tools all day is not, so one request has to reach all of them.
+- **Which tools does it need to reach?** Web search, Google Calendar, Gmail, Google Sheets for contacts and X for posts.
+- **How does someone see what the assistant may do?** I built it in n8n so that the whole thing stays visible and editable as a workflow, with every capability as a node anyone can inspect.
 
 ## What I built
 

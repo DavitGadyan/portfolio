@@ -1,7 +1,7 @@
 ---
 title: "Plataforma de análisis de parcelas con IA para una constructora"
 coverAlt: "Portada con el titular Find the right lot, un mapa isométrico de parcelas y una tarjeta con las parcelas mejor clasificadas del día"
-summary: "Plataforma de análisis de parcelas con IA para una constructora residencial de EE. UU., con rediseño web, SEO y GEO. Una canalización carga dos veces al día todos los anuncios de suelo MLS, y los estimadores ven qué se puede construir en cada parcela y qué vivienda compensa más. Un analista de IA responde citando fuentes MLS y de zonificación."
+summary: "Una constructora residencial de EE. UU. necesita saber, en cada anuncio de suelo, qué se puede construir legalmente y qué opción da dinero, y sus estimadores revisaban a mano MLS, zonificación y costes. Ese bucle manual era lo lento, así que ahora una canalización carga dos veces al día todos los anuncios de suelo MLS y compara 4 tipos de vivienda por parcela, con un analista de IA que cita sus fuentes."
 description: "Plataforma de análisis de parcelas con IA para una constructora: canalización MLS automática, búsqueda de 22 campos, ROI por tipo de vivienda y un analista de IA que cita sus fuentes."
 outcomes:
   - "Revisión de anuncios MLS: a mano → automática cada 12 h. Altas, bajas y cambios de precio se ven en una tarjeta de sincronización."
@@ -12,9 +12,21 @@ outcomes:
 clientNote: "Reseña del cliente en Upwork (5,0): “David hizo un trabajo excepcional diseñando un programa de IA para mí. Su pericia técnica fue evidente desde el primer día y captó enseguida los requisitos del proyecto.”"
 ---
 
-## El problema
+## El encargo
 
-Una constructora residencial de EE. UU. compra suelo, no casas, así que ante cada anuncio la pregunta es qué se puede construir legalmente y qué opción da dinero. Los estimadores revisaban a mano anuncios del MLS, tablas de zonificación y hojas de costes, parcela a parcela. El encargo empezó en 2024 con un scraper, un modelo de valoración y un motor de pro forma, y la plataforma actual lo convierte en un producto que todo el equipo usa cada mañana, con un analista de IA y una web pública rediseñada.
+Una constructora residencial de EE. UU. compra suelo, no casas, así que ante cada anuncio la pregunta es qué se puede construir legalmente y qué opción da dinero. El encargo empezó en 2024 con un scraper, un modelo de valoración y un motor de pro forma, y la plataforma actual lo convierte en un producto que todo el equipo usa cada mañana, con un analista de IA y una web pública rediseñada.
+
+## Lo que tenía que averiguar
+
+- **¿Dónde están los datos?** En los anuncios del MLS, el código de zonificación del condado y las hojas de costes, que los estimadores revisaban a mano, parcela a parcela.
+- **¿Qué decide si una parcela merece la pena?** Qué se puede construir legalmente y qué tipo de vivienda rinde más en coste total, ROI, margen y meses, con un aviso en las opciones que necesitan permiso.
+- **¿Qué datos de la parcela usa de verdad un estimador?** Cosas como suministros a pie de calle, alcantarillado o fosa séptica, zona inundable, pendiente, tipos permitidos, unidades máximas y edificabilidad, que acabaron en un catálogo de 22 campos.
+- **¿Cómo se fía un estimador de una respuesta de la IA?** El analista devuelve una tabla comparativa con las cifras y nombra las fuentes MLS y de zonificación que ha usado.
+- **¿Qué pasa con los informes subidos?** Se guardan solo durante la sesión y nunca se usan para entrenar.
+
+## Dónde estaba el problema de verdad
+
+Lo lento no era el juicio sobre una parcela, sino el bucle manual previo, revisar a mano anuncios del MLS, tablas de zonificación y hojas de costes antes de poder empezar a comparar. Así que la plataforma sustituye primero ese bucle, y después cada paso recibe la herramienta que le encaja. Traer los anuncios es automatización normal dos veces al día, los costes y el ROI salen de un motor de pro forma basado en reglas, los precios de las viviendas salían de un modelo de valoración con XGBoost, y el LLM se limita al analista que explica y compara, apoyado en la lista corta, la base de datos MLS y el código de zonificación.
 
 ## Qué construí
 
@@ -38,7 +50,7 @@ Una constructora residencial de EE. UU. compra suelo, no casas, así que ante ca
 
 **Asistente de IA.** Preguntas en lenguaje natural y recibes una respuesta con cifras y fuentes. El analista lee la lista corta, la base de datos MLS en vivo, el código de zonificación y cualquier informe subido, y después devuelve una tabla comparativa y nombra sus fuentes. Los documentos se descartan al terminar la sesión y nunca se usan para entrenar. La tarjeta de sincronización muestra cada actualización MLS automática, con los anuncios guardados, añadidos y retirados y los cambios de precio.
 
-## Cómo se entregó
+## Cómo se puso en marcha
 
 La primera fase, en 2024, fue de datos y modelado.
 
@@ -52,3 +64,7 @@ Se entregó con documentación y código reproducible.
 La plataforma actual sustituye el bucle manual. Una canalización MLS automatizada carga todos los anuncios de suelo en Postgres dos veces al día, y una aplicación Next.js reúne las vistas de panel, búsqueda, análisis de parcela y asistente. Un analista LLM se apoya en la lista corta, la base de datos MLS y el código de zonificación, y cita lo que ha usado. La web pública se reconstruyó al mismo tiempo.
 
 La reseña del cliente en Upwork califica el resultado de trabajo excepcional que superó sus expectativas.
+
+## Cómo se mide el éxito
+
+La frescura de los datos se sigue en la tarjeta de sincronización, que muestra cada actualización MLS automática con los anuncios guardados, añadidos, retirados y con cambio de precio, así que el equipo ve que los datos están al día antes de fiarse de una puntuación. Cada resultado se puede además rastrear, porque el análisis de parcela muestra su desglose de costes y el analista nombra sus fuentes.

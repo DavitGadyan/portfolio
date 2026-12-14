@@ -1,7 +1,7 @@
 ---
 title: "Pipeline de datos con Scrapy y BigQuery"
 coverAlt: "Logotipo de Scrapy con anillo verde y espátula junto al logotipo de Python"
-summary: "Un scraper que recoge anuncios de coches siniestrados de un sitio sin API utilizable, lee las URL objetivo de una tabla de BigQuery y escribe los registros en varias tablas de BigQuery. Lo desarrollé en Python con Scrapy para un cliente particular, y funciona en la nube 24/7 como un bot."
+summary: "Un cliente particular necesitaba anuncios de coches siniestrados de un sitio sin API utilizable, siempre al día en BigQuery, donde ya estaba la lista de URL objetivo. Un scraping puntual o una exportación a CSV no servían, así que desarrollé en Python con Scrapy un bot que lee sus URL de una tabla de BigQuery, escribe los registros en varias tablas de BigQuery y funciona en la nube 24/7."
 description: "Pipeline de web scraping con Scrapy en Python que lee URL objetivo de BigQuery y escribe anuncios de coches siniestrados en tablas de BigQuery, desplegado en la nube 24/7."
 outcomes:
   - "El scraper pasó de un portátil a la nube. Ahora funciona 24/7."
@@ -10,9 +10,15 @@ outcomes:
   - "Los registros llegan a tablas de BigQuery que el cliente ya usa. Se pueden consultar en cuanto se extrae una página."
 ---
 
-## El problema
+## El encargo
 
-El cliente necesitaba datos estructurados sobre coches siniestrados de un sitio web de anuncios que no tenía una API en condiciones. La lista de páginas a rastrear ya vivía en BigQuery y los registros tenían que volver allí, así que un scraping puntual o una exportación a CSV no servían. El scraper tenía que funcionar siempre y mantener las tablas al día.
+El cliente necesitaba datos estructurados sobre coches siniestrados de un sitio web de anuncios que no tenía una API en condiciones, y los quería en las tablas de BigQuery que ya usa.
+
+## Lo que tenía que averiguar
+
+- **¿Dónde empieza y dónde acaba el trabajo?** En BigQuery, porque la lista de páginas a rastrear ya vivía allí y los registros tenían que volver allí.
+- **¿Basta con rastrear una vez?** No, un scraping puntual o una exportación a CSV no servían, porque el scraper tenía que funcionar siempre y mantener las tablas al día.
+- **¿Cómo cambian los objetivos?** Desde una tabla y no desde el código, así que la lista de URL puede cambiar sin publicar una nueva versión del spider.
 
 ## Qué construí
 
@@ -24,3 +30,7 @@ El cliente necesitaba datos estructurados sobre coches siniestrados de un sitio 
 ## Datos e infraestructura
 
 BigQuery era a la vez el origen y el destino. La cola de URL está en una tabla, así que los objetivos pueden cambiar sin tocar el código, y los resultados van directos a BigQuery, donde se pueden consultar en cuanto el spider termina una página. Como el bot funciona en la nube, nadie tiene que arrancarlo a mano.
+
+## Cómo se mide el éxito
+
+El éxito es que las tablas sigan al día sin que nadie toque el bot, con cada página rastreada consultable en BigQuery al momento y cada cambio de objetivos hecho en la tabla y no en el código.

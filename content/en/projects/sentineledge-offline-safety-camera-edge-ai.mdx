@@ -5,7 +5,7 @@ lastmod: 2026-12-08
 cover: /images/portfolio/sentineledge-cover.jpg
 coverVideo: /videos/covers/sentineledge-window.mp4
 coverAlt: "SentinelEdge cover, a generated photo of a bright warehouse desk with a monitor, a small fanless edge computer and a dome camera; the monitor shows the real SentinelEdge dashboard with tracked people, a restricted forklift lane, a tripwire, occupancy counts and the event list. Text: Edge video analytics, offline. SentinelEdge. Safety camera rules that keep working without internet. Zones, tripwires, dwell, occupancy. 2 streams, 124 ms on a laptop CPU. 416 px keeps 86% of 640 px mAP"
-summary: "SentinelEdge is an offline video analytics system for warehouses and workshops. Its local agent detects people and vehicles with YOLO26n, tracks them and raises events for zone intrusion, tripwire crossing, dwell time and occupancy. At 416 px the model keeps 86% of the accuracy at 46% of the latency, and two streams run on one laptop CPU at 124 ms per frame."
+summary: "In a warehouse or workshop, a person walking into a forklift lane must raise an alert on site at once, offline and on a cheap box. Alert noise was the real risk, one alert per frame that nobody reads, so SentinelEdge tracks each person and raises one event per rule, and at 416 px the model keeps 86% of the accuracy at 46% of the latency."
 description: "Offline edge video analytics: YOLO26n on ONNX Runtime, tracking, zone, tripwire, dwell and occupancy rules, SQLite events, FastAPI and React dashboard, Jetson and Pi deploy scripts."
 categories:
   - computer-vision
@@ -47,9 +47,20 @@ featured: true
 order: 13
 ---
 
-## The problem
+## The ask
 
-A person walking into a forklift lane has to raise an alert on site, at once. Cloud video analytics stops when the uplink drops, and many sites do not want footage to leave the building. The hardware budget per camera is small, so the model has to run on a cheap box. A naive detector also raises one alert per video frame, and within an hour nobody reads them.
+A warehouse or workshop needs a person walking into a forklift lane to raise an alert on site, at once, whatever the state of the internet connection.
+
+## What I needed to find out
+
+- **What must keep working when the uplink drops?** The alert itself, because cloud video analytics stops when the connection goes, and many sites do not want footage to leave the building.
+- **What hardware does each camera get?** A small budget, so the model has to run on a cheap box, where the cheapest optimisation is the input size.
+- **Who sets the rules?** The site supervisor, who draws zones and tripwires on the camera frame in the browser, and the agent picks the change up without a restart.
+- **How does someone check an alert afterwards?** Each event is logged with its time, camera, place, track number and a snapshot, all kept on site.
+
+## Finding the real problem
+
+The obvious focus is the detector, but a detector that is right on every frame still fails if it raises one alert per video frame, because within an hour nobody reads them. So the real work was turning detections into events a person acts on. Each person gets a track identity and is placed by their feet, not the box centre, and a cooldown per track and rule means one person in a forbidden area raises one event.
 
 ## The dashboard in use
 
@@ -93,11 +104,11 @@ Measured on the development machine: Intel Core i5-1038NG7, ONNX Runtime on CPU 
 | Export parity against PyTorch | recall 1.000, IoU 1.000 for every export |
 | Unit and API tests | 14, all passing |
 
-## The trade-off I chose
+## Risks and trade-offs
 
 The input size is the cheapest optimisation on an edge box. Going from 640 px to 416 px cuts the model time by more than half and loses 14% of the mAP50-95, mostly on small or distant people. For cameras a few metres above an aisle that is the right trade, so the system runs two streams at 416 px, while a site with long views would keep 640 px on fewer cameras.
 
-## Limits, stated plainly
+What it does not do yet:
 
 - The Jetson Orin Nano and Raspberry Pi 4 deploy scripts are written but have not been run on the boards yet, so the device rows read "not yet measured" and no device speed is claimed here.
 - The model is the COCO-pretrained YOLO26n, which knows people and vehicles, but a forklift is not a COCO class.
@@ -105,3 +116,7 @@ The input size is the cheapest optimisation on an edge box. Going from 640 px to
 - The tracker uses box overlap only, so an identity can switch when people cross, which can repeat an alert.
 - The camera footage is two Pexels stock clips replayed as live cameras.
 - This is a monitoring prototype, not a certified safety system, and it does not replace interlocks, light curtains or safety-rated scanners.
+
+## How success is measured
+
+Accuracy is scored as mAP50-95 on the same 500 COCO val2017 images for every input size, exports are checked for parity against PyTorch, and every stage of every frame is timed on the development machine, so the dashboard shows where the time goes. What a site feels is different, one event per person with its snapshot and its frame-to-event time, and the device rows stay "not yet measured" until the scripts have run on the boards.

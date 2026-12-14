@@ -5,7 +5,7 @@ lastmod: 2026-10-29
 client: Hamad S.
 cover: /images/portfolio/lda-liwc.jpg
 coverAlt: "pyLDAvis screen: intertopic distance map of four topics and top terms bar chart led by covid"
-summary: "A text-analytics study for Hamad S. on Trump's tweets about Covid and a few other topics. After exploratory analysis and preprocessing in Python, I ran LDA topic modelling and delivered the topic clusters as interactive pyLDAvis HTML files. I then scored the corpus with the LIWC2015 dictionary, after its author, Dr. James W. Pennebaker, helped resolve an encoding problem."
+summary: "Hamad S. wanted to understand what Trump tweeted about during Covid and a few other topics, both the themes and what the language revealed psychologically, so the corpus needed two methods. After exploratory analysis and preprocessing in Python, I ran LDA topic modelling, delivered as interactive pyLDAvis HTML files, and scored the corpus with LIWC2015 once its author, Dr. James W. Pennebaker, helped resolve an encoding problem."
 description: "LDA topic modelling with pyLDAvis and LIWC2015 psycholinguistic analysis of Trump's Covid-era tweets in Python, delivered as interactive HTML topic visualisations."
 categories:
   - data-science-ml
@@ -33,15 +33,22 @@ outcomes:
 featured: false
 ---
 
-## The problem
+## The ask
 
-The client wanted to understand what Trump was tweeting about during Covid, and on a few other topics, in two complementary ways. The first was the themes the tweets clustered into, and the second was what the language itself revealed psychologically. That called for two methods on the same corpus, with LDA topic modelling to find the themes and LIWC to give the psycholinguistic scores.
+The client wanted to understand what Trump was tweeting about during Covid, and on a few other topics, in two complementary ways, the themes the tweets clustered into and what the language itself revealed psychologically.
+
+## What I needed to find out
+
+- **Which method answers which question?** Two methods on the same corpus, with LDA topic modelling to find the themes and LIWC to give the psycholinguistic scores.
+- **How will the client read the topics?** In a browser, so the clusters are exported as interactive pyLDAvis HTML files rather than static tables.
+- **Is the corpus ready for modelling?** Only after exploratory analysis and text preprocessing, which came first.
 
 ## What I built
 
 - Exploratory data analysis of the tweet corpus, then text preprocessing to get it ready for modelling.
 - LDA topic modelling in Python, with the clusters exported as interactive pyLDAvis HTML files. In a browser, the client can explore each topic, its top terms and how topics relate to one another.
 - LIWC analysis in Python with the LIWC2015 dictionary, which produces the linguistic and psychological category scores for the full corpus.
-- A fix for the dictionary itself. Our LIWC2015 file was encoded in a way the tooling could not read, so I contacted the author of the work, Dr. James W. Pennebaker, who kindly sent a decoded version.
 
-Many thanks to Dr. Pennebaker for unblocking the LIWC part.
+## What went wrong and how I fixed it
+
+The LIWC step stalled because our LIWC2015 dictionary file was encoded in a way the tooling could not read, so I contacted the author of the work, Dr. James W. Pennebaker, who kindly sent a decoded version. Many thanks to Dr. Pennebaker for unblocking the LIWC part.

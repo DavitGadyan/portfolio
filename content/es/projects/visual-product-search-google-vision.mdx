@@ -1,7 +1,7 @@
 ---
 title: "Búsqueda visual de productos con Google Vision AI"
 coverAlt: "Cámara de móvil etiquetando jersey, vaqueros y zapatillas junto a una lista de productos visualmente similares"
-summary: "Un servicio de emparejamiento visual de productos para un cliente de comercio electrónico, hecho en Python sobre Google Cloud. Recibe un lote de imágenes de ropa y consulta la API Vision Product Search de Google Cloud contra las imágenes de referencia del cliente. Devuelve un archivo Excel con los 10 productos visualmente más similares para cada imagen de entrada."
+summary: "Un cliente de comercio electrónico quería encontrar los productos del catálogo más parecidos a la foto de una prenda, sin compararlos a ojo. Un modelo propio era más de lo necesario, porque la API Product Search de Google Cloud ya hace el emparejamiento, así que monté a su alrededor un servicio en Python que recibe un lote de imágenes y devuelve en Excel los 10 productos más parecidos a cada una."
 description: "Servicio en Python sobre Google Cloud que pasa lotes de imágenes de ropa por la API Vision Product Search y devuelve los 10 productos visualmente más similares por imagen en Excel."
 outcomes:
   - "Los 10 productos del catálogo visualmente más similares para cada imagen de entrada."
@@ -11,9 +11,19 @@ outcomes:
   - "Sin construir ni entrenar un modelo propio. El servicio reutiliza la API Vision Product Search de Google Cloud."
 ---
 
-## El problema
+## El encargo
 
-El cliente quería encontrar los productos de un catálogo de referencia que más se parecen a cualquier foto de una prenda. Hacerlo a ojo sobre un catálogo grande es lento, y construir y entrenar desde cero un modelo de similitud propio era más de lo que el proyecto necesitaba. La API Product Search de Google Cloud ya hace el trabajo pesado, así que la tarea era montar un servicio utilizable alrededor de ella.
+El cliente quería encontrar los productos de un catálogo de referencia que más se parecen a cualquier foto de una prenda, porque hacerlo a ojo sobre un catálogo grande es lento.
+
+## Lo que tenía que averiguar
+
+- **¿Hace falta un modelo propio?** No, construir y entrenar desde cero un modelo de similitud propio era más de lo que el proyecto necesitaba.
+- **¿Cuántas imágenes entran a la vez?** Un lote completo por ejecución, no una sola subida.
+- **¿Cómo revisa el cliente las coincidencias?** En una hoja de cálculo, así que los resultados salen como archivo Excel.
+
+## Dónde estaba el problema de verdad
+
+La similitud visual parece un problema de modelado, pero la API Product Search de Google Cloud ya hace el trabajo pesado, así que la tarea de verdad era montar a su alrededor un servicio utilizable, que procese lotes y entregue al cliente resultados con los que pueda trabajar.
 
 ## Qué construí
 

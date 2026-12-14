@@ -1,7 +1,7 @@
 ---
 title: "Sistema de recomendación híbrido para una plataforma de matchmaking"
 coverAlt: "Ilustración plana de un hombre cogiendo bolsas de compra que salen de un monitor con un icono de carrito"
-summary: "Un recomendador híbrido para la web de matchmaking de Rafi Newman, en tres capas Python. Primero van las reglas del cliente, como una diferencia máxima de edad, luego el filtrado colaborativo sugiere parejas según elecciones previas y un ensemble de regresión logística, Random Forest y red neuronal las puntúa. Sus parejas coincidieron con las que los expertos recomendaban a mano."
+summary: "La web de matchmaking de Rafi Newman emparejaba a sus miembros en gran medida a mano y quería parejas propuestas automáticamente, dentro de sus reglas y a gusto de sus expertos. Las reglas fijas y las preferencias aprendidas piden herramientas distintas, así que un pipeline Python de tres capas aplica primero las reglas, el filtrado colaborativo sugiere parejas según elecciones previas y un ensemble de regresión logística, Random Forest y red neuronal las puntúa, en línea con las parejas de los expertos."
 description: "Recomendador híbrido de tres capas para una web de matchmaking: reglas de negocio, filtrado colaborativo y un ensemble de regresión logística, Random Forest y red neuronal en Python."
 outcomes:
   - "Selección de parejas: en gran medida a mano → propuesta automática de un pipeline Python de 3 capas."
@@ -10,9 +10,19 @@ outcomes:
   - "Un ensemble de 3 modelos puntúa las parejas candidatas: regresión logística, Random Forest y una red neuronal."
 ---
 
-## El problema
+## El encargo
 
-Una web de matchmaking emparejaba a sus miembros en gran medida a mano y dependía de expertos internos que conocían las reglas y a las personas. El cliente quería un recomendador que propusiera parejas automáticamente, que respetara las reglas que el negocio ya aplicaba y aprendiera de lo que los miembros habían elegido antes. Además, los expertos tenían que reconocer sus parejas como buenas.
+Una web de matchmaking emparejaba a sus miembros en gran medida a mano y dependía de expertos internos que conocían las reglas y a las personas, y el cliente quería un recomendador que propusiera parejas automáticamente.
+
+## Lo que tenía que averiguar
+
+- **¿Qué no puede pasar nunca?** Una pareja que incumpla alguna de las reglas que el negocio ya aplicaba, como una diferencia máxima de edad.
+- **¿De qué debe aprender?** De lo que los miembros habían elegido antes, para que el comportamiento de miembros similares oriente las nuevas recomendaciones.
+- **¿Quién juzga el resultado?** Los expertos internos, que tenían que reconocer sus parejas como buenas.
+
+## Dónde estaba el problema de verdad
+
+El encargo mezclaba dos tipos de conocimiento, reglas fijas que no se discuten y preferencias que solo se ven en las elecciones de los miembros, y cada tipo pide una herramienta distinta. Por eso las reglas van primero como código normal, de modo que nada que incumpla una regla de negocio llega a la fase de ranking, y el machine learning solo ordena parejas que ya están permitidas.
 
 ## Qué construí
 
@@ -20,3 +30,7 @@ Una web de matchmaking emparejaba a sus miembros en gran medida a mano y depend�
 - Una capa de filtrado colaborativo que sugiere parejas a partir de las elecciones previas de los miembros, de modo que el comportamiento de miembros similares orienta las nuevas recomendaciones.
 - Una capa final basada en contenido, construida como un modelo de machine learning en el que un ensemble de regresión logística, Random Forest y una red neuronal puntúa las parejas candidatas según sus atributos.
 - Un pipeline en Python que ejecuta las tres capas en secuencia, de forma que cada capa filtra o clasifica la salida de la anterior.
+
+## Cómo se mide el éxito
+
+La prueba que importaba era la de los propios expertos, así que las recomendaciones se compararon con las parejas que ellos elegían a mano, y esa coincidencia es lo que permitió usar el recomendador junto al proceso existente. La capa de reglas se comprueba aparte, porque ninguna pareja fuera de regla puede llegar al ranking.

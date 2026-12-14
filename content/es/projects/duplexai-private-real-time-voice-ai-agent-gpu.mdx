@@ -1,7 +1,7 @@
 ---
 title: "DuplexAI: agente de voz IA privado y en tiempo real en una sola GPU"
 coverAlt: "Portada de DuplexAI, una foto generada de un portátil, un micrófono blanco de sobremesa y unos auriculares blancos sobre una mesa de roble claro en una oficina luminosa; el portátil muestra el espacio de trabajo de analista real de DuplexAI con tarjetas de ingresos, un gráfico de ingresos por segmento, la tabla de detalle trimestral y el panel de la sesión de voz en directo. Texto: Voice AI, self-hosted. DuplexAI. A private voice agent that keeps talking while it researches. First reply in 0.65 s. 3 reports compared: 11 to 17 s. One 16 GB GPU, no cloud AI"
-summary: "DuplexAI es un agente de voz autoalojado en una GPU de 16 GB, donde un Agente de Voz rápido sigue hablando mientras otro agente lee los informes de la empresa. La primera respuesta hablada empieza en 0,65 s y comparar tres informes trimestrales tarda de 11 a 17 s con 4 fuentes citadas, sin ningún servicio de IA externo."
+summary: "Una empresa que mantiene la inferencia en su propio hardware necesita un asistente de voz que responda en cerca de un segundo y que además lea sus informes. Si un mismo modelo hace las dos cosas, la conversación se congela mientras lee, así que repartí el trabajo entre un Agente de Voz y un Agente de Razonamiento en segundo plano en una GPU de 16 GB. La primera respuesta hablada empieza en 0,65 s y comparar tres informes tarda de 11 a 17 s."
 description: "Agente de voz autoalojado en tiempo real en una GPU de 16 GB: faster-whisper, Qwen3.5 en llama.cpp, Kokoro TTS, agente LangGraph por NATS, RAG con BGE-M3, FastAPI, Next.js."
 outcomes:
   - "Comparación de tres informes: 3 a 4 min en la primera versión solo con CPU → 11 a 17 s en una GPU, mientras el usuario sigue hablando."
@@ -11,9 +11,21 @@ outcomes:
   - "Cada respuesta de investigación lista los pasajes que usó. Una acción con efectos espera a que alguien pulse Approve."
 ---
 
-## El problema
+## El encargo
 
-Un asistente de voz solo resulta natural cuando responde en cerca de un segundo, y solo es útil cuando puede leer los datos de la empresa. Las API de voz alojadas son rápidas, pero sacan de la empresa la voz, las transcripciones y los documentos, y cuando un mismo modelo habla e investiga a la vez, la conversación se congela mientras lee. Una empresa que mantiene la inferencia en su propio hardware necesita las dos cosas al mismo tiempo, una respuesta en menos de un segundo y un trabajo profundo que avance en segundo plano.
+Una empresa que mantiene la inferencia en su propio hardware necesita un asistente de voz que haga dos cosas a la vez, responder en menos de un segundo y hacer un trabajo profundo con sus datos que avance en segundo plano, porque un asistente de voz solo resulta natural cuando responde en cerca de un segundo y solo es útil cuando puede leer los datos de la empresa.
+
+## Lo que tenía que averiguar
+
+- **¿Qué es natural en cifras?** Responder en cerca de un segundo, así que el objetivo era la primera respuesta hablada 1,5 s después de que el usuario deja de hablar.
+- **¿Por qué no una API de voz alojada?** Las API de voz alojadas son rápidas, pero sacan de la empresa la voz, las transcripciones y los documentos, así que no se puede llamar a ningún servicio de IA externo.
+- **¿Qué hardware hay?** Una GPU de 16 GB, que tiene que alojar a la vez el modelo de voz, el de razonamiento y el reconocimiento de voz.
+- **¿Quién decide una acción con efectos?** El usuario, así que esa herramienta espera a que alguien pulse Approve y cada paso queda auditado.
+- **¿Cómo sabe el usuario que una respuesta de investigación es correcta?** Cada una lista los pasajes de los informes que usó, y una cita solo puede apuntar a un pasaje recuperado.
+
+## Dónde estaba el problema de verdad
+
+La respuesta obvia a un asistente lento o superficial es un modelo más grande que lo haga todo. Pero cuando un mismo modelo habla e investiga a la vez, la conversación se congela mientras lee, y en la primera versión solo con CPU la comparación de tres informes tardaba por sí sola de 3 a 4 minutos. Así que el problema real no era el tamaño del modelo, sino dos trabajos con plazos muy distintos compartiendo un mismo turno, porque el usuario espera la respuesta y la investigación solo la necesita cuando está lista. Por eso un modelo pequeño lleva la conversación mientras otro lee en segundo plano, y por eso los turnos, las interrupciones y los permisos son código normal y no una decisión del modelo, ya que tienen que comportarse igual cada vez.
 
 ## El producto en uso
 
@@ -78,11 +90,11 @@ Estas cifras se midieron el 8 de diciembre de 2026 en una GPU RTX 4090 de portá
 
 ![Página de evaluaciones: 4 de 5 escenarios y 20 de 21 comprobaciones superadas, 100 % de encaminamiento en casos etiquetados por una persona, 100 % de tareas completadas, respuesta p50 4,3 s; un gráfico de la mediana del primer audio por sesión frente al objetivo de 1,5 s en línea discontinua, y la última ejecución con el único escenario fallido, un seguimiento que no se respondió a partir del resultado](/images/portfolio/duplexai-evaluations.jpg)
 
-## El compromiso que elegí
+## Riesgos y compromisos
 
-Elegí dos modelos pequeños en lugar de uno grande. Un modelo más grande razonaría mejor, pero no podría responder en menos de un segundo mientras lee tres informes, y tampoco dejaría sitio en 16 GB para el reconocimiento de voz. Así que un modelo de 4B decide y habla mientras uno de 9B trabaja en segundo plano. El coste es que el modelo de 9B comete errores que uno más grande no cometería, y en la única comprobación de evaluación fallida una respuesta de seguimiento llegó sin cita, por eso cada resultado muestra sus fuentes.
+Elegí dos modelos pequeños en lugar de uno grande. Un modelo más grande razonaría mejor, pero no podría responder en menos de un segundo mientras lee tres informes, y tampoco dejaría sitio en 16 GB para el reconocimiento de voz, así que un modelo de 4B decide y habla mientras uno de 9B trabaja en segundo plano. El coste es que el modelo de 9B comete errores que uno más grande no cometería, y en la única comprobación de evaluación fallida una respuesta de seguimiento llegó sin cita, por eso cada resultado muestra sus fuentes.
 
-## Límites, dichos con claridad
+Lo que no muestran las cifras de arriba:
 
 - No se usó ningún micrófono físico. Cada frase del usuario es voz sintética introducida en el camino de captura del navegador, así que no se han medido voces reales, acentos ni ruido de fondo.
 - Las cifras de latencia proceden de sesiones únicas o de muestras pequeñas de 14 ejecuciones como máximo, así que no son niveles de servicio de producción.
@@ -94,3 +106,7 @@ Elegí dos modelos pequeños en lugar de uno grande. Un modelo más grande razon
 - No se ha medido la resistencia a la inyección de instrucciones, y aquí no se afirma el cumplimiento de ninguna norma.
 - El transporte es WebSocket, sin WebRTC, telefonía ni diarización de hablantes.
 - Las licencias de los modelos no se han revisado para uso comercial, y los ficheros de Qwen3.5 son cuantizaciones de la comunidad.
+
+## Cómo se mide el éxito
+
+Las cifras salen de las propias pruebas de rendimiento, de extremo a extremo y de evaluación del proyecto, que siguen la latencia de cada paso en mediana y p95, el encaminamiento frente a peticiones etiquetadas por una persona, las tareas completadas y las comprobaciones de aislamiento de red. El tiempo hasta la transcripción final y hasta el primer token son las señales tempranas, mientras que lo que nota el usuario es lo pronto que el agente empieza a hablar y lo que tarda una respuesta de investigación en llegar con sus fuentes.

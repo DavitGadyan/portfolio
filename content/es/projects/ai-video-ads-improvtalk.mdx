@@ -1,7 +1,7 @@
 ---
 title: "ImprovTalk: coach de IA en React Native para carisma y rapport"
 coverAlt: "ImprovTalk en dos teléfonos: la pantalla de bienvenida con una pareja conversando en la playa y la pantalla de inicio con Simulate, Practice, Learn y Solo Drills"
-summary: "ImprovTalk es una app móvil voice-first de carisma y rapport, donde eliges una escena, mantienes pulsado un botón y hablas en voz alta con un personaje de IA en directo. Un Charisma Score te muestra qué dijiste y cómo sonaste. La diseñé y construí entera: app en React Native, back end en FastAPI, paywall y anuncios en vídeo con IA."
+summary: "Quien quiere más carisma necesita practicar en voz alta con feedback, pero la app había crecido como cinco funciones sueltas y con un aspecto incoherente. La rehíce como un solo camino, de la configuración a una llamada de voz con IA, el Charisma Score y el historial, sobre un sistema de diseño que impone el CI, y la hice entera, de React Native y FastAPI al paywall y los anuncios."
 description: "ImprovTalk, app voice-first en React Native: habla con un personaje de IA en directo y recibe un Charisma Score medido en tu voz. Sistema de diseño, FastAPI, paywall y anuncios con IA."
 outcomes:
   - "5 funciones separadas → 1 camino de sesión: configuración, llamada de voz en directo, puntuación, historial."
@@ -11,9 +11,21 @@ outcomes:
   - "Los anuncios en vídeo para 4 plataformas salen de 1 brief. Antes se producían a mano."
 ---
 
-## El problema
 
-El carisma es un conjunto de conductas que se entrenan, como escuchar y construir sobre lo que dijo la otra persona, y como las conversaciones reales no tienen guion, la única práctica honesta es en voz alta y con feedback. Antes, la propia app tenía dos problemas que resolver. Practice, Simulate, Learn, History y Custom Practice habían crecido como cinco funciones separadas, cuando la gente quiere un solo camino de la configuración a la puntuación, y el lenguaje visual se había desviado hacia un tema azul marino, seis colores de sistema de iOS en las fichas de inicio, rojos escritos a mano y un degradado de marca en cada botón.
+## El encargo
+
+El carisma es un conjunto de conductas que se entrenan, como escuchar y construir sobre lo que dijo la otra persona, y como las conversaciones reales no tienen guion, quien quiere mejorarlo necesita practicar en voz alta y recibir feedback.
+
+## Lo que tenía que averiguar
+
+- **¿Qué quiere el usuario de una sesión?** Un solo camino de la configuración a la puntuación, no una lista de funciones entre las que elegir.
+- **¿Cómo sabe el usuario cómo lo ha hecho?** Con un Charisma Score que muestra qué funcionó y cómo sonó, con el ritmo, las pausas, la entonación y las muletillas medidos en su propia voz.
+- **¿Qué pasa con su voz?** Las grabaciones se usan solo para puntuar las sesiones, y la app no accede a contactos, fotos ni ubicación.
+- **¿Dónde pueden funcionar los modelos de voz?** Las funciones de voz funcionaban con API alojadas, y quería saber qué modelos abiertos podían dejar más audio en el teléfono del usuario y abaratar cada sesión.
+
+## Dónde estaba el problema de verdad
+
+A la app no le faltaban funciones. Practice, Simulate, Learn, History y Custom Practice habían crecido como cinco funciones separadas, y el lenguaje visual se había desviado hacia un tema azul marino, seis colores de sistema de iOS en las fichas de inicio, rojos escritos a mano y un degradado de marca en cada botón. Así que la solución era de estructura y no de más pantallas, un solo recorrido por cuatro superficies y una paleta de la que el build no deja salir a nadie, y el degradado pasó a ser la firma de Hold-to-speak y de la intro en lugar de un estilo de botón.
 
 ## Qué construí
 
@@ -86,7 +98,7 @@ El clip termina en Stats, que tiene las pestañas Practice, Real y Analyze, la c
 
 ![El sistema de diseño: cinco colores, un acento, cuatro colores de datos, Satoshi y el subconjunto de Material Symbols](/images/portfolio/improvtalk-design-system.jpg)
 
-## Cómo se entregó
+## Cómo se puso en marcha
 
 La app es React Native con Expo sobre la New Architecture, para iOS y Android, y detrás hay FastAPI con Postgres y Redis. El personaje en directo usa OpenAI real-time voice sobre WebRTC, y un lector de perfiles basado en Playwright sirve a Custom Practice. Los planes van sobre Apple In-App Purchase y Stripe, mientras que Prometheus y Grafana se encargan de la monitorización.
 
@@ -141,7 +153,6 @@ Las voces puntuaron entre 3,19 y 3,40 en la calidad global de DNSMOS.
 
 Con los mismos pesos de DTLN, LiteRT y ONNX Runtime dieron la misma calidad en FP32 (PESQ 2,039, SI-SDR 12,46 dB), mientras que LiteRT en INT8 perdió un 3,4 % de PESQ. Quedan pendientes la prueba de ruido con 50 clips, el barrido del modelo de lenguaje y las mediciones en teléfono y en la NPU de Snapdragon.
 
-
 ## Marketing: anuncios en vídeo con IA generativa
 
 La misma caja de herramientas promociona la app. Un pipeline sobre la API de Higgsfield convierte un solo brief en variantes adaptadas a Instagram, Meta, TikTok y YouTube, con Claude dirigiendo los prompts y la dirección creativa para cada segmento de cliente y cada plataforma. Pasé el mismo brief por Seedance y por Kling 2.6 Pro, para que la diferencia se vea antes de que una campaña se comprometa con un modelo. Ambos resultados están abajo y el código del pipeline está en GitHub.
@@ -153,3 +164,7 @@ Seedance:
 Kling 2.6 Pro:
 
 <YouTube id="dzK5pUgSMo0" />
+
+## Cómo se mide el éxito
+
+Para el usuario, el progreso se sigue en la propia app, donde cada sesión alimenta el Charisma Score y Stats muestra la tendencia frente al periodo anterior. Para el producto, la comprobación de colores del CI rechaza cualquier desviación de los tokens, los modelos de voz en el dispositivo se comparan con la vía alojada en el banco de pruebas, y Prometheus y Grafana se encargan de la monitorización, también de los resultados de la vía en el dispositivo.

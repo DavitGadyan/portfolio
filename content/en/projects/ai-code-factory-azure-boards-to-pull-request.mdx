@@ -5,7 +5,7 @@ lastmod: 2026-12-02
 cover: /images/portfolio/ai-code-factory-cover.jpg
 coverVideo: /videos/covers/ai-code-factory.mp4
 coverAlt: "AI Code Factory system map: User, Azure Boards and Azure Repos on the left, Service Bus, the AI Gateway (API Management), the Writer agent and the Reviewer agent (Container Apps) and Foundry Models across the top, the Tool Gateway, Storage and Observability (Azure Monitor) below, linked by ticket, screen, LLM calls, review rounds 1–3, actions and branch · PR"
-summary: "Two AI agents turn Azure Boards tickets into tested, reviewed pull requests inside the client's own Azure tenant. An AI Gateway blocks prompt injection and masks personal data before any agent sees a ticket, and a separate Reviewer agent checks every change against 13 written policies. Humans own every merge, and each component can be swapped for an open-source one."
+summary: "A payments company on Azure DevOps wanted routine tickets to become reviewed pull requests without a developer starting each run. Writing the code was the easy part and keeping the model away from what it must not touch was the hard one, so two gateways screen every text and every action, a separate Reviewer agent checks each change against 13 policies, and 0 of 5 malicious tickets reached an agent."
 description: "Two LangGraph agents turn Azure Boards tickets into tested, reviewed pull requests behind an AI Gateway and a Tool Gateway, Azure-native or open-source per component."
 categories:
   - ai-agents
@@ -49,19 +49,27 @@ featured: true
 order: 6
 ---
 
-## The problem
+## The ask
 
-A payments company on Azure DevOps wanted routine tickets to become code without a developer starting each run. For a company that moves money, writing code with a model is the easy part, and the hard part is keeping the model away from what it must not touch. Anyone with Boards access can write text the model will read, payout and fee code must never change without the right people, and every step has to leave evidence an auditor can check.
+A payments company on Azure DevOps wanted routine tickets to become code without a developer starting each run, so I built AI Code Factory as a working pilot on their Azure stack. The demo runs under a placeholder brand on a sample payouts API and has three scenarios, which are a clear ticket, an unclear ticket and a malicious one.
 
-I built AI Code Factory as a working pilot on their Azure stack. The demo runs under a placeholder brand on a sample payouts API and has three scenarios, which are a clear ticket, an unclear ticket and a malicious one.
+## What I needed to find out
+
+- **Who can put text in front of the model?** Anyone with Boards access can write a ticket or a reply the model will read, and repository text such as a README is untrusted input too.
+- **What must never change without the right people?** Payout and fee code, so changes to those paths get a CODEOWNERS label and required reviewers, and only a human can merge.
+- **What does an auditor need to see?** Evidence for every step, so each gateway decision is logged and the audit log is hash-chained.
+- **What happens when a ticket is too vague to build?** The author gets specific questions instead of a guess, and the run waits for the reply.
+- **Where does it have to run?** Inside the client's own Azure tenant, because they work on Azure DevOps, while each part can still be swapped for an open-source one.
+
+## Finding the real problem
+
+For a company that moves money, writing code with a model is the easy part, and the hard part is keeping the model away from what it must not touch. The risk comes from two directions, the text that reaches a model and the actions an agent can take, so the architecture design keeps text safety and action permissions apart. The AI Gateway decides what text may reach a model and the Tool Gateway decides what an agent may do, and each has its own identity and logs. The same thinking split the work between two agents, because the agent that writes the code should never be the one that approves it.
 
 ## How it works
 
 ![The system map: User, Azure Boards, Service Bus, the AI Gateway, the Writer agent and Foundry Models across the top, the Reviewer agent, Azure Repos, the Tool Gateway, the sandbox, Storage and Observability below, with the AI Gateway selected: two policy chains in one API Management gateway, inbound for every ticket and reply, outbound for every model call](/images/portfolio/ai-code-factory-architecture.jpg)
 
 A ticket goes in, and either a tested pull request comes out or a precise question goes back to the author. Azure DevOps Service Hooks publish events straight to Azure Service Bus, which has 4 topics, SQL-filtered subscriptions and a dead-letter queue, so there is no custom webhook code to secure. Every ticket passes the AI Gateway before any agent sees it, every model call passes it again, and every action goes through the Tool Gateway. Two independent LangGraph agents do the work and talk only through Service Bus events.
-
-The architecture design keeps text safety and action permissions apart. The AI Gateway decides what text may reach a model and the Tool Gateway decides what an agent may do, and each has its own identity and logs.
 
 ## What I built
 
@@ -144,6 +152,14 @@ The results were measured with `scripts/bench.py`, with 5 runs per scenario. The
 | Low-quality or unsafe code | Reviewer agent with its own model, identity and written policies | CODEOWNERS review, human merge |
 | Wrong repository | Repository comes from the registry by tag, checked on every call | Branch must be named after the ticket (`bot/ab-4821`) |
 
-## Limits, stated plainly
+## Risks and trade-offs
 
-The timings above come from the offline model, and with Claude in Foundry each model step adds its own latency. The Bicep is validated but the demo does not deploy it. The proposed rollout is a 4-week pilot on the client's own repositories, with their build and test pipelines as the final gate.
+Every merge stays with a person, because the bot identity cannot complete a PR and after 3 fix attempts or 3 review rounds a human takes over. The timings above come from the offline model, and with Claude in Foundry each model step adds its own latency. The Bicep is validated but the demo does not deploy it.
+
+## How success is measured
+
+Each scenario is timed with `scripts/bench.py` over 5 runs on the deterministic offline model, so the numbers describe the pipeline itself, and the unit and end-to-end tests guard its behaviour. The early signals are how many attacks stop at the gateway, how fast an unclear ticket gets its questions and how many review rounds a change needs, while what the team feels is routine tickets arriving as reviewed pull requests.
+
+## What is next
+
+The proposed rollout is a 4-week pilot on the client's own repositories, with their build and test pipelines as the final gate.

@@ -5,7 +5,7 @@ lastmod: 2026-12-03
 cover: /images/portfolio/mini-omniverse-cover.jpg
 coverVideo: /videos/covers/mini-omniverse.mp4
 coverAlt: "Hyperreal 3D render of the simulated Franka Panda robot arm lifting an orange cube above a table, with a glowing digital-twin floor grid behind it"
-summary: "Mini Omniverse is a browser robotics lab inspired by NVIDIA Omniverse, where you build a 3D scene with a Franka Panda arm and run pick and place under MuJoCo physics. Every run is a scored experiment, and you can train a reach policy and watch the arm try each version. I built it end to end from my own specification."
+summary: "Robot work is expensive to try on real hardware, and platforms like NVIDIA Omniverse need an NVIDIA GPU and a large install first. So I built Mini Omniverse, a browser lab for an ordinary laptop where a Franka Panda arm runs pick and place under MuJoCo physics, every run is scored on 5 criteria, and a reach policy trained in the app went from 0% to 52% on unseen targets."
 description: "Browser robotics lab: a Franka Panda arm in MuJoCo, pick and place with inverse kinematics, scored experiments and a reach policy you watch learn. FastAPI, Next.js, Three.js."
 categories:
   - data-science-ml
@@ -44,9 +44,21 @@ featured: true
 order: 19
 ---
 
-## The problem
 
-Robot work is expensive to try on real hardware, because a bad plan breaks a gripper or a part and every test needs the arm, the cell and a person watching. Simulation platforms such as NVIDIA Omniverse and Isaac Sim solve this, but they need an NVIDIA GPU and a large install before the first run. I wanted the core loop in a browser on an ordinary laptop, which means setting up a scene, running a task under real physics, seeing why it passed or failed, and watching a policy learn.
+## The ask
+
+Anyone working on robot tasks wants to try a plan before it touches real hardware, because a bad plan breaks a gripper or a part and every test needs the arm, the cell and a person watching. I wanted that core loop in a browser on an ordinary laptop.
+
+## What I needed to find out
+
+- **What has to work in the loop?** Setting up a scene, running a task under real physics, seeing why it passed or failed, and watching a policy learn.
+- **What machine does it run on?** An ordinary laptop, so nothing that needs an NVIDIA GPU or a large install before the first run.
+- **How does a user know a run really succeeded?** Each run is checked against 5 criteria and saved as an experiment, and a failed run says why it failed.
+- **Is what you see what is simulated?** It has to be, so the 3D scene is built from the physics model's own geometry.
+
+## Finding the real problem
+
+Simulation platforms such as NVIDIA Omniverse and Isaac Sim already solve the hardware problem, so the obvious answer was to use them. But their cost is the NVIDIA GPU and the install, which is exactly what keeps the first run away from an ordinary laptop, while the loop itself needs much less, a physics engine, a planner, a scorer and a small learner. So I kept pick and place planned with inverse kinematics, where the geometry is known, and used learning only for the reach policy, where you can watch it improve.
 
 ## What I built
 
@@ -73,8 +85,14 @@ Robot work is expensive to try on real hardware, because a bad plan breaks a gri
 
 The back end is Python 3.12 with FastAPI and SQLAlchemy 2 on SQLite, and MuJoCo 3.10 runs the physics with the Franka Panda model from Google DeepMind's MuJoCo Menagerie. Each simulation runs in its own worker process, so the API never waits on physics. The front end is Next.js 16 with React 19, TypeScript, React Three Fiber and Tailwind CSS. 37 backend tests cover planning, grasping, scoring and the failure cases, and a scripted browser run clicks through the whole app and checks each result.
 
-## Limits, stated plainly
+## Risks and trade-offs
+
+The learning side is the part to read with care, because it is small and, as the second point shows, its result depends on the settings.
 
 - The trainer is a cross-entropy method in NumPy, not deep reinforcement learning, and it learns to reach a point. Pick and place is planned, not learned.
 - The 52% result comes from one run with 40 generations, a population of 32 and 3 episodes per candidate, which took 201.6 s on a heavily loaded 8-core Intel Mac. A run with smaller settings reached only 2%, so the result depends on the settings.
 - Isaac Sim is not integrated, because it needs an NVIDIA GPU, and only an untested adapter exists.
+
+## How success is measured
+
+Every pick and place run is scored by code on the same 5 criteria, and the record keeps placement error, path length and time per stage, so runs can be compared instead of judged by eye. For training, the live reward, success-rate and distance charts are the early signal, and the real test is the success rate on targets the policy has never seen, while 37 backend tests and the scripted browser run guard the rest of the app.

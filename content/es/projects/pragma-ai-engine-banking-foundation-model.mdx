@@ -1,7 +1,7 @@
 ---
 title: "Pragma LLM Encoder para fintech y banca"
 coverAlt: "Portada de Pragma LLM Encoder sobre fondo claro: el icono de Pragma y el logotipo de Revolut, el antetítulo Fintech & Banking, el título Pragma LLM Encoder, la frase Un modelo fundacional sobre historiales de clientes en bruto, seis aplicaciones bancarias, una ventana con la vista 3D en vivo del modelo y cuatro resultados medidos: 18 de 19 pruebas de banco y tarea superan la referencia, 119 de 120 reglas bancarias documentadas respetadas, +50 % en pagos recurrentes como media de tres bancos, 4,1 M de parámetros entrenados con aprendizaje federado y LoRA"
-summary: "Los bancos construyen un modelo distinto para cada pregunta, mientras que Pragma LLM Encoder es un único modelo fundacional que lee el historial bruto de un cliente y sirve seis aplicaciones bancarias. Sigue la arquitectura PRAGMA publicada, con preentrenamiento federado en tres bancos y adaptadores LoRA, y supera a una referencia por conteo de tokens en 18 de 19 pruebas y respeta 119 de 120 reglas bancarias."
+summary: "Los bancos construyen un modelo distinto para cada pregunta, así que reconstruí la arquitectura PRAGMA como un único modelo fundacional sobre el historial bruto del cliente, preentrenado en tres bancos simulados. Un modelo más grande salió peor con este volumen de datos y una cabeza Wide & Deep corrigió los eventos raros que se perdían, así que un encoder con adaptadores LoRA supera a una referencia por conteo de tokens en 18 de 19 pruebas y respeta 119 de 120 reglas bancarias."
 description: "Modelo fundacional bancario: un encoder para crédito, fraude, LTV, pagos recurrentes, marketing y siguiente producto; federado + LoRA, 18 de 19 pruebas ganadas, demo 3D."
 outcomes:
   - "1 encoder sirve 6 aplicaciones bancarias. Cada tarea añade solo un adaptador LoRA de unos 1,5 MB."
@@ -11,13 +11,22 @@ outcomes:
   - "Reglas bancarias respetadas: 109 → 119 de 120 con la cabeza de tarea Wide & Deep."
 ---
 
-## El problema
+## El encargo
 
-Los bancos construyen un modelo distinto para cada pregunta, por ejemplo quién dejará de pagar un préstamo, qué pago es fraude o quién quiere una cuenta de ahorro. Cada modelo tiene sus propias variables hechas a mano, su pipeline y su equipo, lo que resulta lento de construir y difícil de mantener coherente, y además cada uno ve solo una parte del cliente.
-
-El artículo PRAGMA (Revolut Research y NVIDIA, arXiv:2604.08649) propone en su lugar un único modelo fundacional sobre el historial bruto de eventos de un cliente. Reconstruí esa arquitectura a partir del artículo, la entrené en tres bancos con aprendizaje federado y después la medí en seis aplicaciones bancarias frente a una referencia sólida.
+Los bancos construyen un modelo distinto para cada pregunta, por ejemplo quién dejará de pagar un préstamo, qué pago es fraude o quién quiere una cuenta de ahorro, y cada uno tiene sus propias variables hechas a mano, su pipeline y su equipo, y además ve solo una parte del cliente. El artículo PRAGMA (Revolut Research y NVIDIA, arXiv:2604.08649) propone en su lugar un único modelo fundacional sobre el historial bruto de eventos de un cliente, así que reconstruí esa arquitectura a partir del artículo, la entrené en tres bancos con aprendizaje federado y la medí en seis aplicaciones bancarias frente a una referencia sólida.
 
 Es una implementación independiente de un artículo publicado, así que no es un producto de Revolut ni tiene ninguna relación con Revolut.
+
+## Lo que tenía que averiguar
+
+- **¿Qué cuenta como éxito?** Superar, con clientes reservados, a una referencia que ve el mismo historial bruto, una regresión logística sobre el logaritmo de los conteos de cada token, para que cualquier mejora venga del modelo y no de mejores datos de entrada.
+- **¿Pueden los bancos juntar sus datos?** No, así que cada banco entrena con sus propios clientes y solo comparte actualizaciones del modelo, y el servidor revisa cada actualización antes de promediarla.
+- **¿Cuánto puede costar una aplicación nueva?** Tan poco que un solo encoder las sirva todas, y cada tarea solo añade un adaptador LoRA y una cabeza pequeña.
+- **¿Cómo sé que el modelo aprendió un comportamiento bancario sensato y no solo una puntuación?** Probando reglas de negocio documentadas en fuentes públicas, en las que la puntuación tiene que moverse en el sentido esperado de media y en al menos el 65 % de los clientes.
+
+## Dónde estaba el problema de verdad
+
+Lo habitual para sacar más de un modelo fundacional es hacerlo más grande, así que también entrené PRAGMA-M, de 80,8 M de parámetros (5 h 28 min). Con este volumen de datos llegó a una pérdida de validación peor que PRAGMA-S y solo a 96 de 120 reglas con cabeza congelada, lo que significaba que el límite no era el tamaño. Los fallos que importaban estaban en cómo se leía el historial, los eventos raros aislados y el signo de un saldo, así que las correcciones fueron a los tokens y a la cabeza de tarea, y el que se muestra es el modelo pequeño.
 
 ## La demo en vivo
 
@@ -44,6 +53,8 @@ Es una implementación independiente de un artículo publicado, así que no es u
 ![Dentro del Event Encoder: capa 5 de 5, tres cabezas y las salidas reales por token de uno de los eventos de este cliente](/images/portfolio/pragma-event-encoder.jpg)
 
 ![La cabeza de tarea: los valores de entrada reales de este cliente y lo que lee cada parte de la cabeza](/images/portfolio/pragma-task-head.jpg)
+
+La arquitectura PRAGMA en sí, en sus tres tamaños, también se puede explorar capa a capa en mi [modelo 3D del backbone de PRAGMA](/es/materials/models/pragma/).
 
 ## Seis aplicaciones con un solo encoder
 
@@ -72,16 +83,17 @@ Los resultados son de clientes de test reservados, con PRAGMA-S ajustado con LoR
 - **Velocidad.** El visor tarda de 0,05 a 0,2 s por cliente en la CPU de un portátil, y una ejecución simple tarda 13,5 ms.
 - **Coste de entrenamiento.** Todo se ejecutó en una sola GPU RTX 4090 de portátil, con 77 minutos de preentrenamiento conjunto, 71 minutos de preentrenamiento federado y unos 9 minutos por adaptador de tarea.
 
-## Qué corregí por el camino
+## Qué falló y cómo lo arreglé
 
-- **Se perdían los eventos raros aislados.** Solo con agregación, el modelo trataba una queja como cualquier visita a la app, y añadir la parte wide de conteos de tokens a la cabeza de tarea (Wide & Deep) lo corrigió. Las reglas respetadas pasaron de 109 a 119 de 120, y las puntuaciones de test subieron en la mayoría de tareas.
-- **Los saldos en descubierto parecían saldos positivos pequeños.** Un cliente en descubierto salía como más seguro hasta que separé los tramos de importe por signo, que fue lo que lo corrigió.
-- **Más grande no fue mejor.** También entrené PRAGMA-M, de 80,8 M de parámetros (5 h 28 min), pero con este volumen de datos llegó a una pérdida de validación peor que PRAGMA-S y solo a 96 de 120 reglas con cabeza congelada, así que el que se muestra es el modelo pequeño.
+- **Se perdían los eventos raros aislados.** Solo con agregación, el modelo trataba una queja como cualquier visita a la app, porque un evento aislado desaparece en una media, así que añadí la parte wide de conteos de tokens a la cabeza de tarea (Wide & Deep). Las reglas respetadas pasaron de 109 a 119 de 120, y las puntuaciones de test subieron en la mayoría de tareas.
+- **Los saldos en descubierto parecían saldos positivos pequeños.** Un cliente en descubierto salía como más seguro, y la causa estaba en los tramos de importe, que no separaban los negativos de los positivos, así que separarlos por signo lo corrigió.
 
-## Límites
+## Riesgos y compromisos
 
 - Los tres bancos de entrenamiento están simulados, así que no se usa ningún dato real de clientes. Las reglas bancarias están incorporadas en esos datos simulados, de modo que cumplirlas muestra que el modelo aprendió lo que contienen los datos y no que funcione con clientes reales.
 - Berka es el único conjunto real, y ahí la referencia sigue ganando en impago de crédito, así que el siguiente paso son más datos reales etiquetados.
 - No está desplegado en ningún banco, pero la arquitectura y el pipeline están preparados para reentrenarse con los datos propios de un banco.
 
-La arquitectura PRAGMA en sí, en sus tres tamaños, también se puede explorar capa a capa en mi [modelo 3D del backbone de PRAGMA](/es/materials/models/pragma/).
+## Cómo se mide el éxito
+
+Cada aplicación se puntúa con clientes de test reservados y con su propia métrica, PR-AUC, macro-F1 o mAP, frente a la referencia por conteo de tokens, y cada resultado se comprueba por banco además de en la media. La pérdida de validación decidió entre tamaños de modelo, mientras que las 120 pruebas de reglas comprueban el comportamiento, porque un modelo puede subir una puntuación por el motivo equivocado.

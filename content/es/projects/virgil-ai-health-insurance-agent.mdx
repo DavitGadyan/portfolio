@@ -1,7 +1,7 @@
 ---
 title: "Virgil.ai: asistente agéntico de seguros de salud"
 coverAlt: "Asistente de alta de Virgil.ai: pantalla de inscripción tipo chat para planes de seguro de salud en EE. UU."
-summary: "Un asistente de IA que da de alta a usuarios de EE. UU. en un seguro de salud y les encuentra el plan adecuado. Comprueba la cobertura de medicamentos en cada plan y decide la suscripción en minutos, no en días. Es un sistema multiagente en LangGraph sobre FastAPI y Kubernetes en AWS, con datos cifrados según HIPAA y RGPD."
+summary: "Virgil.ai quería que un solicitante en EE. UU. pasara de la primera pregunta a su plan de salud en una sola sesión. Lo lento nunca fue escribir los datos sino las comprobaciones alrededor, la cobertura de medicamentos en cada plan y los días de suscripción, así que se las di a agentes de LangGraph con sus propias herramientas. Hoy la decisión de suscripción llega en minutos y no en días, con los datos cifrados según HIPAA y RGPD."
 description: "Virgil.ai: asistente multiagente en LangGraph que da de alta a usuarios y selecciona planes de seguro de salud en EE. UU. FastAPI, Kubernetes en AWS, HIPAA y RGPD, datos cifrados."
 outcomes:
   - "Conversión un 40 % mayor desde que los agentes pasaron a producción."
@@ -11,9 +11,20 @@ outcomes:
   - "Datos del solicitante cifrados en la base de datos y en tránsito en AWS, conforme a HIPAA y RGPD."
 ---
 
-## El problema
+## El encargo
 
-Elegir un plan de salud en Estados Unidos es lento, porque el solicitante comprueba si sus medicamentos están cubiertos, compara planes línea a línea y después espera días a la suscripción. One Health, la agencia de corredores que adquirió Virgil.ai, quería hacerlo todo en una sola sesión.
+Virgil.ai quería que una sola sesión llevara a un solicitante en Estados Unidos desde la primera pregunta hasta un plan de salud, porque elegir plan era lento. Después el sistema entró en producción con una aseguradora asociada, que adquirió Virgil.ai.
+
+## Lo que tenía que averiguar
+
+- **¿En qué se le va el tiempo al solicitante?** En tres cosas: comprobar si sus medicamentos están cubiertos, comparar planes línea a línea y después esperar días a la suscripción.
+- **¿Qué necesitan las aseguradoras antes de dar un precio?** Las respuestas al cuestionario de salud y unas declaraciones firmadas, porque sin ellas los datos no pueden pasar a la suscripción.
+- **¿Quién va en la solicitud?** Normalmente más de una persona, porque los dependientes se añaden en la misma página y una solicitud cubre a toda la familia.
+- **¿Dónde pueden estar los datos?** Los datos sanitarios están regulados, así que todo tenía que funcionar en AWS conforme a HIPAA y RGPD, cifrado en la base de datos y en tránsito.
+
+## Dónde estaba el problema de verdad
+
+Lo que hacía lenta la inscripción no eran los formularios. El tiempo se iba en las comprobaciones de alrededor, la búsqueda de medicamentos, la comparación de planes y la espera de la suscripción, así que ahí es donde trabajan los agentes, mientras que la parte del formulario pasó a ser un chat que solo pregunta lo que necesitan las aseguradoras.
 
 ## Qué construí
 
@@ -57,3 +68,7 @@ Cada página existe porque los agentes y las aseguradoras necesitan sus respuest
 ## Seguridad y cumplimiento
 
 Los datos sanitarios están regulados, así que el sistema funciona en AWS y se construyó conforme a HIPAA y RGPD, con los datos de los solicitantes y de la IA cifrados en la base de datos y en tránsito. Por eso un bróker autorizado pudo usar el producto con clientes reales.
+
+## Cómo se mide el éxito
+
+El éxito se cuenta en lo que nota el solicitante: cuánto tarda la decisión de suscripción, que pasó de días a minutos, cuántos formularios rellena a mano, que ahora son ninguno, y cuántos terminan la inscripción.

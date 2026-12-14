@@ -1,7 +1,7 @@
 ---
 title: "Chatbot RAG sobre regulación cripto (GPT-4 + Pinecone)"
 coverAlt: "Diagrama RAG: fuentes de datos y base vectorial Pinecone, ChatGPT-4, recuperación e interfaz"
-summary: "Un asistente de investigación sobre la regulación de blockchain y criptoactivos de 2024 en varias jurisdicciones, en el que pipelines en LangChain cargan PDF, CSV, HTML y texto plano en una base vectorial Pinecone. GPT-4 responde preguntas legales en una interfaz Streamlit citando sus fuentes, y se entrega con configuración Docker y scripts de despliegue para que otros equipos lo adapten."
+summary: "El objetivo era un chatbot que respondiera en segundos preguntas por jurisdicción sobre la regulación cripto de 2024, que cambiaba deprisa. Las fuentes estaban repartidas entre PDF escaneados, CSV, notas y páginas web, y el hueco real era saber de qué documento salía cada afirmación, así que LangChain carga los cuatro formatos en un índice de Pinecone con su referencia de origen y GPT-4 responde citando, con recuperación en menos de 1 s."
 description: "Chatbot RAG sobre regulación cripto: LangChain, GPT-4, base de datos vectorial Pinecone, interfaz Streamlit, OCR para PDF escaneados, despliegue con Docker y Streamlit Cloud."
 outcomes:
   - "Recuperación en menos de 1 s: una pregunta se responde desde 1 índice de Pinecone, sin leer archivos dispersos."
@@ -10,9 +10,20 @@ outcomes:
   - "Entregado como paquete Docker documentado. Otros equipos pueden apuntarlo a sus propios documentos legales o de políticas."
 ---
 
-## El problema
+## El encargo
 
-La regulación de blockchain y criptoactivos cambió deprisa en 2024 y varía de una jurisdicción a otra, mientras que las fuentes primarias están repartidas entre PDF escaneados, tablas CSV, notas en texto plano y páginas HTML de sitios como Global Legal Insights. Responder a una sola pregunta obligaba a leerlas todas, y aun así no quedaba claro de qué documento salía cada afirmación. El objetivo era un chatbot que respondiera preguntas legales por jurisdicción en segundos y mostrara la fuente de cada respuesta.
+El objetivo era un chatbot que respondiera en segundos preguntas legales por jurisdicción sobre la regulación de blockchain y criptoactivos, y que mostrara la fuente de cada respuesta.
+
+## Lo que tenía que averiguar
+
+- **¿Qué hace difíciles las preguntas?** La regulación de blockchain y criptoactivos cambió deprisa en 2024 y varía de una jurisdicción a otra, así que cada respuesta depende de dónde se aplica la pregunta.
+- **¿Dónde están las fuentes?** Repartidas entre PDF escaneados, tablas CSV, notas en texto plano y páginas HTML de sitios como Global Legal Insights.
+- **¿Cómo sabe el usuario que una respuesta es correcta?** Cada afirmación tiene que poder rastrearse hasta su documento, y por eso las citas van en línea dentro de la respuesta.
+- **¿Quién más lo va a usar?** Otros equipos que quieran apuntarlo a sus propios documentos legales o de políticas, así que tenía que entregarse como un paquete documentado.
+
+## Dónde estaba el problema de verdad
+
+Responder a una sola pregunta obligaba a leer todas esas fuentes, y aun así no quedaba claro de qué documento salía cada afirmación. La velocidad sola no lo resolvía, porque una respuesta rápida sin una fuente rastreable no sirve ante una pregunta legal, así que el diseño guarda cada documento en Pinecone con su referencia de origen y GPT-4 responde a partir de los pasajes recuperados, que la interfaz puede citar.
 
 ## Qué construí
 
@@ -26,3 +37,7 @@ La regulación de blockchain y criptoactivos cambió deprisa en 2024 y varía de
 ## Datos e infraestructura
 
 La capa de recuperación es lo que hace fiables las respuestas, porque cada documento se guarda en Pinecone junto con su referencia de origen y la interfaz puede citar de dónde sale cada pasaje. Ajustar las dimensiones de los embeddings y los parámetros del índice mantuvo bajo el coste de almacenamiento sin ralentizar la búsqueda por similitud. La aplicación corre en Streamlit Cloud y, con la configuración Docker y los scripts, un equipo también puede desplegarla en su propia infraestructura.
+
+## Cómo se mide el éxito
+
+El éxito es lo que un investigador puede comprobar por sí mismo, si una pregunta se responde desde el único índice en menos de un segundo y si cada afirmación se puede seguir, mediante su cita en línea, hasta el documento del que sale.

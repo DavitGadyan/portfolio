@@ -5,7 +5,7 @@ lastmod: '2026-10-29'
 client: Federico Rossi
 cover: /images/portfolio/chilldays2.png
 coverAlt: "ChillDays app mock-ups on two phones showing a chat that recommends restaurants"
-summary: "I was technical lead and consultant for a client's AI engineering team as they built a hybrid recommender for ChillDays, a leisure-discovery app. I guided the design of rule-based, collaborative and content-based filtering in Python, reviewed the code and steered deployment as a REST API on Google Cloud. Its endpoints recommend restaurants, beach parties and night clubs from Firebase data."
+summary: "ChillDays, a leisure-discovery app, needed its own AI engineers to ship a hybrid recommender. They had the hands but needed technical leadership, so as consultant and tech lead I set the architecture for rule-based, collaborative and content-based filtering in Python, reviewed the code and steered the deployment, which took the recommender from design to a REST API on Google Cloud that answers 3 kinds of request."
 description: "Hybrid rule-based, collaborative and content-based recommender in Python, deployed as a REST API on GCP against Firebase data for the ChillDays leisure app, as technical lead."
 categories:
   - data-science-ml
@@ -37,9 +37,19 @@ outcomes:
 featured: false
 ---
 
-## The problem
+## The ask
 
-ChillDays is a leisure app that suggests restaurants to eat at, beach parties to join and night clubs for a night out. The client already had a team of AI engineers, so they did not need another pair of hands writing code in isolation. They needed someone to lead the team through building a hybrid recommender system and getting it into production.
+ChillDays is a leisure app that suggests restaurants to eat at, beach parties to join and night clubs for a night out, and the client wanted a hybrid recommender system built and put into production behind it.
+
+## What I needed to find out
+
+- **What does the app ask for?** Three kinds of request, which are where to eat, which beach party to go to and which club to pick.
+- **Where does the data live?** In Firebase, where the app's data already is.
+- **Who builds and owns the system?** The client's own team of AI engineers, so the design had to be something they could implement and keep.
+
+## Finding the real problem
+
+The client did not need another pair of hands writing code in isolation, because they already had a team of AI engineers. What was missing was someone to lead that team through the design and into production, so my work became architecture, code review and mentoring rather than writing the system myself.
 
 ## What I built
 
@@ -51,6 +61,6 @@ As consultant and technical lead, I guided the client's team through the design,
 - Deployment of the API on Google Cloud Platform.
 - Code review and technical mentoring for the engineers doing the implementation.
 
-## How it was delivered
+## How it was rolled out
 
 My role was consulting and guidance, not sole implementation. I set the architecture for the hybrid filtering, reviewed the team's code as it landed and steered the GCP deployment, so the recommender shipped as a service the app could call. The client's own engineers built it and own it.

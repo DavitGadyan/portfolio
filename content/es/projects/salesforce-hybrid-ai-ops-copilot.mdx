@@ -1,7 +1,7 @@
 ---
 title: "IA híbrida para Salesforce: Claude, ChatGPT y LLM privados, un router"
 coverAlt: "Portada de SF Ops Copilot: «IA sobre tus datos de Salesforce, con seguridad», un router de políticas que envía los datos de Salesforce a Claude o GPT con los datos personales enmascarados, a un LLM privado dentro de la red o de vuelta a Salesforce sin coste, sobre una traza de decisión con tres valores enmascarados"
-summary: "SF Ops Copilot permite usar IA sobre los datos de Salesforce sin filtrar datos de clientes ni pagar de más por un modelo. Un router envía cada petición a Salesforce, Claude, ChatGPT o un LLM privado tras enmascarar los datos personales, mientras otros módulos revisan Apex, trabajan leads dormidos y planifican refresh de sandbox. Nada se escribe sin aprobación humana."
+summary: "Los equipos quieren IA sobre sus datos de Salesforce sin filtrarlos ni pagar de más por un modelo, y resultó ser un problema de enrutado, no de elegir modelo. Una política envía cada petición a Salesforce, Claude, ChatGPT o un LLM privado según sensibilidad, riesgo y coste, tras enmascarar los datos personales, así que una evaluación de riesgo baja de 0,007 $ en Opus a 0,0001 $ en Haiku y nada se escribe sin aprobación humana."
 description: "Un router envía cada petición a Salesforce, Claude, ChatGPT o un LLM privado con PII enmascarada; además, revisión de Apex, agente de ventas y planes de refresh, con aprobación."
 outcomes:
   - "Evaluación de riesgo de una oportunidad: 0,007 $ en Claude Opus → 0,0001 $ en Claude Haiku. Una pregunta de pipeline cuesta 0 $ en Salesforce."
@@ -11,9 +11,20 @@ outcomes:
   - "Cada lead dormido recibe una puntuación, una siguiente mejor acción y un borrador de correo con cada dato comprobado contra el registro."
 ---
 
-## El problema
+## El encargo
 
-Los equipos que contratan trabajo de Salesforce e IA describen los mismos cinco problemas. Quieren IA sobre los datos del CRM pero no pueden permitir que se filtren, y la IA se encarece mientras dependen de un solo proveedor. El Apex y los Flows escritos con IA se rompen en producción, miles de leads antiguos siguen sin trabajar, y los refresh de sandbox y las migraciones de org se comen días de administración. SF Ops Copilot responde a cada uno en una sola aplicación, con Salesforce como sistema de registro.
+Los equipos que contratan trabajo de Salesforce e IA describen los mismos cinco problemas. Quieren IA sobre los datos del CRM pero no pueden permitir que se filtren, y la IA se encarece mientras dependen de un solo proveedor, a lo que se suman el Apex y los Flows escritos con IA que se rompen en producción, miles de leads antiguos que nadie trabaja y los refresh de sandbox y las migraciones de org que se comen días de administración. SF Ops Copilot responde a cada uno en una sola aplicación, con Salesforce como sistema de registro.
+
+## Lo que tenía que averiguar
+
+- **¿Qué datos pueden ir a qué modelo?** Los datos médicos y de tarjetas solo pueden ir a un modelo dentro de la red de la empresa, mientras que nombres, correos y teléfonos pueden llegar a un modelo externo una vez convertidos en tokens.
+- **¿Necesita un modelo cada petición?** No, porque algunas preguntas, como una de pipeline, las puede responder el propio Salesforce con una consulta SOQL.
+- **¿Quién puede cambiar Salesforce?** Solo una persona, así que los agentes proponen acciones y alguien las aprueba, las edita o las descarta una a una.
+- **¿Cómo sabe el usuario que una salida de la IA es correcta?** Cada dato de un borrador se comprueba contra el registro, y los hallazgos de código parten de reglas deterministas antes de que un modelo añada los suyos.
+
+## Dónde estaba el problema de verdad
+
+Las filtraciones y el coste parecen dos problemas distintos, y la respuesta obvia a los dos es elegir un buen modelo. Medidos petición a petición resultan ser un único problema de reparto, porque la misma evaluación de riesgo de una oportunidad cuesta cantidades muy distintas según el modelo, algunas preguntas no necesitan ningún modelo y algunos datos nunca deben salir de la red. Por eso el núcleo de la aplicación es un router de políticas que decide en cada petición, y la misma idea recorre la revisión de código, donde primero van las reglas baratas y Claude solo confirma sus hallazgos y añade lo que las reglas no ven.
 
 ## El producto en uso
 
@@ -68,3 +79,7 @@ Next.js 15 con Tailwind va delante de un backend en FastAPI con cinco partes:
 - Un núcleo contiene el cliente del SDK de Anthropic y un almacén SQLite para ejecuciones, auditoría y aprobaciones.
 
 Claude Opus 5.5 devuelve salidas estructuradas a partir de esquemas Pydantic, en un bucle de herramientas estrictas y con prompts de sistema en caché. La aplicación funciona sin ninguna clave sobre la org de demostración, y acepta una clave de Anthropic para los agentes, credenciales de Salesforce para una org real y cualquier endpoint compatible con OpenAI para el modelo privado.
+
+## Cómo se mide el éxito
+
+Cada ejecución, llamada a un modelo y decisión de enrutado queda registrada con sus tokens y su coste, y el modo de comparación ejecuta un mismo registro en todos los modelos conectados, así que el precio de cada ruta se mide en vez de suponerse. La calidad se comprueba donde se usa, con los hallazgos de las reglas confirmados por Claude en la revisión de código, los borradores comprobados dato a dato contra el registro y cada escritura retenida en la cola de aprobaciones hasta que una persona la aprueba.

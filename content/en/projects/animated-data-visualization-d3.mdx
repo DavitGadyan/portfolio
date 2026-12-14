@@ -5,7 +5,7 @@ lastmod: '2026-10-29'
 client: Alen Kojadinovic
 cover: /images/portfolio/d3_vis.png
 coverAlt: "Horizontal bar chart frame ranking the top 20 domains by daily exposure percentage"
-summary: "An animated bar chart race and reports, built end to end on a pandas and SQLAlchemy ETL that reads the client's relational databases. I prototyped the chart in Plotly Dash, then rebuilt it in D3.js with custom JavaScript animation for better frame rate and styling control. An FFmpeg pipeline exports the animation as shareable video and embeddable web components."
+summary: "Alen Kojadinovic needed an animated race chart and reports from data in their own relational databases, smooth and precisely styled, and shareable as video or on the web. A Plotly Dash prototype showed the limit was the tool, not the data, so I rebuilt the chart in D3.js with custom animation on a pandas and SQLAlchemy ETL, and an FFmpeg pipeline exports it as video and embeddable web components."
 description: "Animated bar-chart-race visualisation: pandas and SQLAlchemy ETL from relational databases, Plotly Dash prototype, D3.js custom animation, FFmpeg export to video and web components."
 categories:
   - fullstack-uiux
@@ -35,15 +35,25 @@ outcomes:
 featured: false
 ---
 
-## The problem
+## The ask
 
-The client needed a dynamic race-chart animation and full reports from data that lived in their own relational databases. The chart had to be high-fidelity, with smooth motion and precise styling, and the output had to work as shared video or embedded on the web. The job therefore mixed Python data work, database access and front-end animation.
+The client needed a dynamic race-chart animation and full reports from data that lived in their own relational databases, with output that works as shared video or embedded on the web.
+
+## What I needed to find out
+
+- **Where does the data come from?** From the client's own relational databases, so the chart needed a real ETL layer rather than a hand-prepared file, and the job mixed Python data work, database access and front-end animation.
+- **What does high fidelity mean here?** Smooth motion and precise styling, which made frame rate and design control the tests any charting tool had to pass.
+- **Where will people see it?** As shared video and on the web, so one export pipeline had to produce both formats.
+
+## Finding the real problem
+
+I started with a race-chart prototype in Plotly Dash and used it to benchmark performance and visual quality. It could not reach the required smoothness and styling control, which meant the limit was the charting tool and not the data, so the production chart moved to D3.js with custom JavaScript animation, which gave better frame rates and full design fidelity.
 
 ## What I built
 
 - A data pipeline in Python with pandas and SQLAlchemy that extracts, transforms and loads the domain-specific datasets from the client's databases.
 - A first race-chart prototype in Plotly Dash, used to benchmark performance and visual quality.
-- The production race chart in D3.js with custom JavaScript animation. The Dash prototype could not reach the required smoothness and styling control, while D3 gave better frame rates and full design fidelity.
+- The production race chart in D3.js with custom JavaScript animation, chosen after the Dash prototype fell short.
 - A video export workflow with FFmpeg and Python scripts that renders the D3 animation into shareable video formats and embeddable web components.
 - Polished reports that combine static graphics and animated sequences, with toolchain documentation and reproducible code.
 
@@ -51,4 +61,6 @@ The client needed a dynamic race-chart animation and full reports from data that
 
 The animation sits on a real ETL layer, not a hand-prepared file. SQLAlchemy connects to the client's relational databases and pandas handles the transformation, and the resulting datasets feed both the report graphics and the frames of the race chart.
 
-The toolchain decision was part of the delivery too, since I prototyped in Dash and then moved to D3.js when Dash fell short.
+## How success is measured
+
+The Dash prototype set the benchmark for performance and visual quality, and the D3 version had to beat it on frame rate and design fidelity. The reports come from documented, reproducible code, so the same figures and animation can be rebuilt from the databases.

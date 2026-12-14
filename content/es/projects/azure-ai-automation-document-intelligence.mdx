@@ -1,7 +1,7 @@
 ---
 title: "Azure AI Automation: documentos, RAG y agentes con aprobación humana"
 coverAlt: "Portada de Azure AI Automation: «De PDF desordenados a operaciones de IA gobernadas» junto al panel, una aprobación pendiente de una persona y una factura alemana con sus campos extraídos"
-summary: "Una plataforma de Azure y LLM para back offices de construcción y fabricación que convierte facturas, informes de inspección, certificados y planos en inglés y alemán en registros validados, con una cita de origen por campo. El personal recibe respuestas citadas solo de documentos de la empresa, cada escritura del agente espera aprobación humana y cada llamada se traza con su coste."
+summary: "Los back offices de construcción y fabricación necesitan convertir sus facturas, informes y certificados en inglés y alemán en registros y respuestas fiables, en Azure. Conectar los servicios era fontanería, y el riesgo de verdad era que un modelo se equivocara sin que nadie lo notara, así que cada campo cita su origen, cada escritura del agente espera a una persona y los cambios se deciden con evals, que llevaron la corrección de QA de 0,875 a 1,00."
 description: "Plataforma Azure + LLM: de PDF a registros validados con procedencia, respuestas RAG citadas que se abstienen, agentes con aprobación humana, trazas, coste y evals. Python y pgvector."
 outcomes:
   - "Corrección de QA y precisión de la abstención: 0,875 → 1,00 al cambiar al modelo multilingüe bge-m3."
@@ -11,9 +11,20 @@ outcomes:
   - "Cada acción de escritura del agente espera a un aprobador, también por MCP. Cada llamada al modelo queda trazada con su coste."
 ---
 
-## El problema
+## El encargo
 
-Los equipos que conectan los servicios de IA de Azure con operaciones reales chocan siempre con los mismos muros. Hay muchos servicios que orquestar, el estado debe sobrevivir a pasos asíncronos y aprobaciones humanas, y las llamadas a herramientas rompen el bucle del agente. El cumplimiento exige RGPD, auditoría e identidad, y nadie sabe si un cambio en un prompt mejoró o empeoró las respuestas. Este proyecto responde a cada uno con una sola aplicación desplegable, mostrada sobre los documentos diarios de un back office de construcción o fabricación, en inglés y alemán.
+Un back office de construcción o fabricación trabaja a diario con facturas, informes de inspección, certificados y planos en inglés y alemán, y necesita que una sola aplicación desplegable los convierta en registros validados y respuestas con citas, con una persona que apruebe todo lo que el sistema escribe.
+
+## Lo que tenía que averiguar
+
+- **¿Qué exige el cumplimiento?** RGPD, auditoría e identidad, así que los datos personales se redactan antes de las llamadas a LLM externos, la región es de la UE por defecto y cada acción queda en un registro de auditoría.
+- **¿Qué acciones tiene que aprobar una persona?** Todas las escrituras, como crear un ticket, cambiar un pedido de compra o enviar un correo a un proveedor, mientras que las herramientas de lectura se ejecutan al momento.
+- **¿Cómo sabe el usuario que una respuesta o un campo son correctos?** Cada campo extraído cita su texto de origen exacto en la página, y cada respuesta lleva citas numeradas o dice «contexto insuficiente».
+- **¿Dónde tiene que funcionar?** En Azure Container Apps con una identidad administrada y también en un portátil, así que todo lo específico de Azure está detrás de un proveedor con una opción local por defecto.
+
+## Dónde estaba el problema de verdad
+
+Los equipos que conectan los servicios de IA de Azure con operaciones reales chocan siempre con los mismos muros, porque hay muchos servicios que orquestar, el estado debe sobrevivir a pasos asíncronos y aprobaciones humanas, y las llamadas a herramientas rompen el bucle del agente. Casi todo eso es fontanería que resuelve el código normal, con una interfaz de proveedor por servicio, reintentos y transcripciones guardadas. Los muros difíciles son aquellos en los que un modelo puede equivocarse sin que nadie lo note, un campo leído del sitio equivocado, una respuesta sin fuente o una escritura que el agente no debería hacer, así que cada uno recibió una comprobación que el código o una persona pueden verificar. El último muro, que nadie sabe si un cambio en un prompt mejoró o empeoró las respuestas, se convirtió en conjuntos de referencia comparados ejecución contra ejecución, y así se encontró el hueco de recuperación bilingüe que se describe más abajo.
 
 ## El producto en uso
 
@@ -69,3 +80,7 @@ Todo lo específico de Azure está detrás de un proveedor con un valor local po
 4. **Autenticación y cumplimiento.** En local se usan roles y JWT, con identidad administrada, Key Vault y RBAC en Bicep. Los datos personales se redactan antes de las llamadas a LLM externos, y hay una vía de borrado para el derecho de supresión, región de la UE por defecto y registro de auditoría de cada acción.
 5. **Control de alucinaciones.** Las respuestas salen solo de pasajes numerados, con comprobación de la validez de las citas y un marcador de abstención. Las evals añaden la fidelidad juzgada por LLM, y cada campo extraído tiene una cita de procedencia.
 6. **Observabilidad y calidad de los prompts.** Los exportadores de spans envían a Postgres y Application Insights, el coste sale de los atributos de uso de gen_ai, y los prompts versionados y los conjuntos de referencia se comparan ejecución contra ejecución.
+
+## Cómo se mide el éxito
+
+Un prompt, un modelo de embeddings o un umbral solo cambian después de comparar lado a lado dos ejecuciones de los conjuntos de referencia en recuperación, respuestas, abstención y extracción. Las trazas dan la primera señal, los tokens y el coste de cada llamada, mientras que lo que nota el back office es un registro o una respuesta que puede comprobar contra su origen.

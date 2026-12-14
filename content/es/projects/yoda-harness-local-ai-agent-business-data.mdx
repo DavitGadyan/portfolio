@@ -1,7 +1,7 @@
 ---
 title: "yoda harness: harness de agentes de IA autoalojado para datos"
 coverAlt: "Portada de yoda harness: la etiqueta AI agent harness, self-hosted, open-source Qwen, el título yoda harness y la frase Ask your business data in plain English, from the terminal, sobre una ventana de terminal real en la que yoda ha respondido a la pregunta sobre los ingresos totales por canal de venta (Store 392.413,70 $, Online 287.172,70 $, Wholesale 71.123,04 $) con el SQL que ejecutó; debajo, tres etiquetas: 46 of 49 demo questions right, 25 of 26 attacks stopped, One GPU, no cloud AI"
-summary: "yoda harness es un agente de línea de comandos que responde preguntas de negocio con los Excel, CSV y bases de datos de la empresa, usando un modelo Qwen de código abierto en su propia máquina. Cada respuesta muestra las cifras y el SQL, y en la demo pasó del 65% a 46 de 49 correctas, a 2,6 s por pregunta."
+summary: "El dueño de una empresa quiere preguntar a sus propios Excel, CSV y bases de datos sin escribir SQL y sin sacar los datos. Mi primer agente acertaba el 65%, y las evals mostraron que lo que faltaba era contexto y control y no un modelo más grande, así que el mismo modelo Qwen de código abierto, en la máquina de la empresa, acierta ahora 46 de 49 a 2,6 s, con las cifras y el SQL de cada respuesta."
 description: "Harness de agentes de IA autoalojado para datos de negocio: Qwen2.5-7B en vLLM u Ollama, LangChain Deep Agents, almacén DuckDB de solo lectura, guardarraíles, evaluaciones y LoRA."
 outcomes:
   - "Conjunto de preguntas de demostración: 65% → 46 de 49 correctas (94%), tras las correcciones que señalaron las evaluaciones."
@@ -11,9 +11,28 @@ outcomes:
   - "No interviene ninguna IA en la nube. El modelo funciona en la misma máquina que los datos y la conexión con el almacén es de solo lectura."
 ---
 
-## El problema
+## El encargo
 
-En una empresa pequeña o mediana los datos del día a día están repartidos, con las ventas en un libro de Excel, los clientes en una exportación CSV, el inventario en un archivo SQLite y los pedidos en la base de datos de la tienda web. El dueño quiere preguntar "¿qué canal trajo más ingresos?", pero nadie escribe SQL, y las herramientas de IA alojadas obligan a enviar datos de clientes y financieros a un tercero. Por eso la respuesta tiene que salir de la propia máquina de la empresa y mostrar cómo se calculó.
+El dueño de una empresa pequeña o mediana quiere preguntar "¿qué canal trajo más ingresos?" y recibir la cifra, pero allí nadie escribe SQL, y la respuesta tiene que salir de la propia máquina de la empresa y mostrar cómo se calculó.
+
+## Lo que tenía que averiguar
+
+- **¿Dónde están los datos?** Repartidos, con las ventas en un libro de Excel, los clientes en una exportación CSV, el inventario en un archivo SQLite y los pedidos en la base de datos de la tienda web.
+- **¿Pueden ir a una herramienta de IA alojada?** No, porque eso obliga a enviar datos de clientes y financieros a un tercero, así que el modelo tiene que funcionar junto a los datos.
+- **¿En qué máquina va a funcionar?** En cualquiera, desde una GPU de NVIDIA hasta Apple Silicon o una máquina solo con CPU, así que yoda elige el motor según el hardware.
+- **¿Cómo sabe el dueño que una respuesta es correcta?** Cada respuesta muestra las cifras, la tabla y el SQL, y una eval solo la da por buena cuando coinciden el resultado de la consulta y las cifras del texto.
+
+## Dónde estaba el problema de verdad
+
+Mi primera versión era un agente con herramientas sobre un modelo de 7B, y acertaba el 65% de las preguntas de demostración a 6,8 s cada una. Lo habitual sería pasar a un modelo más grande, pero las evaluaciones apuntaban a otra parte, porque los fallos eran concretos y se repetían:
+
+- "El año pasado" se calculaba mal.
+- Una columna `YYYY-MM` tenía el tipo equivocado.
+- El modelo no veía algunos valores de categoría.
+- Las funciones de MySQL fallaban en DuckDB.
+- El modelo calculaba porcentajes de cabeza.
+
+Así que el problema era de contexto y de control, no de tamaño del modelo. Cada fallo se convirtió en una corrección en el prompt, el catálogo o la pasarela, y un bucle fijo delante del agente llevó al mismo modelo de 7B a 46 de 49 a 2,6 s.
 
 ## El producto en uso
 
@@ -81,21 +100,11 @@ Medido el 12 de diciembre de 2026 en una GPU RTX 4090 de portátil (16 GB) con Q
 | Una respuesta equivocada corregida y la pregunta reformulada dos veces | las dos usan la consulta corregida |
 | LoRA en un modelo de 0,5B, 22 pares de pregunta y SQL, 62 s de entrenamiento | puntuación reservada de 2 / 27 a 6 / 27 |
 
-Las evaluaciones también mostraron qué arreglar:
-
-- "El año pasado" se calculaba mal.
-- Una columna `YYYY-MM` tenía el tipo equivocado.
-- El modelo no veía algunos valores de categoría.
-- Las funciones de MySQL fallaban en DuckDB.
-- El modelo calculaba porcentajes de cabeza.
-
-Cada uno se convirtió en una corrección en el prompt, el catálogo o la pasarela.
-
-## La decisión que tomé
+## Riesgos y compromisos
 
 Puse primero un bucle fijo y después el agente. Un agente con herramientas es el diseño más flexible, pero con un modelo de 7B era menos preciso y más lento en estas preguntas, con 65% y 6,8 s frente a 78% y 5,2 s del bucle fijo, y además ignoraba indicaciones que el bucle sí seguía. Por eso el modo `auto` ejecuta el bucle y solo llama al agente cuando falla, y el coste es que el trabajo abierto y de varios pasos va por el camino más lento.
 
-## Límites, dichos con claridad
+Lo que estas cifras no dicen:
 
 - El 94% es sobre el conjunto de preguntas de demostración del proyecto, y los prompts se corrigieron mirando sus fallos, incluida la parte reservada. Es un resultado del conjunto de demostración, no una estimación de precisión con los datos de otra empresa, y hay previsto un segundo conjunto no visto.
 - Tres preguntas siguen fallando.
@@ -104,3 +113,7 @@ Puse primero un bucle fijo y después el agente. Un agente con herramientas es e
 - El modelo de 7B no se ajustó, ya que la ejecución con LoRA usó un modelo de 0,5B.
 - No se midieron los tokens por segundo ni el rendimiento con carga.
 - Los datos son una tienda de demostración generada.
+
+## Cómo se mide el éxito
+
+Cada cambio en un prompt, en el modelo o en el harness se puntúa con `yoda eval run` antes de quedarse, con conjuntos aparte para los guardarraíles y el aprendizaje. Las señales tempranas son si el SQL es correcto, si la respuesta es correcta y cuántos ataques se frenan, mientras que lo que nota el dueño es una respuesta correcta con su SQL en pocos segundos. El siguiente paso es un segundo conjunto de preguntas no visto, porque el actual se usó para corregir los prompts.

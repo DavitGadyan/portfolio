@@ -1,7 +1,7 @@
 ---
 title: "AI Trading Assistant: un copiloto fiel a tu propia estrategia"
 coverAlt: "Portada de AI Trading Assistant sobre fondo claro: el título AI Trading Assistant, la frase Un copiloto que te mantiene fiel a tu propia estrategia, tres puntos (razona dentro de los pasos y reglas del propio trader; cada respuesta indica decisión, reglas, evidencia e incertidumbre; solo aprende del feedback que aprueba un modelo juez) junto a dos ventanas con la lista de sesiones y la pantalla de sesión con el plan de demostración"
-summary: "Un copiloto de trading con IA para un trader discrecional, construido bajo NDA. El método del trader se carga como pasos, reglas y documentos de referencia, y el asistente razona solo dentro de ellos, de modo que cada respuesta indica la decisión, las reglas aplicadas, las evidencias y la incertidumbre. El feedback revisado solo pasa a la siguiente versión cuando un modelo juez independiente lo aprueba."
+summary: "Un trader discrecional quería un copiloto que conociera su propio método documentado y le avisara cuando una decisión se sale de él, construido bajo NDA. La mayoría de los traders no pierden por tener un mal plan sino porque dejan de seguirlo, así que el asistente razona solo dentro de sus pasos y reglas, indica decisión, reglas, evidencias e incertidumbre en cada respuesta y solo aprende del feedback que aprueba un juez independiente."
 description: "Copiloto de trading con IA bajo NDA: el método del trader vive en una configuración editable y el asistente razona dentro de él, cita evidencias y aprende del feedback revisado."
 outcomes:
   - "Entregado en 25 horas por 2.000 $ en total. Valorado con 5,0 en Upwork."
@@ -12,11 +12,20 @@ outcomes:
 clientNote: "Reseña del cliente en Upwork (5,0): «Es raro encontrar a alguien capaz de tender un puente tan eficaz entre ideas ambiciosas y una implementación técnica compleja.»"
 ---
 
-## El problema
+## El encargo
 
-La mayoría de los traders discrecionales no pierden porque su plan sea malo. Pierden porque, bajo presión, dejan de seguirlo, por ejemplo cuando entran antes de la confirmación, mueven un stop o la sesión se aleja de las reglas. El cliente opera un método propio y documentado, y quería lo que ofrece un buen consultor independiente, es decir, alguien que conoce el plan, mira el mismo gráfico y dice «esto no es lo que dice tu plan» cada vez.
+El cliente opera un método propio y documentado, y quería lo que ofrece un buen consultor independiente, es decir, alguien que conoce el plan, mira el mismo gráfico y dice «esto no es lo que dice tu plan» cada vez. En sus palabras, el asistente debía entender una metodología de trading propietaria, interpretar estructuras de mercado complejas, integrarse con herramientas externas de gráficos, mantener el contexto a lo largo de las sesiones de trading y apoyar decisiones discrecionales y matizadas.
 
-También quería lo contrario de un chatbot de trading genérico. En sus palabras, el asistente debía entender una metodología de trading propietaria, interpretar estructuras de mercado complejas, integrarse con herramientas externas de gráficos, mantener el contexto a lo largo de las sesiones de trading y apoyar decisiones discrecionales y matizadas. Todo eso está cubierto por un NDA, así que esta página describe la ingeniería, no el método.
+## Lo que tenía que averiguar
+
+- **¿De quién es el método y quién lo cambia?** Del trader, así que tenía que vivir en una configuración que él edita y publica como versiones, y la estrategia evoluciona sin un desarrollador.
+- **¿Cómo sabe el trader que una respuesta es correcta?** Tiene que indicar la decisión, las reglas aplicadas, las evidencias usadas y la incertidumbre, y citar solo las evidencias que se le han mostrado.
+- **¿De dónde salen los datos de mercado?** Las sesiones en directo leen el gráfico desde la herramienta de gráficos del trader, mientras que los backtests usan archivos CSV, una librería de datos de mercado o series sintéticas.
+- **¿Qué tiene que quedar en privado?** El método y todo lo que se derive de él está cubierto por un NDA, así que esta página describe la ingeniería, no el método, y los modelos se usan con ajustes de no entrenamiento y retención cero cuando el proveedor los ofrece.
+
+## Dónde estaba el problema de verdad
+
+La mayoría de los traders discrecionales no pierden porque su plan sea malo, sino porque bajo presión dejan de seguirlo, por ejemplo cuando entran antes de la confirmación, mueven un stop o la sesión se aleja de las reglas. Por eso un chatbot de trading genérico, por mucho que sepa de mercados, respondería a la pregunta equivocada, y el cliente quería justo lo contrario. Lo que ayuda es un asistente que conozca su plan y le obligue a cumplirlo, así que el método se carga como pasos y reglas dentro de los que razona el asistente, y el código elimina cualquier afirmación que no pueda respaldar con evidencias.
 
 ## Qué construí
 
@@ -74,3 +83,7 @@ Reseña original en inglés, traducida al español.
 Reseña en Upwork, 5,0 sobre 5, 12 de octubre de 2026. Insignias: Reliable, Committed to Quality, Solution Oriented, Clear Communicator, Accountable for Outcomes.
 
 El proyecto se entregó en 25 horas entre el 21 de septiembre y el 12 de octubre de 2026 a 80 $ por hora, 2.000 $ en total.
+
+## Cómo se mide el éxito
+
+Un candidato de actualización lo puntúa el juez independiente sobre un conjunto de validación congelado y solo entra en producción si aprueba sin empeorar respecto a la versión en producción, mientras que los tests de backend y frontend se ejecutan sin conexión con el modelo simulado. Lo que nota el trader es una sesión que no se sale de sus propias reglas.

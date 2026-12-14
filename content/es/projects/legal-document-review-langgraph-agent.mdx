@@ -1,7 +1,7 @@
 ---
 title: "Agente de revisión de documentos legales (Gemini + LangGraph)"
 coverAlt: "Ilustración que une Google Gemini, una etiqueta MultiAgent y LangGraph, con dos robots de dibujo"
-summary: "Una API multiagente de revisión de documentos para la due diligence de un bufete, hecha con LangChain y LangGraph sobre Google Gemini. Comprueba referencias cruzadas, números de página, direcciones de las partes, bloques de firma e identificadores ABN/ACN, valida cada ABN/ACN con una API externa y lee contratos largos para devolver un informe de revisión en Word."
+summary: "La API de revisión de due diligence de un bufete era rígida, con prompts fijos en el código, una lista cerrada de diez recomendaciones, sin espacio para contratos largos y sin comprobar que los ABN/ACN fueran reales. Así que construí un sistema multiagente con LangChain y LangGraph sobre Google Gemini que acepta las preguntas del bufete, hace cinco comprobaciones, valida cada ABN/ACN con una API externa y devuelve un informe en Word."
 description: "API multiagente de revisión de documentos legales con LangChain, LangGraph y Google Gemini: verificaciones dinámicas, validación de ABN/ACN, contratos largos e informes en Word."
 outcomes:
   - "Recomendaciones por revisión: 10 fijas → las que elija el revisor."
@@ -11,9 +11,21 @@ outcomes:
   - "Los contratos largos, que no cabían en la API anterior, se procesan de principio a fin y vuelven como informe en Word."
 ---
 
-## El problema
+## El encargo
 
-Un bufete ya usaba una API de revisión de documentos en su flujo de due diligence, pero era rígida, con los prompts fijos en el código y unas recomendaciones que eran siempre una lista cerrada de diez. No había espacio para contratos largos, y nada comprobaba que los identificadores empresariales australianos (ABN/ACN) citados en un documento fueran reales. Esta fase añadió verificaciones dinámicas, validación externa y salida configurable, con un pipeline de IA multiagente.
+Un bufete ya usaba una API de revisión de documentos en su flujo de due diligence y quería que hiciera más, así que esta fase añadió verificaciones dinámicas, validación externa y salida configurable, con un pipeline de IA multiagente.
+
+## Lo que tenía que averiguar
+
+- **¿Qué frenaba la API existente?** Era rígida, con los prompts fijos en el código y unas recomendaciones que eran siempre una lista cerrada de diez.
+- **¿Quién decide qué se comprueba?** El bufete, así que la API tenía que aceptar cualquier lista de preguntas y variables desde la aplicación web y dejar que el revisor elija cuántas recomendaciones recibe.
+- **¿Qué pasa con los contratos largos?** En la API anterior no cabían, así que el nuevo flujo tenía que leer contratos largos y materiales de due diligence de principio a fin.
+- **¿Cómo sabemos que un identificador es real?** Nada comprobaba que los identificadores empresariales australianos (ABN/ACN) citados en un documento fueran reales, así que cada uno había que confirmarlo con una fuente externa.
+- **¿Qué hace el bufete con el resultado?** Trabaja con informes de revisión en Word, así que la salida tenía que encajar en sus procesos internos.
+
+## Dónde estaba el problema de verdad
+
+Habría sido fácil tratarlo como una cuestión de mejores prompts, pero la mayoría de los límites venían de lo que estaba fijo en el código: las preguntas, las diez recomendaciones y el espacio para un documento. Por eso las preguntas y el número de recomendaciones pasaron a ser datos que envía la aplicación web, y los documentos largos pasaron a un flujo multiagente sobre la ventana de contexto ampliada de Gemini. Los identificadores necesitaban otra respuesta, porque saber si un ABN/ACN es auténtico es un dato que se consulta, y por eso cada uno va a una API de verificación externa en lugar de dejarlo al criterio del modelo.
 
 ## Qué construí
 
@@ -30,3 +42,7 @@ Diseñé y construí un sistema con LangChain y LangGraph sobre el LLM Gemini de
 ## Seguridad y cumplimiento
 
 La due diligence es un trabajo de verificación, y la API lo trata como tal. Comprueba el documento contra sí mismo a través de sus referencias cruzadas, números de página y bloques de firma, y contrasta los números ABN/ACN con una fuente externa de verdad, de modo que un identificador mal escrito o inventado se detecta antes de que alguien se fíe de él.
+
+## Cómo se mide el éxito
+
+Para el bufete, el éxito es un informe en Word que puede usar tal cual, hecho a partir de sus propias preguntas y con tantas recomendaciones como pidió el revisor. Las comprobaciones de identificadores se contrastan con la API externa, que además confirma que cada uno tenga el número correcto de dígitos, y no con la opinión del modelo.

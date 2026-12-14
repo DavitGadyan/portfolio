@@ -5,7 +5,7 @@ lastmod: 2026-12-06
 cover: /images/portfolio/auditpro-cover-light.jpg
 coverVideo: /videos/covers/auditpro-gpu-window.mp4
 coverAlt: "Audit Pro cover on a light background: the kicker vLLM, one RTX 4090, the title Audit Pro, the line Inference optimization on the firm's own GPU server for an IFRS audit LLM, three points (76 model setups of 19 open models; quantization, KV cache, speculative decoding; suffix decoding 44.0 s to 23.5 s per audit), a window with the example result on a synthetic report, and a panel with the measured result: Qwen3-14B AWQ time per audit 44.0 s to 23.5 s (−47%), $1.41 to $0.69 per 1,000 audits in GPU rental, about 245 audits an hour on one card through the live API"
-summary: "An assistant that gives auditors a first pass on a client's IFRS report with the errors and the points worth testing, each with its page, quoted evidence and IFRS reference. It runs on the firm's GPU, so no report leaves the firm, and I measured 76 setups of 19 open models on one RTX 4090 to choose the production model."
+summary: "The firm wanted a first pass on its clients' IFRS reports, and no report could leave the firm. The hard part turned out to be trusting the numbers, not reading the PDF, so I measured 76 setups of 19 open models on one RTX 4090 and ranked them by audit quality and goodput instead of raw speed. The assistant now returns each error with its page, quoted evidence and IFRS reference."
 description: "An LLM that gives auditors a first pass on IFRS reports: errors between pages, points of interest, IFRS references, on the firm's own GPU, with 76 model setups measured."
 categories:
   - ai-agents
@@ -48,9 +48,20 @@ featured: true
 order: 2
 ---
 
-## The problem
+## The ask
 
-An auditor opens a client's annual report and has to find what is wrong with it, for example a receivables figure in the notes that does not match the balance sheet, a cash-flow statement that does not end at the cash balance, or a disclosure that IFRS requires and the report leaves out. Doing this by hand is slow, and it is the same work on every report. General chat models do not help, because they invent numbers and a client's unpublished statements cannot be sent to an outside API.
+The firm wanted a first pass on its clients' IFRS annual reports, because finding the same kinds of mistakes by hand is slow and it is the same work on every report.
+
+## What I needed to find out
+
+- **What counts as a useful finding?** Something an auditor can check quickly, for example a receivables figure in the notes that does not match the balance sheet, a cash-flow statement that does not end at the cash balance, or a disclosure that IFRS requires and the report leaves out, with the page, the quote and the IFRS reference next to it.
+- **Can report data leave the firm?** No, a client's unpublished statements cannot be sent to an outside API, so everything had to run on the firm's own GPU, one card with 24 GB.
+- **Who acts on the result?** The auditor, who verifies every finding, so the tool drafts and the person decides.
+- **How fast and how cheap is good enough?** That decides the model, so I chose to measure it instead of guessing.
+
+## Finding the real problem
+
+Reading the PDF was never the hard part. Trusting the numbers was, because general chat models invent figures, so the real question became which open model gives the most trustworthy findings on one 24 GB card. The obvious yardstick, tokens per second, turned out to be the wrong one: Qwen2.5-7B was the fastest at 484 tokens per second but found only 40% of the planted errors, and the 14B models reached their peak speed only when the first token took 10 to 40 seconds. So I ranked 76 setups by audit quality and by goodput, the calls that still answer within the latency target, and that is how Qwen3-14B came out on top. It also shaped the design, since anything that can be checked with plain arithmetic is checked by code and not by the model.
 
 ## What I built
 
@@ -131,11 +142,15 @@ Speed itself varies between runs on the same host, by 1.7% in tokens per second 
 
 **An improvement loop with verifiable rewards.** The planted errors, their pages and their figures are known, so recall, numeric accuracy and grounding are rewards that code can verify, which is the idea RLVR uses for training. Here the loop improves the serving setup and not the model's weights, and a new champion replaces the old one only when it wins by at least 2 points.
 
-**Honest limits.** My production quality gates are numeric accuracy 98%, page accuracy 95%, grounding 95%, recall 85% and schema validity 99%, and no configuration meets them yet, so these are the best results so far and not a certified model. The scores come from synthetic English reports, not an accountant-reviewed golden set, and most rows are single runs.
+## Risks and trade-offs
 
-## In production
+A wrong figure in an audit is worse than a missing one, so every finding stays a draft for the auditor, the prompts forbid asserting fraud, and a finding whose quote does not match its page is dropped. I also gave up the cheaper 4-bit model: it found as many errors, but the paired test showed it 21 points worse on the figures, so production serves FP8 and pays $1.83 instead of $0.69 per 1,000 audits.
 
-The firm now serves Qwen3-14B FP8 with an FP8 KV cache, the setup with the highest quality score (70.8, recall 72%, numeric accuracy 70%), and vLLM loads it offline from a SHA-256-verified model store. The audit API speaks the OpenAI chat-completions format, so `POST /v1/chat/completions` takes the report as text or as a base64 PDF file part and returns the audit JSON, with streaming, a usage block and `GET /v1/models`. Qwen3-14B AWQ and Phi-4 FP8 sit on disk as fallbacks, a one-minute switch.
+## How it was rolled out
+
+Benchmarks ran on a rented GPU with synthetic reports only, while real client documents stay on the firm's own hardware. The API admits at most four audits at once, just left of the point where the cache fills and answers slow down, and Qwen3-14B AWQ and Phi-4 FP8 sit on disk as fallbacks, a one-minute switch.
+
+The firm now serves Qwen3-14B FP8 with an FP8 KV cache, the setup with the highest quality score (70.8, recall 72%, numeric accuracy 70%), and vLLM loads it offline from a SHA-256-verified model store. The audit API speaks the OpenAI chat-completions format, so `POST /v1/chat/completions` takes the report as text or as a base64 PDF file part and returns the audit JSON, with streaming, a usage block and `GET /v1/models`.
 
 <Video src="/videos/auditpro-api-demo.mp4" poster="/videos/auditpro-api-demo.jpg" ratio="16 / 9" title="Audit Pro API: a live call from a laptop" caption="A real call from a laptop to the public production API: the health check, the model list, a 401 without the key, a synthetic seven-page PDF sent as a base64 file part with streaming on (53.5 s, 13,763 tokens), the audit JSON and the planted errors for comparison. It caught all four planted errors, the balance-sheet one on the wrong side, and added four findings that were not planted. The wait is shortened; the key and the address appear only as variables." />
 
@@ -181,6 +196,10 @@ One container image holds vLLM, the API, the dashboard, Prometheus and Grafana f
 251 tests run without a GPU against a stand-in engine, 154 for the API and pipeline and 97 for scoring, selection and the lab. On 40 synthetic reports the deterministic checks find every error they target, and on 20 clean reports they report nothing.
 
 The API needs a key on every audit and metrics route, and request bodies and prompts are never logged. The deploy controller only accepts allow-listed, digest-pinned, signed images. Benchmarks on rented GPUs use synthetic reports only, while real client documents run on the firm's own hardware.
+
+## How success is measured
+
+A generator builds reports for invented companies with errors planted in the printed figures and keeps the exact answers, so every run is scored without an LLM judge. The early signals are grounding, schema validity and time to first token, while the results that matter to the firm are time per audit, errors found and cost per 1,000 audits. My production quality gates are numeric accuracy 98%, page accuracy 95%, grounding 95%, recall 85% and schema validity 99%, and no configuration meets them yet, so these are the best results so far and not a certified model. The scores come from synthetic English reports, not an accountant-reviewed golden set, and most rows are single runs.
 
 ## What is next
 

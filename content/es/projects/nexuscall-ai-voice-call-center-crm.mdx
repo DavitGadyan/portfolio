@@ -1,7 +1,7 @@
 ---
 title: "NexusCall: call center multicliente con agentes de voz IA y CRM"
 coverAlt: "Portada de NexusCall: el título NexusCall, AI Call Center & CRM Platform, una insignia OWASP LLM Top 10 Protected, un portátil con una llamada de IA en curso, KPI del call center y una tabla de leads, unos auriculares sobre la mesa y un escudo luminoso de AI Gateway con un candado"
-summary: "Una plataforma de call center multicliente para agencias, donde agentes de voz con IA hacen y atienden llamadas, cualifican leads y reservan citas, y la IA redacta correos que una persona aprueba antes de enviarlos. Cada llamada al modelo pasa por un gateway de IA construido frente al OWASP Top 10 para aplicaciones LLM, y hay unos 1.400 tests automáticos."
+summary: "Una agencia que gestiona llamadas y correos de muchos clientes quería que agentes de voz con IA hicieran ese trabajo sin los riesgos nuevos que traen. El punto débil era confiar en que el modelo se negara, así que cada control vive en código fuera de él, en un único gateway de IA construido frente al OWASP Top 10 para aplicaciones LLM, y unos 1.400 tests automáticos comprueban que ningún cliente llega a los datos de otro."
 description: "Call center multicliente con IA: agentes de voz que llaman, cualifican y reservan, CRM, campañas, correo IA aprobado por personas y gateway de IA frente al OWASP LLM Top 10."
 outcomes:
   - "Llamar a leads, cualificar y reservar citas: a mano → agentes de voz con IA, con traspaso en directo a una persona."
@@ -11,9 +11,20 @@ outcomes:
   - "El gasto en IA tiene un tope mensual estricto por cliente y por agente, comprobado antes de cada llamada."
 ---
 
-## El problema
+## El encargo
 
-Una agencia que gestiona llamadas y correos de muchos clientes necesita mucha gente. Los agentes de voz con IA pueden hacer buena parte de ese trabajo, pero traen riesgos nuevos: quien llama o un correo puede intentar dar órdenes al agente (inyección de prompts), un agente puede decir o enviar algo incorrecto, los datos de un cliente pueden filtrarse a otro y el coste de los modelos puede crecer sin límite. NexusCall mantiene cada riesgo bajo control con código que se ejecuta fuera del modelo, así que los controles aguantan incluso cuando el modelo hace lo que pide un atacante.
+Una agencia que gestiona llamadas y correos de muchos clientes necesita mucha gente, y los agentes de voz con IA pueden hacer buena parte de ese trabajo, llamar, cualificar leads y reservar citas, siempre que los riesgos nuevos que traen queden bajo control.
+
+## Lo que tenía que averiguar
+
+- **¿Qué puede salir mal cuando un agente de IA habla con clientes?** Quien llama o un correo puede intentar dar órdenes al agente (inyección de prompts), un agente puede decir o enviar algo incorrecto, los datos de un cliente pueden filtrarse a otro y el coste de los modelos puede crecer sin límite.
+- **¿Quién lo usa y quién decide?** Tres roles, cada uno con su interfaz web: el espacio del cliente, el administrador del cliente, que fija modelos, presupuesto y límites de datos, y el administrador de la plataforma en la agencia, que ve todos los espacios.
+- **¿Qué hay que decirle a quien llama?** Que el agente es una IA, con una petición de consentimiento de grabación cuando hace falta y una forma de hablar con una persona, mientras las campañas salientes vuelven a mirar la lista de no llamar justo antes de cada marcación.
+- **¿Qué no puede depender nunca del modelo?** Si se ejecuta una herramienta, si sale un correo y cuánto gasta un cliente, así que las tres cosas las decide el código.
+
+## Dónde estaba el problema de verdad
+
+La defensa obvia es un modelo que se niega a obedecer malas instrucciones, pero un test que espera esa negativa solo demuestra que el modelo se negó por casualidad esa vez. Por eso los tests del gateway usan un modelo simulado que obedece adrede las instrucciones inyectadas, y cada uno comprueba lo que bloqueó la plataforma. Eso marcó el diseño, porque cada control importante tenía que ser código que se ejecuta fuera del modelo, de modo que aguante incluso cuando el modelo hace lo que pide un atacante.
 
 ## El producto en uso
 
@@ -79,10 +90,16 @@ Los tests adversariales también encontraron y corrigieron tres fallos reales. E
 - **Eventos fiables.** Los servicios se comunican por RabbitMQ con el patrón outbox e inbox, así que ningún evento se pierde ni se procesa dos veces. Las peticiones de crear, enviar y reservar llevan una clave de idempotencia.
 - **Auditoría.** Las lecturas sensibles y cada acción de administración van a un registro de auditoría de solo escritura, encadenado por hashes.
 
-Entrega:
+## Riesgos y compromisos
+
+Entre la IA y el cliente hay una persona donde importa. Cada borrador de correo espera una aprobación, lo que cuesta tiempo pero garantiza que solo se envía la versión exacta aprobada, una llamada se puede pasar a una persona y un solo interruptor detiene todas las llamadas salientes de un espacio de trabajo. Esto es trabajo de ingeniería, no una certificación de cumplimiento, y las leyes de llamadas y correo necesitan revisión legal en cada país donde funcione la plataforma. Las capturas y el vídeo usan un espacio de trabajo de demostración con clientes ficticios y datos de ejemplo, y los eventos de seguridad incluyen ataques de inyección de prompts enviados al gateway de IA real durante la grabación.
+
+## Cómo se puso en marcha
 
 - Un chart de Helm con políticas de red que deniegan todo por defecto, seguridad de pods restringida, jobs de migración e inyección del agente de Vault.
 - Terraform para los complementos del clúster, pruebas de carga con k6, runbooks y una lista de verificación de cumplimiento.
 - Unos 1.400 tests automáticos: 1.085 tests de Python contra PostgreSQL, RabbitMQ y Redis reales, y 307 tests web.
 
-Las capturas y el vídeo usan un espacio de trabajo de demostración con clientes ficticios y datos de ejemplo, y los eventos de seguridad incluyen ataques de inyección de prompts enviados al gateway de IA real durante la grabación. Esto es trabajo de ingeniería, no una certificación de cumplimiento, y las leyes de llamadas y correo necesitan revisión legal en cada país donde funcione la plataforma.
+## Cómo se mide el éxito
+
+Los tests son la prueba de los controles, con tests entre clientes para leer, cambiar, exportar y buscar datos y tests adversariales contra un modelo que obedece a los atacantes, que es como aparecieron los tres fallos reales. En el día a día, el panel de cada espacio sigue llamadas, leads cualificados, citas, respuestas de IA y coste de los últimos 30 días, la analítica sigue los embudos de llamadas, correo, borradores de IA y reservas, y OpenTelemetry, Prometheus y Grafana vigilan la propia plataforma.

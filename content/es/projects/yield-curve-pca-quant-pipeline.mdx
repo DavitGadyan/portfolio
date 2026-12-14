@@ -1,7 +1,7 @@
 ---
 title: "Pipeline cuantitativo de PCA sobre la curva de tipos (Bloomberg)"
 coverAlt: "Ilustración de análisis de componentes principales con tickers bursátiles y un gráfico de sedimentación"
-summary: "Un pipeline en Python que encuentra los sectores caros y baratos de la curva de tipos. Extrae datos de Bloomberg vía xbbg, los estandariza con pandas y StandardScaler y aplica un PCA que obtiene los movimientos dominantes, cuyos residuos señalan los sectores mal valorados. Un KMeans opcional agrupa patrones similares y los gráficos de Matplotlib y Plotly apoyan la revisión."
+summary: "El cliente quería que los sectores caros y baratos de la curva de tipos se señalaran solos, porque detectarlos a ojo en muchos sectores era lento e inconsistente. Como una curva se mueve sobre todo con unos pocos factores dominantes, extraje los datos de Bloomberg vía xbbg, apliqué un PCA de scikit-learn y usé el residuo de reconstrucción de cada sector como señal, con gráficos de Matplotlib y Plotly para la revisión."
 description: "Pipeline cuantitativo en Python: curva de tipos de Bloomberg vía xbbg, PCA de scikit-learn por sectores, señales de caro/barato por residuos, KMeans opcional y gráficos Plotly."
 outcomes:
   - "De los datos de Bloomberg a las señales por sector: exportaciones manuales y hojas de cálculo → 1 programa en Python."
@@ -10,9 +10,15 @@ outcomes:
   - "Un KMeans opcional agrupa los sectores con patrones de residuos similares."
 ---
 
-## El problema
+## El encargo
 
-Una curva de tipos se mueve sobre todo a lo largo de unos pocos factores dominantes, y un sector que se aleja de lo que esos factores implican está caro o barato respecto al resto de la curva. Detectarlo a ojo en muchos sectores es lento e inconsistente, así que el cliente quería un pipeline en Python que extrajera los datos de Bloomberg, ejecutara la descomposición y señalara los sectores mal valorados sin trabajo manual.
+El cliente quería un pipeline en Python que extrajera los datos de Bloomberg, ejecutara la descomposición y señalara los sectores mal valorados sin trabajo manual, porque detectarlos a ojo en muchos sectores es lento e inconsistente.
+
+## Lo que tenía que averiguar
+
+- **¿Qué hace que un sector esté caro o barato?** Una curva de tipos se mueve sobre todo a lo largo de unos pocos factores dominantes, y un sector que se aleja de lo que esos factores implican está caro o barato respecto al resto de la curva.
+- **¿De dónde salen los datos?** Directamente de Bloomberg, sector por sector, en lugar de una cadena de exportaciones manuales y hojas de cálculo.
+- **¿Cómo comprueba el analista una señal?** En gráficos y no en tablas, para poder abrir y revisar cada señal.
 
 ## Qué construí
 
@@ -26,3 +32,7 @@ Una curva de tipos se mueve sobre todo a lo largo de unos pocos factores dominan
 ## Datos e infraestructura
 
 Los datos vienen directamente de Bloomberg a través de xbbg, y todo el flujo se ejecuta como un único programa en Python, desde descargar las curvas hasta señalar los sectores mal valorados, sin una cadena de exportaciones manuales y hojas de cálculo.
+
+## Cómo se mide el éxito
+
+Cada señal se apoya en un número, el residuo entre los tipos reales de un sector y los reconstruidos, así que se aplica la misma regla a todos los sectores en cada ejecución en lugar de un juicio a ojo, y el analista puede comprobar cualquier señal en los gráficos.
