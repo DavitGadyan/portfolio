@@ -118,4 +118,4 @@ export interface CapabilityStage { id: string; order: number; title: Localized<s
 export interface Skill { label: Localized<string>; pct: number }
 export interface ExperienceItem { role: Localized<string>; org: string; period: string; line: Localized<string> }
 export interface Testimonial { name: string; image: string; role: Localized<string>; quote: Localized<string>; translated: boolean }
-export interface FunFact { label: Localized<string>; value: number; suffix?: string; icon: string }
+export interface FunFact { label: Localized<string>; value: number; prefix?: string; suffix?: string; icon: string }

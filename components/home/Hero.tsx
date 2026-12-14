@@ -7,7 +7,7 @@ import { Typewriter } from './Typewriter';
 import slide1 from '@/assets/images/slider/teamwork-1.jpg';
 
 // Entrance delays and ping offsets per trust chip; static strings so Tailwind can see the classes.
-const chipMotion = ['[--d:250ms] [--i:0]', '[--d:350ms] [--i:1]', '[--d:450ms] [--i:2]', '[--d:550ms] [--i:3]'];
+const chipMotion = ['[--d:250ms] [--i:0]', '[--d:350ms] [--i:1]', '[--d:450ms] [--i:2]', '[--d:550ms] [--i:3]', '[--d:650ms] [--i:4]'];
 
 export function Hero({ locale }: { locale: Locale }) {
   const m = getMessages(locale);

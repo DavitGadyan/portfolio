@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 
-export function CountUp({ value, suffix = '', locale, duration = 1600 }: { value: number; suffix?: string; locale: string; duration?: number }) {
+export function CountUp({ value, prefix = '', suffix = '', locale, duration = 1600 }: { value: number; prefix?: string; suffix?: string; locale: string; duration?: number }) {
   const [n, setN] = useState(value); // SSR and no-JS show the final value
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -24,5 +24,5 @@ export function CountUp({ value, suffix = '', locale, duration = 1600 }: { value
     io.observe(el);
     return () => { io.disconnect(); cancelAnimationFrame(raf); };
   }, [value, duration]);
-  return <span ref={ref}>{new Intl.NumberFormat(locale).format(n)}{suffix}</span>;
+  return <span ref={ref}>{prefix}{new Intl.NumberFormat(locale).format(n)}{suffix}</span>;
 }
