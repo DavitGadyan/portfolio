@@ -1,30 +1,22 @@
 ---
 title: "Resolución de entidades y deduplicación de registros"
 coverAlt: "Render 3D de stock de una lupa que destaca una figura roja entre figuras grises"
-summary: "Trabajo de resolución de entidades para Dave Imrem para encontrar y eliminar registros duplicados que se refieren al mismo cliente real, entre conjuntos de datos y dentro de ellos. Evalué el toolkit JedAI, lo descarté por su tiempo de cómputo y entrené la librería Python dedupe, basada en machine learning, con un conjunto etiquetado; el análisis de la salida confirmó que detectaba los duplicados con calidad suficiente para adoptarla como solución."
+summary: "Resolución de entidades para Dave Imrem, para eliminar registros duplicados del mismo cliente real, entre conjuntos de datos y dentro de ellos. Evalué el toolkit JedAI y lo descarté por su tiempo de cómputo, y después entrené dedupe, una librería Python de machine learning, con un conjunto etiquetado. El análisis de la salida confirmó que detectaba bien los duplicados."
 description: "Resolución de entidades y deduplicación de registros en Python: JedAI evaluado y descartado por coste de cómputo; librería dedupe basada en ML entrenada con un conjunto etiquetado."
 outcomes:
-  - "Los registros duplicados que se refieren al mismo cliente se emparejan y se eliminan, así que cada análisis posterior cuenta a cada cliente una sola vez."
-  - "JedAI se descartó porque su tiempo de cómputo era demasiado alto para los datos del cliente, y dedupe emparejó los duplicados con un coste de cómputo que JedAI no podía alcanzar."
-  - "dedupe aprendió qué registros coinciden a partir de un conjunto etiquetado de pares reales coincidentes y no coincidentes, y el análisis de la salida confirmó que encontraba los duplicados correctos antes de adoptarlo."
-metrics:
-  - label: "Veces que se cuenta a cada cliente"
-    value: "Una"
-  - label: "Coste de cómputo frente a JedAI"
-    value: "Menor"
+  - "Cada cliente se cuenta 1 vez en todos los análisis posteriores. Los duplicados se emparejan y se eliminan."
+  - "2 herramientas evaluadas, JedAI y dedupe. JedAI se descartó porque su tiempo de cómputo era demasiado alto."
+  - "dedupe emparejó los duplicados con precisión y con un coste de cómputo que JedAI no alcanzaba. Se adoptó como solución."
+  - "El modelo aprendió de un conjunto etiquetado de pares reales coincidentes y no coincidentes, no de reglas escritas a mano."
 ---
 
 ## El problema
 
-Las empresas registran al mismo cliente más de una vez: una grafía ligeramente distinta, un correo nuevo, un segundo formulario enviado, y la misma persona se convierte en tres filas. La resolución de entidades consiste en determinar qué registros se refieren a la misma entidad del mundo real, entre conjuntos de datos y dentro de ellos, para poder eliminar los duplicados antes de cualquier análisis. Donde más importa es en grandes conjuntos de datos del sector público y federal en salud, transporte, finanzas y cuerpos de seguridad, pero la necesidad del cliente era la versión empresarial de siempre: datos de clientes limpios.
+Las empresas registran al mismo cliente más de una vez, porque una grafía distinta, un correo nuevo o un segundo formulario convierten a una persona en tres filas. La resolución de entidades determina qué registros se refieren a la misma entidad real, entre conjuntos de datos y dentro de ellos, para poder eliminar los duplicados antes de cualquier análisis. Donde más importa es en grandes conjuntos de datos del sector público y federal en salud, transporte, finanzas y cuerpos de seguridad, pero la necesidad del cliente era la versión empresarial de siempre, que es tener datos de clientes limpios.
 
 ## Qué construí
 
 - Una evaluación de JedAI, el toolkit open source de resolución de entidades, que descarté porque su tiempo de cómputo era demasiado alto para los datos del cliente.
 - Un pipeline de deduplicación sobre [dedupe](https://github.com/dedupeio/dedupe), una librería Python open source que usa machine learning para aprender qué registros coinciden.
-- Un conjunto de entrenamiento etiquetado para el ciclo de aprendizaje activo de la librería, de modo que el modelo aprendiera de ejemplos reales de pares coincidentes y no coincidentes en lugar de reglas escritas a mano.
-- Un análisis de la salida del modelo para confirmar que encontraba los duplicados correctos antes de recomendarlo.
-
-## Resultado
-
-El enfoque basado en dedupe hizo un buen trabajo con los datos del cliente: el análisis de la salida mostró que emparejaba los registros duplicados con precisión y con un coste de cómputo que JedAI no podía alcanzar, y se adoptó como una de las soluciones al problema. Unos registros limpios y sin duplicados hacen que cada análisis posterior cuente a cada cliente una sola vez.
+- Un conjunto de entrenamiento etiquetado para el ciclo de aprendizaje activo de la librería, de modo que el modelo aprendió de pares reales coincidentes y no coincidentes, y no de reglas escritas a mano.
+- Un análisis de la salida del modelo, para confirmar que encontraba los duplicados correctos antes de recomendarlo.

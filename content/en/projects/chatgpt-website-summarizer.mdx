@@ -5,7 +5,7 @@ lastmod: 2026-10-29
 client: Blake Schindler
 cover: /images/portfolio/chatgpt.jpg
 coverAlt: "Hands typing on a laptop with a glowing Chat GPT head-and-gears graphic"
-summary: "Web application that takes a URL, scrapes the page and sends the content to ChatGPT to summarise it and extract the key details the client specified, returned as a clean table that downloads as an Excel file. Built in Python Dash with the ChatGPT API for a private client as a URL-in, structured-summary-out tool."
+summary: "A web application that takes a URL, scrapes the page and sends the content to ChatGPT, which summarises it and extracts the key details the client specified. The result comes back as a clean table that downloads as an Excel file. I built it in Python Dash with the ChatGPT API for a private client."
 description: "Python Dash web app that scrapes a URL, summarises it with the ChatGPT API, extracts client-specified fields and exports the result as a downloadable Excel table."
 categories:
   - ai-agents
@@ -24,29 +24,20 @@ stack:
   security: []
 links: {}
 outcomes:
-  - "Manual reading and copying replaced by one small web app: paste a URL and get the summary and key details back."
-  - "ChatGPT extracts the key details the client specified, so the output follows those fields rather than a generic summary."
-  - "Results land in a clean table that downloads as Excel, ready to open in a spreadsheet."
-metrics:
-  - label: "Reading and copying page details"
-    before: "manual"
-    value: "automated"
-  - label: "Input to get an Excel table"
-    value: "1 URL"
+  - "Reading and copying page details: manual → automated."
+  - "Input: 1 URL. Output: a summary and the key details in a table that downloads as Excel."
+  - "ChatGPT extracts the key details the client specified, not a generic summary."
+  - "1 small web app replaced the manual work. Paste a link and it scrapes, summarises and fills the table."
 featured: false
 ---
 
 ## The problem
 
-The client needed to turn web pages into structured information quickly: paste a URL, get back a summary and a fixed set of key details the client cared about, in a format that opens in a spreadsheet. Reading each page and copying the details by hand did not scale, and a generic summariser would not return the specific fields the client wanted.
+The client needed to turn web pages into structured information quickly, which meant pasting a URL and getting back a summary and a fixed set of key details in a format that opens in a spreadsheet. Reading each page and copying the details by hand did not scale, and a generic summariser would not return the specific fields the client wanted.
 
 ## What I built
 
 - A Python Dash web application with a single input field for the URL.
 - A scraping step that fetches the page and pulls out its content.
-- An integration with the ChatGPT API that summarises the scraped content and extracts the key details the client specified, so the output follows those fields rather than a free-form summary.
+- An integration with the ChatGPT API that summarises the scraped content and extracts the key details the client specified, so the output follows those fields and is not a free-form summary.
 - A clean results table in the app, downloadable as an Excel file.
-
-## Outcome
-
-A URL-in, structured-summary-out tool: the client pastes a link, the app scrapes it, ChatGPT summarises it against the agreed list of key details, and the result lands in a table that can be downloaded as Excel. One small web app replaced manual reading and copying.

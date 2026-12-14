@@ -1,40 +1,26 @@
 ---
 title: "Generación de texto multilingüe: fine-tuning de Mistral 7B y API"
 coverAlt: "Logotipo de Mistral AI junto a un gran número siete pixelado en naranja sobre blanco"
-summary: "Fine-tuning de Mistral 7B, modelo de código abierto, con HuggingFace y LangChain para que un cliente de contenidos pudiera parafrasear material multilingüe que los modelos alojados rechazan, servido después como API REST con FastAPI en GPUs alquiladas en Paperspace, DigitalOcean, Kaggle y GCP. Los resultados del primer contrato dieron lugar a dos contratos más de servicio y despliegue."
+summary: "Ajusté con fine-tuning Mistral 7B, modelo de código abierto, con HuggingFace y LangChain para un cliente de contenidos, de modo que parafrasea material multilingüe que los modelos alojados rechazan. Después lo serví como API REST con FastAPI en GPUs alquiladas en Paperspace, DigitalOcean, Kaggle y GCP, y los resultados del primer contrato dieron lugar a dos contratos más de servicio y despliegue."
 description: "Mistral 7B ajustado con HuggingFace y LangChain para parafraseo multilingüe, servido como API REST con FastAPI en GPUs alquiladas (Paperspace, DigitalOcean, Kaggle, GCP)."
 outcomes:
-  - "El material que rechazaban los asistentes alojados como ChatGPT lo parafrasea ahora un Mistral 7B ajustado que es propiedad del cliente."
-  - "El modelo se sirve como API REST con FastAPI, así que los sistemas del cliente lo llaman como a cualquier otro servicio y automatizan el parafraseo multilingüe a volumen."
-  - "Desplegado en GPUs alquiladas de Paperspace, DigitalOcean, Kaggle y GCP, de modo que el cliente paga por tiempo de GPU en lugar de tener hardware propio."
-  - "Los resultados del primer contrato ampliaron el encargo de 1 a 3 contratos, llevando el modelo de experimento a API desplegada."
-metrics:
-  - label: "Material restringido parafraseado"
-    before: "rechazado"
-    value: "aceptado"
-  - label: "Quién controla el modelo"
-    before: "terceros"
-    value: "el cliente"
-  - label: "Contratos por resultados"
-    before: "1"
-    value: "3"
+  - "Contratos ganados por resultados: 1 → 3. El modelo pasó de experimento a API desplegada."
+  - "El material que rechazaban asistentes alojados como ChatGPT lo parafrasea ahora un Mistral 7B ajustado, propiedad del cliente."
+  - "Corre en GPUs alquiladas de 4 proveedores: Paperspace, DigitalOcean, Kaggle y GCP. El cliente paga tiempo de GPU, no hardware."
+  - "Servido como API REST con FastAPI, así que los sistemas del cliente automatizan el parafraseo multilingüe a volumen."
 ---
 
 ## El problema
 
-El cliente necesitaba parafrasear contenido concreto para recursos concretos, en más de un idioma y con un volumen que solo la automatización hacía viable. Los asistentes alojados como ChatGPT rechazaban parte del material por sus restricciones de contenido, así que el trabajo no podía enviarse sin más a una API de terceros. Hacía falta un modelo controlado por el cliente: ajustado para la tarea de parafraseo y servido desde la infraestructura que él eligiera.
+El cliente necesitaba parafrasear contenido concreto para recursos concretos en más de un idioma, con un volumen que solo era viable con automatización. Los asistentes alojados como ChatGPT rechazaban parte del material por sus restricciones de contenido, y por eso el trabajo no podía enviarse a una API de terceros. Hacía falta un modelo controlado por el cliente, ajustado para el parafraseo y servido desde la infraestructura que él eligiera.
 
 ## Qué construí
 
-- Un Mistral 7B, el modelo de código abierto, ajustado con fine-tuning usando HuggingFace y orquestado con LangChain, especializado en el parafraseo multilingüe del cliente.
-- Una API REST con FastAPI que envuelve el modelo para que los sistemas del cliente lo llamen como a cualquier otro servicio.
-- Despliegue en máquinas GPU alquiladas de Paperspace, DigitalOcean, Kaggle y VMs con GPU de GCP, de modo que el cliente paga por tiempo de GPU en lugar de tener hardware propio.
+- Un Mistral 7B, el modelo de código abierto, ajustado con fine-tuning y especializado en el parafraseo multilingüe del cliente, entrenado con HuggingFace y orquestado con LangChain.
+- Una API REST con FastAPI alrededor del modelo, para que los sistemas del cliente lo llamen como a cualquier otro servicio.
+- Despliegue en máquinas GPU alquiladas de Paperspace, DigitalOcean, Kaggle y VMs con GPU de GCP, de modo que el cliente paga por tiempo de GPU y no tiene hardware propio.
 - Python de principio a fin, desde los scripts de entrenamiento hasta el código de servicio.
 
 ## Cómo se entregó
 
-El trabajo se repartió en tres contratos. El primero cubrió el fine-tuning de Mistral 7B y la evaluación de su salida; una vez que los resultados se confirmaron, dos contratos más cubrieron la construcción de la API REST y su despliegue en infraestructura GPU alquilada. Fui el único ingeniero en los tres.
-
-## Resultado
-
-Un Mistral 7B propiedad del cliente que parafrasea contenido multilingüe que los modelos alojados no aceptan, expuesto como servicio FastAPI en GPUs alquiladas. Los resultados del primer contrato de fine-tuning fueron lo bastante sólidos como para que el encargo se ampliara a dos más, llevando el modelo de experimento a API desplegada.
+El trabajo se repartió en tres contratos. El primero cubrió el fine-tuning de Mistral 7B y la evaluación de su salida y, cuando los resultados se confirmaron, dos contratos más cubrieron la construcción de la API REST y su despliegue en infraestructura GPU alquilada. Fui el único ingeniero en los tres.

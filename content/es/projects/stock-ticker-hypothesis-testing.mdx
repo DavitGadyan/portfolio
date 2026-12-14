@@ -1,31 +1,22 @@
 ---
 title: "Contraste de hipótesis sobre tickers bursátiles"
 coverAlt: "Gráfico bursátil con líneas de precios, velas y columnas de cifras en azul y naranja"
-summary: "Contraste estadístico de la hipótesis de un cliente de que los cambios de precio en tickers bursátiles con nombres parecidos se influyen entre sí. Reuní los datos de mercado, formulé la idea como una hipótesis contrastable y ejecuté el análisis de series temporales en Python. El resultado confirmó una relación medible; los detalles exactos son confidenciales a petición del cliente."
+summary: "Contraste estadístico de la hipótesis de un cliente de que los cambios de precio en tickers bursátiles con nombres parecidos se influyen entre sí. Reuní los datos de mercado, formulé la idea como hipótesis contrastable e hice el análisis de series temporales en Python, y el resultado confirmó una relación medible. Los detalles exactos son confidenciales a petición del cliente."
 description: "Contraste de hipótesis y análisis de series temporales en Python sobre datos de mercado, confirmando una relación de precios medible entre tickers con nombres parecidos."
 outcomes:
-  - "El cliente quería saber si su intuición era real antes de construir nada encima, y el análisis confirmó una relación medible entre los cambios de precio de tickers con nombres parecidos."
-  - "La idea se formuló como hipótesis contrastable, así que la respuesta es un resultado estadístico con un informe del método y la evidencia, no una impresión sacada de un gráfico."
-  - "Esa evidencia es lo que el cliente necesitaba para decidir si merecía la pena seguir explorando la idea; la idea, los tickers y el método exacto son confidenciales."
-metrics:
-  - label: "Hipótesis del cliente"
-    value: "Confirmada"
-  - label: "Base de la decisión"
-    before: "Impresión"
-    value: "Contraste"
+  - "Hipótesis del cliente confirmada. Los cambios de precio de tickers con nombres parecidos muestran una relación medible."
+  - "Base de la decisión: una impresión sacada de un gráfico → un contraste estadístico formal."
+  - "El cliente recibió un informe con el método y la evidencia, suficiente para decidir si seguir con la idea."
+  - "La idea, los tickers y el método exacto son confidenciales a petición del cliente."
 ---
 
 ## El problema
 
-El cliente tenía una intuición sobre el mercado bursátil: que los tickers con nombres parecidos se mueven juntos y que un cambio de precio en uno se refleja en los demás. Quería saber si el efecto era real antes de construir nada encima. Como la idea era suya, la formulación exacta y los tickers implicados son confidenciales; lo que puedo describir es la forma del trabajo.
+El cliente tenía una intuición sobre el mercado bursátil, la de que los tickers con nombres parecidos se mueven juntos y un cambio de precio en uno se refleja en los demás. Quería saber si el efecto era real antes de construir nada encima. La idea era suya, así que la formulación exacta y los tickers son confidenciales, y lo que puedo describir es la forma del trabajo.
 
 ## Qué construí
 
-- Un conjunto de datos limpio con precios de mercado para los grupos de tickers con nombres parecidos que interesaban al cliente.
+- Un conjunto de datos limpio con precios de mercado de los grupos de tickers con nombres parecidos que interesaban al cliente.
 - Una formulación de la idea del cliente como hipótesis contrastable, para que la respuesta fuera un resultado estadístico y no una impresión sacada de un gráfico.
 - Un análisis de series temporales en Python de cómo los cambios de precio de un ticker se relacionan con los de sus homólogos de nombre parecido.
 - Un breve informe con el método y la evidencia que respalda el resultado.
-
-## Resultado
-
-El análisis mostró que existe efectivamente una relación medible entre los cambios de precio de tickers con nombres parecidos. El cliente recibió la evidencia estadística que respalda esa conclusión, que era lo que necesitaba para decidir si merecía la pena seguir explorando la idea.

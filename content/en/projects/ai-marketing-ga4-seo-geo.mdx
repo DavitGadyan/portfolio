@@ -4,7 +4,7 @@ date: 2026-08-29
 lastmod: 2026-10-29
 cover: /images/portfolio/ai-marketing-card.png
 coverAlt: "Dark word cloud around AI Marketing with SEO, GEO, AEO, GA4, ROI and ROAS"
-summary: "Conversion measurement rebuilt for a B2B site so every enquiry is counted and traced to the click that paid for it: GA4 and GTM events, Google Ads click-ID capture, FastAPI audit crawler with PostgreSQL and Playwright, plus technical SEO and schema.org. Enquiry routes measured 0/3 to 3/3, page weight 11.58 MB to 1.21 MB, indexable pages 1 to 116."
+summary: "I rebuilt conversion tracking for a B2B site so that every enquiry is counted and traced to the click that paid for it, using GA4, GTM, Google Ads click IDs, a FastAPI audit crawler and technical SEO. Measured contact routes went from 0/3 to 3/3, page weight from 11.58 MB to 1.21 MB and indexable pages from 1 to 116."
 description: "Conversion tracking and technical SEO rebuild: GA4, GTM, Google Ads click-ID attribution, FastAPI audit crawler on PostgreSQL, Playwright checks, schema.org for AI answer engines."
 categories:
   - ai-marketing
@@ -33,50 +33,38 @@ links:
     - https://www.loom.com/share/9e18da56b3af46d59dd7f7a2e699931b
     - https://youtu.be/OSeQ7ZA5nlU
 outcomes:
-  - "Every contact route is now counted: from 0 of 3 routes measured to 3 of 3 (off-site form, scroll buttons, DM links), verified in DebugView and with Playwright checks."
-  - "Google Ads click IDs (gclid, gbraid, wbraid) are captured and conversions imported to Google Ads, Meta and LinkedIn, so each enquiry traces to the exact paid click and spend is judged on enquiries, not clicks."
-  - "Page weight cut from 11.58 MB to 1.21 MB, with one image taken from 6.67 MB to 102 KB, so the site stops paying for visitors who leave before it loads."
-  - "Indexable pages up from 1 to 116, with the meta description, headings and schema.org rewritten so search and AI answer engines can quote the site."
-metrics:
-  - label: "Contact routes measured"
-    before: "0 of 3"
-    value: "3 of 3"
-  - label: "Page weight"
-    before: "11.58 MB"
-    value: "1.21 MB"
-  - label: "Indexable pages"
-    before: "1"
-    value: "116"
-  - label: "Weight of one oversized image"
-    before: "6.67 MB"
-    value: "102 KB"
+  - "Contact routes measured: 0 of 3 → 3 of 3."
+  - "Page weight: 11.58 MB → 1.21 MB. One image went from 6.67 MB to 102 KB."
+  - "Indexable pages: 1 → 116."
+  - "Each enquiry now traces to the exact paid click. Conversions are imported to Google Ads, Meta and LinkedIn."
 featured: true
 order: 28
 ---
 
 ## The problem
 
-Most businesses can see how many people visit their website. Very few can say how many tried to get in touch, and almost none can say which ad, post or search brought the ones who did. On this B2B site analytics was installed and reporting happily, but every real contact route bypassed it: a form posting to an external handler, buttons that only scrolled the page, and links out to LinkedIn and WhatsApp. None produces a page view, so none was recorded. The business knew its traffic and could not answer the only question that matters: did any of this bring us customers?
+Most businesses know how many people visit their website, but few know how many of them tried to get in touch or which ad brought them. On this B2B site analytics was installed, yet every real contact route bypassed it, because the form posted to an external handler, the buttons only scrolled the page and the links went out to LinkedIn and WhatsApp. None of these creates a page view, so none was recorded, and the business could not tell whether its traffic brought customers.
 
 ## What I built
 
-- GA4 and Google Tag Manager events and key events for every contact route (off-site form, scroll buttons, DM links), verified in DebugView.
-- Google Ads click-ID capture (gclid, gbraid, wbraid) and conversion import to Google Ads, Meta and LinkedIn, so paid spend is judged on enquiries, not clicks.
-- A Python and FastAPI crawler and audit engine behind the findings, with PostgreSQL holding measurement facts, provenance and history.
-- Playwright checks that confirm every event actually fires.
-- Page-weight cuts (one image from 6.67 MB to 102 KB) and Core Web Vitals work, so the site stops paying for visitors who leave before it loads.
-- Technical SEO: an indexable site structure, a meta description written for an actual buyer instead of the site builder's placeholder, corrected headings and schema.org JSON-LD (Person, Organization, Product, FAQPage) so the site can be quoted by AI answer engines, not just linked.
+- GA4 and Google Tag Manager events and key events for every contact route, meaning the off-site form, the scroll buttons and the DM links, all verified in DebugView.
+- Google Ads click-ID capture (gclid, gbraid, wbraid) and conversion import to Google Ads, Meta and LinkedIn, so that paid spend is judged on enquiries and not on clicks.
+- A Python and FastAPI crawler and audit engine that produces the findings, with PostgreSQL holding the measurement facts, their provenance and the history.
+- Playwright checks that confirm every event fires.
+- Page-weight cuts and Core Web Vitals work, where one image went from 6.67 MB to 102 KB, so fewer visitors leave before the page loads.
+- Technical SEO, with an indexable site structure, corrected headings and a meta description written for a real buyer in place of the site builder's placeholder.
+- schema.org JSON-LD (Person, Organization, Product, FAQPage), so AI answer engines can quote the site and not only link to it.
 
 ## Results, measured
 
-- Enquiries measured: 0 of 3 contact routes before, 3 of 3 after.
-- Page weight: 11.58 MB to 1.21 MB.
-- Indexable pages: 1 to 116.
-- Google ad click ID captured, so an enquiry traces to the exact paid click.
+- Enquiries are now measured on 3 of 3 contact routes, up from 0.
+- Page weight fell from 11.58 MB to 1.21 MB.
+- Indexable pages grew from 1 to 116.
+- The Google ad click ID is captured, so an enquiry traces to the exact paid click.
 
-## Outcome
+The ad platforms now have real enquiries to optimise toward, and the owner gets a straight answer on what the spend returned.
 
-The site now counts every enquiry and ties it to the click that produced it, which gives the ad platforms something real to optimise toward and the owner a straight answer on what the spend returned. My method on every engagement: audit first, with a plain-language report you can verify yourself; then fix where money is being lost; then automate the marketing flow with AI, with a human approving each final decision.
+I work the same way on every engagement. I start with an audit and a plain-language report you can verify yourself, then I fix where money is being lost, and after that I automate the marketing flow with AI, with a human approving each final decision.
 
 ## Video
 

@@ -5,7 +5,7 @@ lastmod: 2026-12-08
 cover: /images/portfolio/duplexai-cover.jpg
 coverVideo: /videos/covers/duplexai-window.mp4
 coverAlt: "DuplexAI cover, a generated photo of a laptop, a white desk microphone and white headphones on a light oak desk in a bright office; the laptop shows the real DuplexAI analyst workspace with revenue cards, a revenue-by-segment chart, the quarterly detail table and the live voice session panel. Text: Voice AI, self-hosted. DuplexAI. A private voice agent that keeps talking while it researches. First reply in 0.65 s. 3 reports compared: 11 to 17 s. One 16 GB GPU, no cloud AI"
-summary: "A company wants a voice assistant that can read its internal reports, but it cannot send speech or documents to a hosted AI service. DuplexAI is a self-hosted voice and agent platform that runs on one 16 GB GPU. A fast Voice Agent holds the conversation. When a request needs documents or several steps, it hands the work to a separate Reasoning Agent, keeps talking, and speaks the result with its sources when it arrives. It asks for approval before it acts, for example before it schedules a review, and it can move around the application by voice. Speech recognition, two language models, retrieval and speech synthesis are open-weight models on the company's own hardware, and no external AI service is called. On an RTX 4090 Laptop GPU the first spoken reply starts 0.65 s after the user stops talking, and a comparison of three quarterly reports comes back in 11 to 17 s with 4 cited sources."
+summary: "DuplexAI is a self-hosted voice agent that runs on one 16 GB GPU, where a fast Voice Agent keeps talking while a separate Reasoning Agent reads the company's reports. The first spoken reply starts in 0.65 s and comparing three quarterly reports takes 11 to 17 s with 4 cited sources, without calling any external AI service."
 description: "Self-hosted real-time voice agent on one 16 GB GPU: faster-whisper, Qwen3.5 on llama.cpp, Kokoro TTS, LangGraph reasoning agent over NATS, BGE-M3 RAG, FastAPI, Next.js."
 categories:
   - ai-agents
@@ -41,28 +41,18 @@ stack:
     - Session-scoped tokens and tenant-scoped queries
 links: {}
 outcomes:
-  - "The conversation does not stop while research runs: a fast Voice Agent answers and a separate Reasoning Agent works in the background, so a three-report comparison that took 3 to 4 minutes on the first CPU-only build comes back in 11 to 17 s on the GPU while the user keeps talking."
-  - "A reply starts in under a second: the first spoken audio starts 0.65 s after the end of the user's speech in the recorded session and 0.86 s in the automated end-to-end test, against a target of 1.5 s."
-  - "No external AI service is called: speech recognition, both language models, retrieval and speech synthesis run on one RTX 4090 Laptop GPU with 16 GB, the model containers have no route to the internet, and 31 of 31 network-isolation checks pass."
-  - "Answers can be checked and actions need a person: each research result lists the report passages it used, and a tool with a side effect, such as scheduling a review, waits for an Approve click."
-  - "The voice agent picks the right action: 14 of 14 human-labelled requests were routed correctly between answer, research, navigate, update a task, cancel a task and clarify."
-metrics:
-  - label: "Three-report analysis, CPU build to GPU"
-    before: "3 to 4 min"
-    value: "11 to 17 s"
-  - label: "End of speech to first spoken reply"
-    value: "0.65 s"
-  - label: "Voice requests routed to the right action"
-    value: "14 / 14"
-  - label: "External AI services called"
-    value: "0"
+  - "Three-report comparison: 3 to 4 min on the first CPU-only build → 11 to 17 s on one GPU, while the user keeps talking."
+  - "First spoken reply 0.65 s after the user stops talking. The target was 1.5 s."
+  - "0 external AI services called. 31 of 31 network-isolation checks pass."
+  - "14 of 14 human-labelled voice requests routed to the right action."
+  - "Each research answer lists the report passages it used. An action with a side effect waits for an Approve click."
 featured: true
 order: 18
 ---
 
 ## The problem
 
-A voice assistant feels natural only when it answers in about a second, and it is useful only when it can work with company data. Hosted voice APIs give the speed, but then speech, transcripts and documents leave the company. And when one model does both the talking and the research, the conversation freezes while it reads. A company that must keep inference on its own hardware needs both things at once: a reply in under a second, and deep work that does not block the conversation.
+A voice assistant feels natural only when it answers in about a second, and it is useful only when it can read company data. Hosted voice APIs are fast, but they take speech, transcripts and documents out of the company, and when one model does both the talking and the research, the conversation freezes while it reads. A company that keeps inference on its own hardware needs both things at once, a reply in under a second and deep work that runs in the background.
 
 ## The product in use
 
@@ -70,31 +60,38 @@ A voice assistant feels natural only when it answers in about a second, and it i
 
 ## What I built
 
-**Two agents with different jobs.** The Voice Agent owns the audio channel: Silero VAD finds the speech, a turn detector decides when the user has finished, faster-whisper transcribes, a Qwen3.5 4B model decides what to do and Kokoro speaks. One streaming model call per turn returns grammar-constrained JSON with the route first and the words to say second, so speech starts sentence by sentence while the rest is still being generated. The Reasoning Agent is a separate worker: a LangGraph workflow (plan, retrieve, tools, synthesize) on a Qwen3.5 9B model.
+**Two agents with different jobs.** The Voice Agent owns the audio channel, where Silero VAD and a turn detector find the user's speech, faster-whisper transcribes it, a Qwen3.5 4B model decides what to do and Kokoro speaks. One streaming call per turn returns grammar-constrained JSON with the route first and the words second, so speech starts while the rest is still being generated. The Reasoning Agent is a separate worker, a LangGraph workflow that runs on a Qwen3.5 9B model.
 
 ![DuplexAI analyst workspace for the demo company Halden Systems, FY2026 Q1 to Q3: revenue cards ($9.70M total in Q3, Enterprise $5.14M, Mid-market $3.19M, SMB $1.37M), a quarterly revenue chart by segment, the Q3 segment table with renewal rates, the quarterly detail table, and on the right the live voice session in hybrid mode with the Voice agent and Reasoning agent cards, the conversation and the event log](/images/portfolio/duplexai-workspace.jpg)
 
-**Slow work never blocks the conversation.** The Voice Agent hands a task to the Reasoning Agent over NATS JetStream and never waits for it. Each task carries a version, a deadline and an idempotency key. The user can refine it ("focus on enterprise revenue only") or cancel it while it runs. A refinement raises the task version, and a late result from the old version is dropped, so a stale answer is never spoken.
+**Slow work never blocks the conversation.** The Voice Agent hands a task to the Reasoning Agent over NATS JetStream and never waits for it, so the user can refine the task ("focus on enterprise revenue only") or cancel it while it runs. Tasks are versioned, which means a late result from an old version is dropped and a stale answer is never spoken.
 
-**Turn-taking is code, not a model decision.** Endpointing, interruption, the task lifecycle and permission checks are deterministic. When the user talks over the agent, the current response is invalidated first, so no further audio frame is sent, speech synthesis is cancelled, and the turn is stored with only the text the user actually heard. Interruption is verified in the automated end-to-end test over the WebSocket.
+**Turn-taking is code, not a model decision.** Endpointing, interruption, the task lifecycle and permission checks are deterministic. When the user talks over the agent, the audio stops at once, speech synthesis is cancelled and the turn is stored with only the text the user heard, which the automated end-to-end test verifies over the WebSocket.
 
-**Answers with their sources.** Retrieval is local: BGE-M3 embeddings in pgvector and a reranker. The result is validated against a schema, citations can only point to passages that were actually retrieved, and retrieved text is treated as untrusted input.
+**Answers with their sources.** Retrieval is local, with BGE-M3 embeddings in pgvector and a reranker. A citation can only point to a passage that was retrieved, and the retrieved text itself is treated as untrusted input.
 
 ![DuplexAI conversation page after the research task: the user asked to compare the last three quarterly reports, the Voice Agent answered "I'll compare the reports and explain the decline" 1.5 s later, and the reasoning agent's spoken summary followed; below, the result card says revenue declined from $10.86 million in Q1 to $9.70 million in Q3, driven by a $1.28 million drop in Enterprise; on the right, the event log and two background tasks marked Done, the comparison in 16.1 s and the scheduled review in 11.5 s](/images/portfolio/duplexai-conversation.jpg)
 
-**The agent drives the application, with approval.** The agent and the web app exchange typed events both ways over one WebSocket: the agent can open a page, and the page tells the agent what the user is looking at. An action is a registered name plus a payload that validates against a schema, and no action evaluates code. A tool with a side effect waits for the user, and every step is audited.
+**The agent drives the application, with approval.** The agent and the web app exchange typed events over one WebSocket, so the agent can open a page and the page can tell the agent what the user is looking at. Actions are registered names with schema-checked payloads and none of them evaluates code, while a tool with a side effect waits for the user and every step is audited.
 
 ![Approval dialog over the workspace: Allow calendar.schedule_review? The assistant needs your approval before it runs this step. Title Revenue Review, when Friday at 10, attendees finance leads, notes Quarterly revenue analysis. Runs only if you approve, or say yes or no. Buttons Decline and Approve](/images/portfolio/duplexai-approval.jpg)
 
-**Local only, and checked.** Four independent controls keep inference inside the deployment. Start-up validation refuses an external endpoint or a hosted adapter. No hosted adapter exists in the code. The model servers sit on a Docker network with no outbound route. Model weights are pinned by revision and SHA-256, mounted read-only, and nothing downloads at start-up. A verification command checks all four, including an outbound connection attempt from inside each running model container: 31 of 31 checks pass.
+**Local only, and checked.** Four independent controls keep inference inside the deployment:
 
-**Sized for one 16 GB GPU.** The reasoning model takes 6.3 GB of VRAM, the voice model 3.6 GB and speech recognition 2.3 GB. Speech synthesis, embeddings and the reranker run on the CPU. The peak during the test suites is 14.5 GB of 16 GB.
+- Start-up validation refuses an external endpoint or a hosted adapter.
+- No hosted adapter exists in the code.
+- The model servers sit on a Docker network with no outbound route.
+- Model weights are pinned by revision and SHA-256 and mounted read-only, so nothing downloads at start-up.
 
-**A console and SDKs.** The web app is an example analyst workspace the agent can drive, plus pages for sessions, tasks, models, tools and evaluations. Integrators get a browser voice SDK, React hooks and a Python client.
+A verification command checks all four and also tries an outbound connection from inside each running model container, and 31 of 31 checks pass.
+
+**Sized for one 16 GB GPU.** The reasoning model takes 6.3 GB of VRAM, the voice model 3.6 GB and speech recognition 2.3 GB, while speech synthesis, embeddings and the reranker run on the CPU. The peak during the test suites is 14.5 GB of 16 GB.
+
+**A console and SDKs.** The web app is an example analyst workspace the agent can drive, with pages for sessions, tasks, models, tools and evaluations, and integrators get a browser voice SDK, React hooks and a Python client.
 
 ## Results
 
-Measured on 8 December 2026 on an RTX 4090 Laptop GPU (16 GB of VRAM) with the project's own benchmark, end-to-end and evaluation suites. The user's speech is synthetic in every run.
+These figures were measured on 8 December 2026 on an RTX 4090 Laptop GPU (16 GB of VRAM) with the project's own benchmark, end-to-end and evaluation suites, and the user's speech is synthetic in every run.
 
 | Step | Median | p95 |
 |---|---|---|
@@ -122,8 +119,17 @@ Measured on 8 December 2026 on an RTX 4090 Laptop GPU (16 GB of VRAM) with the p
 
 ## The trade-off I chose
 
-Two small models instead of one large one. A single larger model would reason better, but it could not answer in under a second while it reads three reports, and it would leave no room in 16 GB for speech recognition. So a 4B model decides and speaks, and a 9B model works in the background. The cost is that the 9B model makes mistakes a larger one would not. The one failed evaluation check is an example: a follow-up task completed, but its answer came back without a citation. This is why every result shows its sources.
+I chose two small models instead of one large one. A larger model would reason better, but it could not answer in under a second while reading three reports, and it would leave no room in 16 GB for speech recognition. So a 4B model decides and speaks while a 9B model works in the background. The cost is that the 9B model makes mistakes a larger one would not, and in the one failed evaluation check a follow-up answer came back without a citation, which is why every result shows its sources.
 
 ## Limits, stated plainly
 
-No physical microphone was used in any measurement: every user line is synthetic speech fed into the browser's capture path, so real voices, accents and background noise are not measured. The latency figures come from single sessions or small samples, 14 runs at most, and are not production service levels. The comparison with the CPU-only build changes both the hardware and the models (the first build ran smaller Qwen3 models on an Intel Mac), so it is not a code speed-up. One of the 21 evaluation checks failed. Interruption is verified in the automated test over the WebSocket, not in the browser. Whisper and Kokoro work in chunks (re-decoding a growing buffer, and sentence by sentence); they are not streaming models. The demo company, Halden Systems, and its reports are invented, and the scheduling tool writes to a local table, not to a real calendar. The network check covers the model containers; the compose setup has no TLS, transcripts are stored in plain text, the models' resistance to prompt injection is not measured, and nothing here claims compliance with any standard. The transport is WebSocket, with no WebRTC, telephony or speaker diarization. The model licences have not been reviewed for commercial use, and the Qwen3.5 files are community quantisations.
+- No physical microphone was used. Every user line is synthetic speech fed into the browser's capture path, so real voices, accents and background noise are not measured.
+- Latency figures come from single sessions or small samples of 14 runs at most, so they are not production service levels.
+- The CPU-only comparison changes both the hardware and the models, since the first build ran smaller Qwen3 models on an Intel Mac, and so it is not a code speed-up.
+- Interruption is verified over the WebSocket in the automated test, not in the browser.
+- Whisper and Kokoro are not streaming models, because Whisper re-decodes a growing buffer and Kokoro works sentence by sentence.
+- The demo company, Halden Systems, and its reports are invented, and the scheduling tool writes to a local table, not a real calendar.
+- The network check covers the model containers, while the compose setup has no TLS and transcripts are stored in plain text.
+- Resistance to prompt injection is not measured, and nothing here claims compliance with any standard.
+- The transport is WebSocket, with no WebRTC, telephony or speaker diarization.
+- Model licences have not been reviewed for commercial use, and the Qwen3.5 files are community quantisations.

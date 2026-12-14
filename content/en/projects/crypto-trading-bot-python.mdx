@@ -5,7 +5,7 @@ lastmod: 2026-10-29
 client: Dale Hefferman
 cover: /images/portfolio/algo-trading.jpg
 coverAlt: "Close-up of a trading screen with green candlestick bars, indicator lines and price figures"
-summary: "Two crypto trading bots in Python for Dale Hefferman: one exploiting the price lag of a smaller exchange caused by its time zone and size, the other executing signals from a custom TradingView strategy, both trading through exchange APIs such as Binance and deployed in the cloud. Profitable at times, but trading fees and changing market conditions meant constant monitoring."
+summary: "Two crypto trading bots in Python for Dale Hefferman. One trades the price lag of a smaller exchange, caused by its time zone and size, and the other executes signals from a custom TradingView strategy. Both trade through exchange APIs such as Binance and run in the cloud. They were profitable at times, but fees and market changes meant constant monitoring."
 description: "Python crypto trading bots on exchange APIs such as Binance: one trading a time-zone lag on a smaller exchange, one executing custom TradingView strategy signals, deployed in the cloud."
 categories:
   - finance-quant
@@ -25,35 +25,27 @@ stack:
   security: []
 links: {}
 outcomes:
-  - "Chart-watching replaced by two bots that trade through exchange APIs such as Binance without anyone at the keyboard."
-  - "The edge came from market analysis: the smaller exchange lagged the larger markets because of its time zone and size, and one bot trades that lag."
-  - "The TradingView bot runs in the cloud as an always-on listener, so the client's own strategy signals become orders around the clock."
-  - "Honest result: profitable at times, but high trading fees and a changing market meant the edge was not stable and needed constant monitoring and tuning."
-metrics:
-  - label: "Trade execution"
-    before: "manual"
-    value: "unattended"
-  - label: "Signal bot connection"
-    value: "always on"
+  - "Chart-watching by hand replaced by 2 bots that trade through exchange APIs such as Binance."
+  - "Trade execution: manual → unattended. The TradingView bot listens in the cloud 24 hours a day."
+  - "The edge came from market analysis. The smaller exchange lagged the larger markets, and one bot trades that lag."
+  - "Honest result: profitable at times. High fees and a changing market made the edge unstable, so it needed constant tuning."
 featured: true
 order: 31
 ---
 
 ## The problem
 
-The client wanted bots that would trade cryptocurrencies automatically on a few exchanges, Binance among them, instead of watching charts by hand. The brief was open: find an edge, build something that trades it, and keep it running.
+The client wanted bots that trade cryptocurrencies automatically on a few exchanges, Binance among them, because until then trading meant watching charts by hand. The brief was open: find an edge, build something that trades it, and keep it running.
 
 ## What I built
 
-- Market analysis of the target exchange, which showed it lagged behind the larger markets because of its time zone and relatively small size. Where a general trend in a coin such as BTC was already visible elsewhere, that lag could be traded.
-- A Python bot that trades on that observed lag through the exchange API.
-- A second bot that listens for signals from a custom TradingView strategy and executes the corresponding orders automatically, so the client's own strategy rules could run without anyone at the keyboard.
-- Deployment of the signal bot to the cloud so it stays connected to the exchange and to TradingView around the clock.
+- Market analysis of the target exchange, which showed that it lagged behind the larger markets because of its time zone and relatively small size. When a general trend in a coin such as BTC was already visible elsewhere, that lag could be traded.
+- A Python bot that trades on that lag through the exchange API.
+- A second bot that listens for signals from a custom TradingView strategy and executes the orders automatically, so the client's own strategy rules run without anyone at the keyboard.
+- Cloud deployment of the signal bot, so it stays connected to the exchange and to TradingView around the clock.
 
 ## How it was delivered
 
-A trading bot is only useful if it is running when the signal arrives, so both bots were built to run unattended rather than from a laptop. The TradingView bot in particular is an always-on listener: the strategy fires, the webhook arrives, the order goes out. That operational side, keeping the process alive and monitoring what it did, turned out to matter as much as the strategy.
+A trading bot is only useful if it is running when the signal arrives, so both bots were built to run unattended and not from a laptop. The TradingView bot is an always-on listener, which means that when the strategy fires, the webhook arrives and the order goes out. Keeping the process alive and monitoring what it did mattered as much as the strategy.
 
-## Outcome
-
-Did it make money? It depends. The bots were profitable at times, but high trading fees and a changing market meant the edge was not stable, and the algorithm needed constant monitoring and tweaking to stay ahead of it. That is the honest read on most retail crypto strategies, and I would rather report it than hide it.
+Did it make money? It depends. The bots were profitable at times, but high trading fees and a changing market meant the edge was not stable, and the algorithm needed constant monitoring and tweaking. That is the honest read on most retail crypto strategies, and I would rather report it than hide it.

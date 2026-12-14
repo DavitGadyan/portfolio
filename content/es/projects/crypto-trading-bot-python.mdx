@@ -1,36 +1,28 @@
 ---
 title: "Bots de trading de criptomonedas en Python"
 coverAlt: "Primer plano de una pantalla de trading con barras de velas verdes, líneas de indicadores y cifras de precio"
-summary: "Dos bots de trading de criptomonedas en Python para Dale Hefferman: uno explota el retardo de precio de un exchange pequeño, causado por su zona horaria y su tamaño, y el otro ejecuta señales de una estrategia personalizada de TradingView; ambos operan a través de API de exchanges como Binance y se desplegaron en la nube. Rentables por momentos, pero las comisiones y los cambios de mercado exigieron monitorización constante."
+summary: "Dos bots de trading de criptomonedas en Python para Dale Hefferman. Uno opera el retardo de precio de un exchange pequeño, debido a su zona horaria y su tamaño, y el otro ejecuta señales de una estrategia de TradingView. Ambos operan con API de exchanges como Binance desde la nube y fueron rentables por momentos, pero exigieron monitorización constante."
 description: "Bots de trading cripto en Python con la API de Binance: uno opera el retardo horario de un exchange pequeño, otro ejecuta señales de TradingView; desplegados en la nube."
 outcomes:
-  - "La vigilancia de gráficos sustituida por dos bots que operan a través de API de exchanges como Binance sin nadie al teclado."
-  - "La ventaja salió del análisis de mercado: el exchange pequeño iba por detrás de los mercados grandes por su zona horaria y su tamaño, y un bot opera ese retardo."
-  - "El bot de TradingView corre en la nube como un oyente permanente, así que las señales de la propia estrategia del cliente se convierten en órdenes las 24 horas."
-  - "Resultado honesto: rentable por momentos, pero las altas comisiones y un mercado cambiante hicieron que la ventaja no fuera estable y necesitara monitorización y ajustes constantes."
-metrics:
-  - label: "Ejecución de operaciones"
-    before: "manual"
-    value: "desatendida"
-  - label: "Conexión del bot de señales"
-    value: "permanente"
+  - "La vigilancia de gráficos a mano sustituida por 2 bots que operan con API de exchanges como Binance."
+  - "Ejecución de operaciones: manual → desatendida. El bot de TradingView escucha en la nube las 24 horas."
+  - "La ventaja salió del análisis de mercado. El exchange pequeño iba por detrás de los mercados grandes, y un bot opera ese retardo."
+  - "Resultado honesto: rentable por momentos. Las altas comisiones y un mercado cambiante hicieron la ventaja inestable y exigió ajustes constantes."
 ---
 
 ## El problema
 
-El cliente quería bots que operasen criptomonedas automáticamente en varios exchanges, Binance entre ellos, en lugar de vigilar gráficos a mano. El encargo era abierto: encontrar una ventaja, construir algo que la opere y mantenerlo en marcha.
+El cliente quería bots que operasen criptomonedas automáticamente en varios exchanges, Binance entre ellos, porque hasta entonces había que vigilar gráficos a mano. El encargo era abierto: encontrar una ventaja, construir algo que la opere y mantenerlo en marcha.
 
 ## Qué construí
 
 - Un análisis de mercado del exchange objetivo, que mostró que iba por detrás de los mercados grandes por su zona horaria y su tamaño relativamente pequeño. Cuando una tendencia general en una moneda como BTC ya era visible en otros mercados, ese retardo se podía operar.
-- Un bot en Python que opera ese retardo observado a través de la API del exchange.
-- Un segundo bot que escucha señales de una estrategia personalizada de TradingView y ejecuta automáticamente las órdenes correspondientes, de modo que las reglas de la propia estrategia del cliente funcionan sin nadie al teclado.
-- Despliegue del bot de señales en la nube para que permanezca conectado al exchange y a TradingView las 24 horas.
+- Un bot en Python que opera ese retardo a través de la API del exchange.
+- Un segundo bot que escucha señales de una estrategia personalizada de TradingView y ejecuta las órdenes automáticamente, de modo que las reglas de la propia estrategia del cliente funcionan sin nadie al teclado.
+- Despliegue del bot de señales en la nube, para que permanezca conectado al exchange y a TradingView las 24 horas.
 
 ## Cómo se entregó
 
-Un bot de trading solo sirve si está en marcha cuando llega la señal, así que ambos bots se construyeron para funcionar desatendidos y no desde un portátil. El bot de TradingView es, en concreto, un oyente permanente: la estrategia se dispara, llega el webhook y sale la orden. Esa parte operativa, mantener el proceso vivo y monitorizar lo que hacía, resultó importar tanto como la estrategia.
+Un bot de trading solo sirve si está en marcha cuando llega la señal, así que ambos se construyeron para funcionar desatendidos y no desde un portátil. El bot de TradingView es un oyente permanente, de modo que cuando la estrategia se dispara, llega el webhook y sale la orden. Mantener el proceso vivo y monitorizar lo que hacía importó tanto como la estrategia.
 
-## Resultado
-
-¿Ganó dinero? Depende. Los bots fueron rentables por momentos, pero las altas comisiones de trading y un mercado cambiante hicieron que la ventaja no fuera estable, y el algoritmo necesitaba monitorización y ajustes constantes para mantenerse por delante. Esa es la lectura honesta de la mayoría de las estrategias cripto minoristas, y prefiero contarla a esconderla.
+¿Ganó dinero? Depende. Los bots fueron rentables por momentos, pero las altas comisiones de trading y un mercado cambiante hicieron que la ventaja no fuera estable, y el algoritmo necesitaba monitorización y ajustes constantes. Esa es la lectura honesta de la mayoría de las estrategias cripto minoristas, y prefiero contarla a esconderla.

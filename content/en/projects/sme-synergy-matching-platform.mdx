@@ -5,7 +5,7 @@ lastmod: 2026-10-29
 client: Rania Kabbara
 cover: /images/portfolio/react-app.jpg
 coverAlt: "Matching dashboard with ring gauges for strategic, revenue, cost and financial synergy potential"
-summary: "AI-powered web platform that calculates synergy scores between small and medium-sized enterprises, so a business can see how well it matches a potential partner. I built the React front end, implemented a custom scoring algorithm backed by a machine learning model, and deployed the application to Vercel, where it is live."
+summary: "An AI-powered web platform that calculates synergy scores between small and medium-sized enterprises, so a business can see how well it matches a potential partner. I built the React front end and a custom scoring algorithm backed by a machine learning model, and deployed the application to Vercel, where it is live."
 description: "React web platform that scores synergy between SMEs with a custom ML-backed matching algorithm, deployed on Vercel. Full-stack build from scoring logic to a live public URL."
 categories:
   - fullstack-uiux
@@ -25,31 +25,24 @@ stack:
 links:
   live: https://sme-next-davitgadyan.vercel.app
 outcomes:
-  - "Synergy between SMEs is scored by a custom algorithm built on a machine learning model instead of a manual assessment."
-  - "Instead of a notebook or a spreadsheet, the platform is a hosted React app on Vercel at a public URL, so the client could share a link and start testing straight away."
-  - "The React app and the scoring logic ship as one deployment, so each business sees its synergy scores in the interface."
-metrics:
-  - label: "Synergy scoring"
-    before: "Manual"
-    value: "ML model"
+  - "Synergy scoring: manual assessment → a custom algorithm built on a machine learning model."
+  - "Live on Vercel at 1 public URL. The client can share the link and start testing straight away."
+  - "React app and scoring logic ship as 1 deployment. Each business sees its synergy scores in the interface."
+  - "A hosted web app that opens in a browser, not a notebook or a spreadsheet."
 featured: false
 ---
 
 ## The problem
 
-The client wanted a web platform where small and medium-sized enterprises could be matched on how much synergy they would create together, with the score coming from an AI model rather than from a manual assessment. It had to be a real, hosted web application that users could open in a browser, not a notebook or a spreadsheet.
+The client wanted a web platform that matches small and medium-sized enterprises on the synergy they would create together, with a score that comes from an AI model and not from a manual assessment. It also had to be a real, hosted web application that users open in a browser, not a notebook or a spreadsheet.
 
 ## What I built
 
-- A React web application that presents each business and its synergy scores.
-- A custom scoring algorithm that calculates synergy between SMEs, using a machine learning model as its core.
-- The wiring between the front end and the scoring logic so the scores appear in the interface.
-- Deployment of the application to Vercel, giving the client a live, publicly reachable platform.
+- A React web application that shows each business and its synergy scores.
+- A custom scoring algorithm that calculates synergy between SMEs, with a machine learning model at its core.
+- The link between the front end and the scoring logic, so the scores appear in the interface.
+- Deployment to Vercel, which gives the client a live, publicly reachable platform.
 
 ## How it was delivered
 
-I built the platform as a single product rather than a model plus a separate interface: the React app and the scoring algorithm were developed together and shipped to Vercel as one deployment, so the client could share a URL and start testing straight away.
-
-## Outcome
-
-A live AI matching platform that scores synergy between SMEs through a custom ML-backed algorithm, built in React and running on Vercel. The client has a working product to put in front of users rather than a prototype.
+I built the platform as a single product, not a model plus a separate interface. The React app and the scoring algorithm were developed together and shipped to Vercel as one deployment, so the client could share a URL and start testing straight away.

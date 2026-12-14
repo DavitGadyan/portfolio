@@ -5,7 +5,7 @@ lastmod: 2026-11-15
 cover: /images/portfolio/aijobs-cover.jpg
 coverVideo: /videos/covers/aijobs.mp4
 coverAlt: "AI Jobs MCP cover: the title Remote MCP Server and the line Google OAuth, AWS Lambda, Live Data on a dark blue backdrop, with a glass cube holding a lambda symbol linked to three job cards and a shield with a keyhole"
-summary: "A production remote MCP server that lets Claude, Cursor and any other MCP client search live AI job leads stored in Supabase. Users sign in with Google through a branded consent page, every tool is read-only, and tool calls are limited to 2 per minute per IP. It runs serverless on AWS Lambda (arm64) behind a Function URL, keeps encrypted OAuth state in DynamoDB, deploys with one command through uv and AWS SAM, and costs cents per month. Python, FastMCP, Supabase REST, 24 automated tests."
+summary: "A production remote MCP server that lets Claude, Cursor and other MCP clients search live AI job leads stored in Supabase. Users sign in with Google, every tool is read-only and calls are limited to 2 per minute per IP. It runs serverless on AWS Lambda, deploys with one command and costs cents per month."
 description: "Remote MCP server for AI job leads: Google OAuth sign-in, read-only tools, per-IP rate limit, serverless on AWS Lambda with DynamoDB, one-command SAM deploy."
 categories:
   - ai-agents
@@ -40,25 +40,18 @@ stack:
 links:
   github: https://github.com/DavitGadyan/ai-jobs
 outcomes:
-  - "Job leads become answerable where people already work: Claude, Cursor or any MCP client asks in plain language, for example for the most recent AI jobs in Barcelona, and gets live rows from Supabase through five read-only tools."
-  - "Who may connect is settled by Google sign-in behind a branded consent page, with only the openid and email scopes, so any verified Google account gets access and the Google app needs no review."
-  - "What they may do is read only: the server sends GET requests only, every tool carries a read-only annotation and a test checks both."
-  - "Abuse is capped at 2 tool calls per minute per IP, counted in DynamoDB so the limit holds across Lambda instances."
-  - "Running cost stays at cents per month inside the Lambda and DynamoDB free tiers at personal traffic, and one command builds and deploys the stack."
-metrics:
-  - label: "Running cost at personal traffic"
-    value: "cents/month"
-  - label: "Tool calls allowed per IP"
-    value: "2 / min"
-  - label: "Build and deploy"
-    value: "1 command"
+  - "5 read-only tools give Claude, Cursor or any MCP client live job leads from Supabase, asked for in plain language."
+  - "Abuse capped at 2 tool calls per minute per IP, counted in DynamoDB so the limit holds across Lambda instances."
+  - "Running cost: cents per month, inside the Lambda and DynamoDB free tiers at personal traffic."
+  - "Build and deploy with 1 command. 24 automated tests cover the leads client, the sign-in pages and the rate limit."
+  - "Google sign-in asks for 2 scopes only, openid and email. Any verified account gets access and the Google app needs no review."
 featured: true
 order: 25
 ---
 
 ## The problem
 
-Job leads collected from job boards and career pages are only useful if you can ask questions about them where you already work. An MCP server puts them inside Claude or Cursor, but a remote one has to answer three questions that a local demo skips: who may connect, what they may do, and what it costs to keep it running. AI Jobs MCP answers them with Google sign-in, read-only tools with a rate limit, and a serverless deployment that idles at almost no cost. It is a personal project built on my own lead data.
+Job leads are only useful if you can query them where you already work, and an MCP server puts them inside Claude or Cursor. But a remote server has to settle three things that a local demo skips: who may connect, what they may do and what it costs to run. AI Jobs MCP answers with Google sign-in, read-only tools behind a rate limit, and a serverless deployment that idles at almost no cost. It is a personal project built on my own lead data.
 
 ## The product in use
 
@@ -66,27 +59,39 @@ Job leads collected from job boards and career pages are only useful if you can 
 
 ## What I built
 
-**Five read-only tools.** `search_leads` combines keywords with filters for company, location, source, status, seniority, remote policy, skills, minimum score and the last N days, with sorting and paging. `get_lead` returns every field of one lead, including requirements, matched and missing skills and company research. `lead_stats` counts leads by any column, `describe_leads_schema` lists the columns and their types for custom filters, and `whoami` shows the signed-in Google account. Every column name is checked against the live schema and every value is quoted, so tool input cannot reshape the query.
+**Five read-only tools.**
 
-**Sign-in with Google.** MCP clients expect to register themselves with the server they connect to, and Google does not offer that. The server therefore acts as an OAuth proxy: clients register with it, and users sign in at Google. Only the `openid` and `email` scopes are requested, so the Google app needs no review, and any account with a verified e-mail gets access. On the first connection a branded consent page with the logo, Terms and Privacy links asks for approval.
+- `search_leads` combines keywords with filters such as company, location, seniority, remote policy, skills, minimum score and the last N days, and it also sorts and pages the results.
+- `get_lead` returns every field of one lead, including matched and missing skills and company research.
+- `lead_stats` counts leads by any column.
+- `describe_leads_schema` lists the columns and their types for custom filters.
+- `whoami` shows the signed-in Google account.
+
+Every column name is checked against the live schema and every value is quoted, so tool input cannot reshape the query.
+
+**Sign-in with Google.** MCP clients expect to register themselves with the server they connect to, and since Google does not offer that, the server acts as an OAuth proxy where clients register with it and users sign in at Google. Only the `openid` and `email` scopes are requested, so the Google app needs no review and any account with a verified e-mail gets access. On the first connection a branded consent page asks for approval.
 
 ![AI Jobs consent page in the browser: the application AI Jobs demo asks to access the MCP server AI Jobs, with the callback address, Allow Access and Deny buttons, and a note that access is read-only](/images/portfolio/aijobs-consent.jpg)
 
-**Answers in the client.** After sign-in the client lists the tools and calls them. In the demo, the request for the most recent AI jobs in Barcelona becomes a `search_leads` call with a location, a keyword and newest-first sorting, and the leads come back with company, remote policy, seniority, score and the date found.
+**Answers in the client.** After sign-in the client lists the tools and calls them. In the demo, a request for the most recent AI jobs in Barcelona becomes a `search_leads` call with a location, a keyword and newest-first sorting.
 
 ![Terminal client after sign-in: the tool list, the search_leads call for Barcelona and a table of recent AI jobs with role, company, remote policy, seniority, score and date found](/images/portfolio/aijobs-results.jpg)
 
 ## Architecture
 
-The client calls `/mcp` over HTTPS on a Lambda Function URL. The Lambda Web Adapter runs uvicorn and the FastMCP app unchanged inside an arm64 Lambda, so the same code runs locally and in AWS. The function reads leads from Supabase over REST with GET requests only. DynamoDB, billed on demand, holds two things that must survive cold starts and be shared across instances: the OAuth state (client registrations and upstream tokens, encrypted with Fernet) and the per-IP rate-limit counters, both expired by TTL. Logs go to CloudWatch with 14-day retention. A Function URL replaces API Gateway, and a zip package on Graviton replaces Docker and a container registry, which keeps the bill inside the free tiers at personal traffic.
+The client calls `/mcp` over HTTPS on a Lambda Function URL. The Lambda Web Adapter runs uvicorn and the FastMCP app unchanged inside an arm64 Lambda, so the same code runs locally and in AWS, and the function reads leads from Supabase over REST with GET requests only.
+
+DynamoDB, billed on demand, holds what must survive cold starts and be shared across instances, which is the OAuth state, encrypted with Fernet, and the per-IP rate-limit counters. Both expire by TTL, and logs go to CloudWatch with 14-day retention.
+
+A Function URL replaces API Gateway, and a zip package on Graviton replaces Docker and a container registry, which keeps the bill inside the free tiers at personal traffic.
 
 ## Security and limits
 
-- **Read-only by design.** Only GET requests leave the server, every tool is annotated read-only, and a test enforces both.
-- **Rate limit.** 2 tool calls per minute per IP. Handshake and sign-in requests do not count. The IP comes from the Function URL request context, which callers cannot spoof.
+- **Read-only by design.** Only GET requests leave the server and every tool is annotated read-only, with a test that enforces both.
+- **Rate limit.** Each IP gets 2 tool calls per minute, and handshake and sign-in requests do not count. The IP comes from the Function URL request context, which callers cannot spoof.
 - **Secrets stay on the server.** The Supabase key, the Google client secret and the token-signing key live in Lambda environment variables and never reach a client.
-- **Spec fallbacks.** Lambda renames the `WWW-Authenticate` header on 401 responses, so clients find the authorization server through `/.well-known/oauth-protected-resource/mcp`, as the MCP specification allows.
+- **Spec fallbacks.** Lambda renames the `WWW-Authenticate` header on 401 responses, so clients find the authorization server through `/.well-known/oauth-protected-resource/mcp` instead, as the MCP specification allows.
 
 ## Deploy and test
 
-One script builds the Linux arm64 wheels with uv, copies the code and the Lambda entrypoint, and deploys the SAM stack, then prints the server URL and the Google redirect URI. The stack is a DynamoDB table, a log group and the function with its Function URL. 24 pytest tests cover the leads client, the authentication and branding pages, and the rate limit, and ruff runs on every edit.
+One script builds the Linux arm64 wheels with uv, deploys the SAM stack and then prints the server URL and the Google redirect URI. The stack is a DynamoDB table, a log group and the function with its Function URL. 24 pytest tests cover the leads client, the authentication and branding pages and the rate limit, and ruff runs on every edit.

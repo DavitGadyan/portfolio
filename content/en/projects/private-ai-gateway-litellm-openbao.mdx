@@ -5,7 +5,7 @@ lastmod: 2026-11-16
 cover: /images/portfolio/aigateway-cover-light.jpg
 coverVideo: /videos/covers/aigateway-window.mp4
 coverAlt: "Private AI Gateway cover on a light background: the title Private AI Gateway and the line One secure door between your company and every AI model, four features (secrets vault per project, budgets and rate limits, PII and prompt-injection guardrails, usage and cost per team), two windows with the console's overview and guardrails pages, and the stack: LiteLLM, OpenBao, Keycloak SSO, FastAPI, Next.js, Presidio, PostgreSQL, Redis, Docker, Kubernetes"
-summary: "A self-hosted AI gateway that every company app and AI agent goes through to reach a model. Provider keys stay in an OpenBao vault and each team can open only its own. Budgets and rate limits stop spend at the cap. Guardrails mask personal data and block leaked secrets and prompt injection. Every call is logged per team for chargeback, and apps keep the OpenAI SDK while models change behind stable aliases. LiteLLM OSS with custom plugins, FastAPI, a Next.js console with Keycloak SSO, Docker and Helm, 44 tests. A second build shows the same ideas on AWS with Bedrock AgentCore Gateway, Cedar policies and Postgres row-level security."
+summary: "A self-hosted AI gateway that every company app and AI agent goes through to reach a model. Provider keys stay in an OpenBao vault where each team opens only its own, while budgets stop spend at the cap and guardrails mask personal data. It is built on LiteLLM OSS with 44 tests, with a second build on AWS Bedrock AgentCore."
 description: "Self-hosted AI gateway: keys in an OpenBao vault per team, budgets and rate limits, PII and prompt-injection guardrails, cost per team, plus an AWS AgentCore version."
 categories:
   - ai-agents
@@ -35,31 +35,18 @@ stack:
     - Keycloak SSO, roles and audited approvals
     - AWS Cedar policies, Postgres RLS
 outcomes:
-  - "Provider keys moved from code and chat into the OpenBao vault only: each project's apps read only their own gateway key, another team's key returns 403, and a revoked key stops everywhere within 5 seconds."
-  - "AI spend no longer waits for the invoice: the dashboard shows requests, tokens and cost live, and every call is logged per team with a CSV export for chargeback."
-  - "Spend stops at the cap: budgets and RPM/TPM limits apply per project, app and user, and an over-limit call gets 429."
-  - "Customer e-mails, phone numbers and card numbers are masked before the model sees them, and leaked secrets and prompt-injection attempts are blocked, on the company's own servers."
-  - "Switching models no longer means changing every app: apps call stable names such as chat-default through the standard OpenAI SDK, and the platform team decides which model sits behind each name."
-metrics:
-  - label: "Where provider keys live"
-    before: "code, chat"
-    value: "vault only"
-  - label: "When AI spend is known"
-    before: "on invoice"
-    value: "live"
-  - label: "Customer e-mails, phones, cards"
-    before: "in prompts"
-    value: "masked"
-  - label: "App changes to switch model"
-    before: "every app"
-    value: "none"
+  - "Provider keys: code and chat → vault only. A revoked key stops everywhere within 5 seconds."
+  - "AI spend: known on the invoice → live per team, with a CSV export for chargeback."
+  - "Spend stops at the cap. An over-limit call gets 429."
+  - "Customer e-mails, phone numbers and card numbers: in prompts → masked before the model sees them."
+  - "Switching models: change every app → change 0 apps. Apps call stable names such as chat-default."
 featured: true
 order: 26
 ---
 
 ## The problem
 
-Every team bought its own AI account. API keys sat in code and chat, nobody knew the total bill until the invoice arrived, and staff pasted customer e-mails and card numbers into prompts. Switching to a cheaper or better model meant changing every app. The fix is one gateway that every app and AI agent goes through: it holds the keys, caps the spend, checks what goes out and records every call. This gateway runs on the company's own servers or in its own cloud account, and a second build shows the same controls with managed AWS services.
+Every team had bought its own AI account, API keys sat in code and chat, and nobody knew the total bill until the invoice arrived. Staff pasted customer e-mails and card numbers into prompts, and switching to a cheaper or better model meant changing every app. One gateway fixes this, because it holds the keys, caps the spend, checks what goes out and records every call, and it runs on the company's own servers or cloud account.
 
 ## The product in use
 
@@ -67,51 +54,53 @@ Every team bought its own AI account. API keys sat in code and chat, nobody knew
 
 ## What I built
 
-**One door with a dashboard.** The overview shows requests, tokens, cost, the block rate, rate-limited calls, errors and p95 latency for the chosen period, a daily chart of requests and cost, the top projects and models by spend, and the health of the gateway, the vault and Redis. The question "what do we spend on AI, and on what?" has a live answer.
+**One door with a dashboard.** The overview shows requests, tokens, cost, blocked calls and p95 latency for the chosen period, and it lists the top projects and models by spend, so the question "What do we spend on AI, and on what?" has a live answer.
 
 ![AI Gateway console overview: cards for requests, tokens, cost, blocked, rate-limited, errors and p95 latency, a requests and cost chart over 30 days, component health, and tables of the top projects and models by spend](/images/portfolio/aigateway-overview.jpg)
 
-**Budgets and limits per team.** Each team is a project with an owner, a cost centre and a data classification. It gets a rate limit, a budget for a period, a list of allowed models and limits per model. In the screenshot the support bot may make 1.2k requests per minute, spend $400 per 30 days, and call the premium model only 30 times a minute.
+**Budgets and limits per team.** Each team is a project with an owner, a cost centre and a list of allowed models, and budgets and RPM/TPM limits apply per project, app and user. In the screenshot the support bot may spend $400 per 30 days and make 1.2k requests per minute, but it may call the premium model only 30 times a minute.
 
 ![Project page for the Customer Support Bot: owner, cost centre, confidential classification, a 1.2k requests-per-minute limit, a $400 budget per 30 days, three allowed models and a 30 requests-per-minute limit on chat-premium](/images/portfolio/aigateway-limits.jpg)
 
-**Keys locked in a vault, one door per team.** Provider keys (OpenAI, Anthropic and others) live only in OpenBao, the open-source fork of Vault. The console issues each project its own vault login, shown once and valid for 720 hours. With it, the team's apps can read only their own gateway key under the project's path; every other path returns 403. A new provider key is rotated into every running gateway worker without a restart.
+**Keys locked in a vault, one door per team.** Provider keys live only in OpenBao, the open-source fork of Vault. Each project gets its own vault login, which is shown once and is valid for 720 hours, and with it the team's apps read only their own gateway key while every other path returns 403. A new provider key reaches every running gateway worker without a restart.
 
 ![Workload credentials tab: an OpenBao AppRole with role_id, a hidden secret_id shown once and expiring in 720 hours, the vault address, the readable path for this project only, an environment block and a Python snippet that reads the key and calls the gateway](/images/portfolio/aigateway-secrets.jpg)
 
-**Guardrails per team.** Each project picks a policy, and each check (personal data, secrets, prompt injection, deny words, answer checks) can block, mask or only log. The playground tests a policy before it goes live: a prompt with an e-mail, a phone number and a card number comes back with all three replaced by placeholders, which is what the model receives. Personal-data detection uses Microsoft Presidio on the company's own servers, so there is no per-call fee and no third party sees the text. Answers are checked too, including streamed ones.
+**Guardrails per team.** Each project picks a policy whose checks for personal data, secrets and prompt injection can block, mask or only log. In the playground, a prompt with an e-mail, a phone number and a card number comes back with all three masked. Detection uses Microsoft Presidio on the company's own servers, so there is no per-call fee and no third party sees the text, and answers are checked too, including streamed ones.
 
 ![Guardrail policy editor and playground: mask action, PII and secret scans switched on, a test prompt with an e-mail, a phone number and a card number, and the masked result with three findings](/images/portfolio/aigateway-guardrails.jpg)
 
-**Teams ask, security approves.** A project owner asks for a model, a higher limit or more budget, with a reason. A security admin approves or rejects, and approval applies the change to the gateway in seconds. The requester, the approver, the time and the reason stay on record, and nobody can approve their own request.
+**Teams ask, security approves.** A project owner asks for a model, a higher limit or more budget and gives a reason, then a security admin approves or rejects and the change reaches the gateway in seconds. Every decision stays on record, and nobody can approve their own request.
 
 ![Access requests inbox: a model request for the HR assistant to keep HR data on-prem, a rejected $900 budget request, an approved premium-model request for payments and an approved 1.2k requests-per-minute limit for Black Friday traffic](/images/portfolio/aigateway-access.jpg)
 
-**Swap models, not code.** Apps call stable names such as `chat-default` or `chat-premium` through the standard OpenAI SDK. The platform team decides which model sits behind each name: OpenAI, Anthropic, Bedrock, Azure, Vertex AI or the company's own GPUs with vLLM or Ollama. Fallbacks run from premium to default to local. A built-in practice model lets anyone try the whole system without a provider account.
+**Swap models, not code.** Apps call stable names such as `chat-default` or `chat-premium` through the standard OpenAI SDK, and the platform team decides which model sits behind each name, whether that is OpenAI, Anthropic, Bedrock, Azure, Vertex AI or the company's own GPUs with vLLM or Ollama. Fallbacks run from premium to default to local, and a built-in practice model lets anyone try the system without a provider account.
 
 ## Architecture
 
 ![Interactive architecture explorer in the console: apps and agents, the AI gateway, the OpenBao vault, guardrails, the request log, the management console and the company's servers as a 3D graph with a guided tour](/images/portfolio/aigateway-architecture.jpg)
 
-An app calls the gateway with its own key. **LiteLLM** checks the key, the team's model list, its rate limits and its budget. My plugin, written only against LiteLLM's public hooks, then loads the project's policy (cached for 30 seconds and refreshed over Redis when the console changes it), applies the per-model limit and runs the input guardrails over every user-supplied string. LiteLLM's router picks a deployment for the alias, with retries and fallbacks. Output guardrails check the answer, and a request-log row records tokens, cost, latency and findings. Prompts are stored only when a project opts in, encrypted with a vault transit key.
+An app calls the gateway with its own key, and **LiteLLM** checks the key, the team's models, its rate limits and its budget. My plugin, written only against LiteLLM's public hooks, then loads the project's policy and runs the input guardrails over every user-supplied string. The policy is cached for 30 seconds and refreshed over Redis when the console changes it. LiteLLM's router picks a deployment with retries and fallbacks, after which output guardrails check the answer and a log row records tokens, cost, latency and findings. Prompts are stored only when a project opts in, and then they are encrypted with a vault transit key.
 
-The features LiteLLM sells as Enterprise (vault integration, guardrail integrations, reports, single sign-on) are built here on open source, nothing is imported from its enterprise code, and there is no gateway licence fee. The FastAPI control plane keeps LiteLLM, OpenBao and Postgres consistent on every change and rolls back if a step fails. The Next.js console signs in through Keycloak, so staff use their company login, and offers four roles: platform admin, security admin, project owner and viewer.
+The features LiteLLM sells as Enterprise, which are vault integration, guardrails, reports and single sign-on, are built here on open source, so nothing is imported from its enterprise code and there is no gateway licence fee. The FastAPI control plane keeps LiteLLM, OpenBao and Postgres consistent and rolls back if a step fails, while staff sign in to the Next.js console through Keycloak with one of four roles.
 
 ## The same gateway on AWS
 
-Clients who prefer managed services get the same ideas on their cloud. As an example I built a company copilot on **Amazon Bedrock AgentCore** that answers employees' questions about company data and only ever shows each person the tables, columns and rows they are allowed to see.
+Clients who prefer managed services get the same ideas on their cloud. As an example I built a company copilot on **Amazon Bedrock AgentCore** that answers employees' questions about company data, where each person sees only the tables, columns and rows they are allowed to see.
 
 ![AWS architecture of the company copilot in eu-central-1: the employee signs in with Cognito, the copilot app on Lambda calls AgentCore Runtime with the same token, the agent uses Claude on Bedrock, AgentCore Memory and DynamoDB checkpoints, and calls tools through AgentCore Gateway, where a request interceptor, the Cedar policy engine and the Identity key vault sit in front of a data service in a private VPC with Aurora PostgreSQL and an entity context layer; all keys are in Secrets Manager and logs and Cedar decisions go to CloudWatch](/images/portfolio/aigateway-aws-architecture.jpg)
 
-- **The gateway decides first.** AgentCore Gateway exposes the data and context tools over MCP. Its JWT authorizer checks the employee's Cognito token, and a **Cedar** policy decides which tools and tables a department and clearance level may use. Restricted columns are refused before the request reaches the data, and nothing that writes is permitted.
-- **The database decides again.** A data service in a private VPC verifies the token once more, switches to the department's Postgres role and sets the employee id for the transaction. Aurora grants limit tables and columns, and row-level security limits rows to the employee's own records, reporting line, department, region or clearance.
-- **The agent never handles identity.** The tools take no user ids. The employee's token travels from the browser through the agent and the gateway to the database session, so a persuasive prompt cannot change who is asking. A second model also screens each message for attempts to override the rules, as defence in depth.
-- **Managed pieces.** LangGraph with Claude on Bedrock runs in AgentCore Runtime, AgentCore Memory keeps per-employee preferences, DynamoDB holds checkpoints, and every key and password lives in AWS Secrets Manager. 129 local tests cover the access matrix, the services, the Cedar policy and the agent end to end, and 10 more run against the deployed stack.
+- **The gateway decides first.** AgentCore Gateway exposes the tools over MCP and checks the employee's Cognito token, and a **Cedar** policy decides which tools and tables each department and clearance level may use. Restricted columns are refused before the request reaches the data, and nothing may write.
+- **The database decides again.** A data service in a private VPC verifies the token again and switches to the department's Postgres role, where Aurora grants limit tables and columns and row-level security limits the rows.
+- **The agent never handles identity.** The tools take no user ids, because the employee's token travels from the browser to the database session, so a persuasive prompt cannot change who is asking. A second model also screens each message for attempts to override the rules.
+- **Managed pieces.** LangGraph with Claude on Bedrock runs in AgentCore Runtime, and every key and password lives in AWS Secrets Manager. The access rules, the Cedar policy and the agent end to end are covered by 129 local tests, and 10 more run against the deployed stack.
 
 The same pattern maps to Azure (API Management's AI gateway with token limits and Content Safety) and Google Cloud (Apigee with Model Armor). The [AI Gateways mind map](/materials/mindmaps/gateway/) compares the options.
 
 ## Security and testing
 
-Apps reach only the gateway and the vault; only the gateway can reach model providers. Provider keys exist in the vault and in the gateway's memory, never in env files, Helm values or the console. The control plane can write provider keys but cannot read them back. Every change in the console writes an audit row, and the vault's own audit log records every secret read. LiteLLM is pinned by tag and image digest after the 2026 incidents with compromised releases, and the upgrade path includes a signature check. The 44 tests cover guardrails, limits and live rotation, and the 16 end-to-end tests prove the claims above: cross-project reads get 403, a revoked key stops everywhere within 5 seconds, keys rotate with no restart, over-limit calls get 429 and every blocked request is logged exactly once.
+Apps reach only the gateway and the vault, and only the gateway reaches model providers. Provider keys exist in the vault and in the gateway's memory, never in env files, Helm values or the console, and the control plane can write them but cannot read them back. Every console change and every secret read is audited, and LiteLLM is pinned by tag and image digest after the 2026 incidents with compromised releases.
+
+The 44 tests cover guardrails, limits and live rotation, and the 16 end-to-end tests prove the claims on this page, such as the 403 on cross-project reads and the 5-second revocation. They also show that every blocked request is logged exactly once.
 
 The screenshots use a demo company, and the chart history includes generated demo data.

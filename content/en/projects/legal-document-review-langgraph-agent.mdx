@@ -5,7 +5,7 @@ lastmod: '2026-10-29'
 client: Alan Arnott
 cover: /images/portfolio/gemini_langgraph.png
 coverAlt: "Illustration linking Google Gemini, a MultiAgent label and LangGraph, with two cartoon robots"
-summary: "Multi-agent document-review API for a law firm's due-diligence workflow, built with LangChain and LangGraph on Google Gemini. It runs AI verification checks on cross-references, page numbers, party addresses, signature blocks and ABN/ACN identifiers, validates ABN/ACN against an external API, accepts configurable questions and recommendation counts from the web app, processes long contracts and generates Word review reports."
+summary: "A multi-agent document-review API for a law firm's due-diligence work, built with LangChain and LangGraph on Google Gemini. It checks cross-references, page numbers, party addresses, signature blocks and ABN/ACN identifiers, validates each ABN/ACN against an external API, and reads long contracts to return a Word review report."
 description: "Multi-agent legal document-review API on LangChain, LangGraph and Google Gemini: dynamic verification checks, external ABN/ACN validation, long-contract processing and Word reports."
 categories:
   - ai-agents
@@ -30,47 +30,31 @@ stack:
     - AI document-verification checks
 links: {}
 outcomes:
-  - "Reviewers choose how many recommendations they get, instead of a fixed list of ten."
-  - "Hard-coded prompts gave way to arbitrary lists of questions and variables from the web app, so the firm defines its own checks."
-  - "Every ABN/ACN is checked against an external API for authenticity and digit count, so a mistyped or fabricated identifier is caught before anyone relies on it."
-  - "Long contracts and due-diligence materials, which the old API had no room for, are processed end to end and come back as a ready-to-use Word review report."
-metrics:
-  - label: "Recommendations per review"
-    before: "10 fixed"
-    value: "client sets"
-  - label: "Review questions"
-    before: "hard-coded"
-    value: "user-defined"
-  - label: "ABN/ACN identifiers"
-    before: "assumed"
-    value: "verified"
-  - label: "Long contracts"
-    before: "no room"
-    value: "end to end"
+  - "Recommendations per review: a fixed 10 → any number the reviewer chooses."
+  - "5 AI checks on each document: cross-references, page numbers, party addresses, signature blocks and ABN/ACN."
+  - "Every ABN/ACN is checked against an external API. A mistyped or fabricated identifier is caught before anyone relies on it."
+  - "Review questions: hard-coded prompts → any list the firm sends from the web app."
+  - "Long contracts, which the old API had no room for, run end to end and come back as a Word report."
 featured: true
 order: 33
 ---
 
 ## The problem
 
-A law firm was already using a document-review API in its due-diligence workflow, but it was rigid: hard-coded prompts, a fixed list of ten recommendations, no room for long contracts, and no check that the Australian business identifiers (ABN/ACN) quoted in a document were real. This phase extended the API with dynamic verification checks, external validation and configurable output, all driven by a multi-agent AI pipeline.
+A law firm already used a document-review API in its due-diligence workflow, but it was rigid, with hard-coded prompts and recommendations that were always a fixed list of ten. It had no room for long contracts, and nothing checked that the Australian business identifiers (ABN/ACN) quoted in a document were real. This phase added dynamic verification checks, external validation and configurable output, driven by a multi-agent AI pipeline.
 
 ## What I built
 
-I architected and implemented a LangChain and LangGraph system backed by Google's Gemini LLM:
+I designed and built a LangChain and LangGraph system on Google's Gemini LLM:
 
-- A document-verification section with AI-driven checks for cross-references, page numbers, party addresses, signature blocks, and ABN/ACN presence and formatting.
-- External validation through an ABN/ACN verification API that confirms each identifier is authentic and has the right digit count.
-- Dynamic questioning: the API accepts arbitrary lists of questions and variables from the web app, so the firm defines its own checks instead of relying on hard-coded prompts.
-- A parameterised recommendation response, so the client chooses how many improvement suggestions they want instead of a fixed ten.
-- A multi-agent workflow on Gemini's extended context window that processes lengthy contracts and due-diligence materials end to end.
-- Automated generation of ready-to-use Word review reports that fit the firm's internal processes.
-- Documentation and a replication package so future developers can maintain and extend the system.
+- A document-verification section in which AI checks cover cross-references, page numbers, party addresses, signature blocks, and ABN/ACN presence and formatting.
+- External validation through an ABN/ACN verification API, which confirms that each identifier is authentic and has the right digit count.
+- Dynamic questions, where the API accepts any list of questions and variables from the web app, so the firm defines its own checks.
+- A parameterised recommendation response that lets the client choose how many improvement suggestions they want.
+- A multi-agent workflow on Gemini's extended context window that processes long contracts and due-diligence materials end to end.
+- Ready-to-use Word review reports that fit the firm's internal processes.
+- Documentation and a replication package, so future developers can maintain and extend the system without me.
 
 ## Security and compliance
 
-Due diligence is a verification job, and the API treats it as one. It checks the document against itself (cross-references, page numbers, signature blocks) and checks ABN/ACN numbers against an external source of truth, so a mistyped or fabricated identifier is caught before anyone relies on it.
-
-## Outcome
-
-The firm's reviewers can now ask the API any set of questions, choose how many recommendations they want, run it over long contracts and receive a Word report at the end, with business identifiers verified rather than assumed. The documentation and replication package mean the system can be maintained and extended without me.
+Due diligence is a verification job, and the API treats it as one. It checks the document against itself through its cross-references, page numbers and signature blocks, and it checks ABN/ACN numbers against an external source of truth, so a mistyped or fabricated identifier is caught before anyone relies on it.

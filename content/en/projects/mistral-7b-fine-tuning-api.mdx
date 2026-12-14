@@ -5,7 +5,7 @@ lastmod: '2026-10-29'
 client: Rostislav Pankratov
 cover: /images/portfolio/mistral_7b2.jpg
 coverAlt: "Mistral AI logo beside a large pixelated orange number seven on white"
-summary: "Fine-tuned open-source Mistral 7B with HuggingFace and LangChain so a content client could paraphrase multilingual material that hosted models refuse, then served the model as a FastAPI REST API on rented GPUs across Paperspace, DigitalOcean, Kaggle and GCP. The first contract's results led to two follow-on serving and deployment contracts."
+summary: "I fine-tuned the open-source Mistral 7B with HuggingFace and LangChain for a content client, so that it paraphrases multilingual material that hosted models refuse. I then served it as a FastAPI REST API on rented GPUs across Paperspace, DigitalOcean, Kaggle and GCP, and the results of the first contract led to two more contracts for serving and deployment."
 description: "Mistral 7B fine-tuned with HuggingFace and LangChain for multilingual paraphrasing, served as a FastAPI REST API on rented GPUs (Paperspace, DigitalOcean, Kaggle, GCP VMs)."
 categories:
   - ai-agents
@@ -30,38 +30,24 @@ stack:
   security: []
 links: {}
 outcomes:
-  - "Material that hosted assistants such as ChatGPT refused is now paraphrased by a fine-tuned Mistral 7B that the client owns."
-  - "The model is served as a FastAPI REST API, so the client's own systems call it like any other service and automate the multilingual paraphrasing at volume."
-  - "Deployed on rented GPUs from Paperspace, DigitalOcean, Kaggle and GCP, so the client pays for GPU time rather than owning hardware."
-  - "The first contract's results extended the engagement from 1 to 3 contracts, taking the model from an experiment to a deployed API."
-metrics:
-  - label: "Restricted material paraphrased"
-    before: "refused"
-    value: "handled"
-  - label: "Who controls the model"
-    before: "third party"
-    value: "client-owned"
-  - label: "Contracts won on results"
-    before: "1"
-    value: "3"
+  - "Contracts won on results: 1 → 3. The model went from an experiment to a deployed API."
+  - "Material that hosted assistants such as ChatGPT refused is now paraphrased by a fine-tuned Mistral 7B the client owns."
+  - "Runs on rented GPUs from 4 providers: Paperspace, DigitalOcean, Kaggle and GCP. The client pays for GPU time, not hardware."
+  - "Served as a FastAPI REST API, so the client's systems automate multilingual paraphrasing at volume."
 featured: false
 ---
 
 ## The problem
 
-The client needed to paraphrase specific content for specific resources, in more than one language, at a volume that only automation made practical. Hosted assistants such as ChatGPT refused parts of the material because of their content restrictions, so the work could not simply be sent to a third-party API. What was needed was a model the client controlled: fine-tuned for the paraphrasing task and served from infrastructure they chose.
+The client needed to paraphrase specific content for specific resources in more than one language, at a volume that only made sense with automation. Hosted assistants such as ChatGPT refused parts of the material because of their content restrictions, so the work could not go to a third-party API. The client needed a model they controlled, fine-tuned for paraphrasing and served from infrastructure they chose.
 
 ## What I built
 
-- A fine-tuned Mistral 7B, the open-source model, trained with HuggingFace and orchestrated with LangChain, specialised for the client's multilingual paraphrasing.
-- A FastAPI REST API that wraps the model so the client's own systems call it like any other service.
-- Deployment onto rented GPU machines from Paperspace, DigitalOcean, Kaggle and GCP GPU VMs, so the client pays for GPU time rather than owning hardware.
+- A fine-tuned Mistral 7B, the open-source model, specialised for the client's multilingual paraphrasing, trained with HuggingFace and orchestrated with LangChain.
+- A FastAPI REST API around the model, so the client's own systems call it like any other service.
+- Deployment on rented GPU machines from Paperspace, DigitalOcean, Kaggle and GCP GPU VMs, so the client pays for GPU time and owns no hardware.
 - Python end to end, from the training scripts to the serving code.
 
 ## How it was delivered
 
-The work ran across three contracts. The first covered fine-tuning Mistral 7B and evaluating its output; once the results proved out, two further contracts covered building the REST API and deploying it on rented GPU infrastructure. I was the sole engineer on all three.
-
-## Outcome
-
-A client-owned Mistral 7B that paraphrases multilingual content hosted models would not handle, exposed as a FastAPI service on rented GPUs. The results of the first fine-tuning contract were strong enough that the engagement extended into two more, taking the model from an experiment to a deployed API.
+The work ran across three contracts. The first covered fine-tuning Mistral 7B and evaluating its output, and once the results held up, two more contracts covered building the REST API and deploying it on rented GPU infrastructure. I was the sole engineer on all three.

@@ -5,7 +5,7 @@ lastmod: 2026-12-02
 cover: /images/portfolio/improvtalk-app-cover.jpg
 coverVideo: /videos/covers/improvtalk.mp4
 coverAlt: "ImprovTalk on two phones: the welcome screen with a couple talking on a beach and the home screen with Simulate, Practice, Learn and Solo Drills"
-summary: "ImprovTalk is a voice-first mobile app for building charisma, communication and rapport. You pick a real-world scene, hold one button and talk out loud to a live AI persona, then get a Charisma Score with line-level feedback on what you said and how you sounded. I designed and built it end to end: the design system and UX, the React Native front end, the FastAPI back end, real-time voice, opt-in on-device speech with quantized open models, the three-plan paywall, and the generative AI video ads that market it."
+summary: "ImprovTalk is a voice-first mobile app for charisma and rapport, where you pick a scene, hold one button and talk out loud to a live AI persona. A Charisma Score shows what you said and how you sounded. I designed and built it all, from the React Native app and FastAPI back end to the paywall and AI video ads."
 description: "ImprovTalk, a voice-first React Native app: talk out loud to a live AI persona and get a Charisma Score measured from your voice. Design system, FastAPI, paywall and AI video ads."
 categories:
   - fullstack-uiux
@@ -49,57 +49,39 @@ links:
     - https://youtu.be/x0TMzQMH-w0
     - https://youtu.be/dzK5pUgSMo0
 outcomes:
-  - "Practice, Simulate, Learn, History and Custom Practice now share one session path (setup, live voice call, score, history) instead of five disconnected features."
-  - "Practice happens out loud and unscripted: hold one button, talk to a live AI persona in real time, and get a Charisma Score with pace, pauses, intonation and fillers measured from your own voice."
-  - "The drifting visual language is now one token palette on iOS and Android; CI fails the build on any colour literal outside the token file, and the brand gradient moved from every button to Hold-to-speak and the intro only."
-  - "Video ads for Instagram, Meta, TikTok and YouTube come from one brief through a Claude-driven Higgsfield pipeline instead of being produced by hand."
-  - "Speech recognition, voice and noise suppression can now run on the phone as an opt-in, through sherpa-onnx with cloud fallback; on a laptop CPU, INT8 cut Whisper-base.en's size by 45% and its compute by 31% for 0.3 points of word error rate."
-metrics:
-  - label: "Session path"
-    before: "5 features"
-    value: "1 journey"
-  - label: "Colour values outside the tokens"
-    before: "hand-typed"
-    value: "fail in CI"
-  - label: "Where the brand gradient appears"
-    before: "every button"
-    value: "2 places"
-  - label: "Video ad production"
-    before: "by hand"
-    value: "generated"
-  - label: "Whisper-base.en real-time factor, INT8"
-    before: "0.19"
-    value: "0.13"
-  - label: "Lowest speech-to-text WER, INT8"
-    value: "2.7%"
+  - "5 separate features → 1 session path: setup, live voice call, score, history."
+  - "Whisper-base.en in INT8 on a laptop CPU: 45% smaller and 31% less compute, for 0.3 points of word error rate."
+  - "Lowest speech-to-text word error rate measured on a laptop CPU: 2.7% (Parakeet TDT 0.6B v3, INT8)."
+  - "Brand gradient: every button → 2 places. CI fails the build on any colour outside the token file."
+  - "Video ads for 4 platforms come from 1 brief. Before, they were produced by hand."
 featured: true
 order: 3
 ---
 
 ## The problem
 
-Charisma is a set of trainable behaviours, listening and building on what the other person said, and real conversations are unscripted. The only honest practice is out loud, unrehearsed and with feedback, which is what ImprovTalk is for. The build had two product problems to solve first. Practice, Simulate, Learn, History and Custom Practice had accumulated as separate features, while what users want is one path: set up, talk, get scored, look back, and see progress. And the visual language had drifted: a navy theme, six iOS system colours on the Home tiles, hand-typed reds and a brand gradient on every button, with nothing deciding between them.
+Charisma is a set of trainable behaviours, such as listening and building on what the other person said, and because real conversations have no script the only honest way to practise it is out loud, with feedback. The app itself had two problems to solve first. Practice, Simulate, Learn, History and Custom Practice had grown as five separate features, while users want one path from setup to score, and the visual language had drifted into a navy theme, six iOS system colours on the Home tiles, hand-typed reds and a brand gradient on every button.
 
 ## What I built
 
-- **Scenes and live personas.** Pick a real-world scene, a café, a bar, the beach, a gym, a festival, campus or the street, hold one button and talk. The AI persona answers aloud in real time over OpenAI real-time voice and WebRTC; there is no typing.
-- **Charisma Score with line-level feedback.** When the conversation ends you get what worked, what to work on and how you sounded: pace, pauses, intonation and fillers, measured from your own voice rather than guessed. The score weighs fluency, confidence and improvisation.
-- **Simulate.** Multi-round scenarios against different personality blends, with a verdict after each run.
-- **Learn and Custom Practice.** 104 techniques and 27 catalogs of things to talk about; Custom Practice builds a persona from a description or from a public Instagram profile.
-- **Real Talk.** Upload a recording or describe a conversation you had and get a 0–100 grade, a transcript and advice on openers and next steps.
-- **Plans and languages.** Free, Pro and Max on Apple In-App Purchase and Stripe, in English, Spanish and Russian.
+- **Scenes and live personas.** You pick a real-world scene such as a café, a bar or the beach, hold one button and talk. The AI persona answers aloud in real time over OpenAI real-time voice and WebRTC, so there is no typing at any point.
+- **Charisma Score with line-level feedback.** After the conversation you see what worked, what to work on and how you sounded, with pace, pauses, intonation and fillers measured from your own voice. The score itself weighs fluency, confidence and improvisation.
+- **Simulate.** These are multi-round scenarios that you play against different personality blends, with a verdict after each run.
+- **Learn and Custom Practice.** Learn holds 104 techniques and 27 catalogs of things to talk about, while Custom Practice builds a persona from a description or a public Instagram profile.
+- **Real Talk.** You upload a recording or describe a conversation you had, and you get back a 0–100 grade, a transcript and advice on openers and next steps.
+- **Plans and languages.** The app comes in Free, Pro and Max plans that run on Apple In-App Purchase and Stripe, and it works in English, Spanish and Russian.
 
 ## The app in use
 
-Four screen recordings, one per screen, with what you are looking at and why it is built that way.
+There are four screen recordings, one per screen, and each one says what you see and why it is built that way.
 
 <Screen src="/videos/improvtalk-home.mp4" poster="/videos/improvtalk-home.webp" ratio="480 / 1040" title="Intro and Home">
 
 ### 1. Intro and Home
 
-The splash is the wordmark over a café at night and the line "Practice. Win. Repeat.", then Home. Three numbers sit at the top, streak, Charisma Score and closed rate, with a banner under them asking you to sign in to practice live and save progress. Then the six entry points: Simulate, Practice, Learn, Real Talk, Stats and History, Practice and Real Talk with a lock badge, and a tab bar that repeats the four surfaces you use most.
+The splash shows the wordmark over a café at night and the line "Practice. Win. Repeat.", and then comes Home. Three numbers sit at the top, which are the streak, the Charisma Score and the closed rate, and a banner under them asks you to sign in to practice live and save progress. Below are six entry points called Simulate, Practice, Learn, Real Talk, Stats and History, of which Practice and Real Talk carry a lock badge. A tab bar repeats the four surfaces you use most.
 
-**Why it looks like this.** This is the "one journey" fix from the problem above: every feature starts from the same screen and reports back to the same three numbers, instead of living as a separate tab with its own look.
+**Why it looks like this.** This is the "one journey" fix, because every feature starts from the same screen and reports back to the same three numbers.
 
 </Screen>
 
@@ -107,9 +89,9 @@ The splash is the wordmark over a café at night and the line "Practice. Win. Re
 
 ### 2. Simulate and Practice: setting up a session
 
-Simulate comes first, where an AI runs the whole approach and you read the scored transcript and the coach panel's verdicts, with the list of scenes to pick from: Free Improv, Bar, Beach, Swimming Pool, Festival, Park, Campus, Gym, Zoo, Aquarium, Trail, Airport, Street, Date. Practice uses the same scenes for your own sessions. Opening Bar shows its situations as round buttons, "Let me guess your drink", "Honest signature-drink verdict", "What are you drinking?", "Out with her friend". Choose one and the setup screen tells you who you are talking with and the situation, then one row per setting: language, disposition, mood, country, region, guard, jealous friends and the personality blend, Red, Blue, Yellow and Green at 25% each, always totalling 100. One button closes it: Start talking.
+Simulate comes first, where an AI runs the whole approach and you read the scored transcript and the coach panel's verdicts. The scene list runs from Free Improv, Bar and Beach to Airport, Street and Date, and Practice uses the same scenes for your own sessions. Opening Bar shows its situations as round buttons, such as "Let me guess your drink" and "What are you drinking?". When you choose one, the setup screen says who you are talking with and what the situation is, followed by one row per setting, such as language, mood, country and the personality blend. The blend is Red, Blue, Yellow and Green at 25% each and always totals 100. A single button, Start talking, closes the screen.
 
-**Why it looks like this.** Every setting is a single line with its value on the right, so a full setup reads top to bottom on one screen and ends in one button. That button is where the session path starts: setup, live voice call, score, history.
+**Why it looks like this.** Every setting is one line with its value on the right, so a full setup reads top to bottom on one screen and ends in one button. That button starts the session path, which goes from setup to the live voice call, the score and the history.
 
 </Screen>
 
@@ -117,9 +99,9 @@ Simulate comes first, where an AI runs the whole approach and you read the score
 
 ### 3. Learn: Coach, Knowledge and Tricks
 
-Learn opens as three collapsed groups with their counts: Coach (3), Knowledge (18) and Tricks (14). Coach holds Conversation Coach, Charisma Training and Daily Routine. Knowledge is the catalogs of things to talk about: Relationship Terms, City Attractions, World Attractions, Tattoos, Amulets, Palm Reading, Coffee Reading, Gestures, Horoscope, Paintings, Sculptures, Movies and more; a MAX badge marks the items that come with the Max plan. The clip ends by opening City Attractions.
+Learn opens as three collapsed groups with their counts: Coach (3), Knowledge (18) and Tricks (14). Coach holds Conversation Coach, Charisma Training and Daily Routine, while Knowledge is the catalogs of things to talk about, such as City Attractions, Palm Reading, Horoscope and Movies. A MAX badge marks the items that come with the Max plan, and the clip ends by opening City Attractions.
 
-**Why it looks like this.** The techniques and catalogs from the list above are what a session draws on, so they sit one tap from Home under a single heading, grouped and counted, rather than scattered as separate features.
+**Why it looks like this.** A session draws on these techniques and catalogs, so they sit one tap from Home under one heading, grouped and counted.
 
 </Screen>
 
@@ -127,19 +109,23 @@ Learn opens as three collapsed groups with their counts: Coach (3), Knowledge (1
 
 ### 4. World Attractions and Stats
 
-World Attractions starts on a world map with a country-and-city search, zooms into Spain, shows its cities as pins and opens Barcelona: a row of city chips and a "Top 10 · Autumn" list, Plaça de Catalunya, Montjuïc Castle, Parc del Mirador del Poble-sec, Ciutadella Park, Park Güell, Rambla de Mar, each with its type, the chance to meet someone and how busy it is. Montjuïc Castle then gets its own page: photos, a one-line description, chance to meet, how busy, why people go there, who you will find and the best time, and "Three ways to start", three openers tagged "With a traveller", "With a local" and "Anyone here", such as "If you could teleport to anywhere you can see from up here, where would you land?". The clip closes on Stats: Practice, Real and Analyze tabs, a time range, the leaderboard, a wording tip, sessions, average and best, the trend against the previous period, the "got the number" and "any contact" rates, and the score trend chart by day, week or month.
+World Attractions starts on a world map with a country-and-city search, then zooms into Spain, shows its cities as pins and opens Barcelona. There you see a row of city chips and a "Top 10 · Autumn" list with places such as Plaça de Catalunya, Montjuïc Castle and Park Güell, each with its type, the chance to meet someone and how busy it is.
 
-**Why it looks like this.** The catalog does not stop at facts: every place ends with something to say there, which is the point of the app. Stats is the "look back and see progress" step of the journey, where the numbers Home summarises get their history.
+Montjuïc Castle then gets its own page with photos, why people go there, who you will find and the best time. It ends with "Three ways to start", which are three openers tagged "With a traveller", "With a local" and "Anyone here", and one of them is "If you could teleport to anywhere you can see from up here, where would you land?".
+
+The clip closes on Stats, which has Practice, Real and Analyze tabs, a leaderboard, sessions with average and best, and the trend against the previous period. It also shows the "got the number" and "any contact" rates and a score trend chart by day, week or month.
+
+**Why it looks like this.** The catalog does not stop at facts, because every place ends with something to say there, which is the point of the app. Stats is the "look back and see progress" step, where the numbers on Home get their history.
 
 </Screen>
 
 ## A design system the build enforces
 
-- **One journey.** Four surfaces, Home, Practice, Learn and History, and a single session path: setup, live voice call, score, history.
-- **A palette you cannot leave.** The five brand colours plus the four an app needs, one accent and four data colours, Satoshi, and a 30 KB Material Symbols subset so the app draws exactly the glyphs the mockups were drawn with. A CI check fails the build on any colour literal outside the token file.
-- **Three versions, one decision.** Flat violet; violet with the gradient kept in two places; violet plus a signal colour. The same screens each time, so the choice was between systems, not aesthetics. The gradient now lives on Hold-to-speak and the intro only, which makes it the signature rather than a button style.
+- **One journey.** The app has four surfaces, Home, Practice, Learn and History, and one session path that goes from setup to the live voice call, the score and the history.
+- **A palette you cannot leave.** The palette is five brand colours, one accent and four data colours, with Satoshi and a 30 KB Material Symbols subset so that the app draws the same glyphs as the mockups. A CI check fails the build on any colour literal outside the token file.
+- **Three versions, one decision.** I compared flat violet, violet with the gradient kept in two places, and violet plus a signal colour, on the same screens each time, so the choice was between systems. The gradient now lives on Hold-to-speak and the intro only, which makes it the signature where before it was a button style.
 - **One flexible element.** On the live screen only the portrait flexes and everything under it has a fixed height, so the controls never leave the screen on any phone.
-- **Motion as feedback.** Press response with haptics, a breathing hold-to-speak disc, a counting score and staggered entrances, all off under Reduce Motion.
+- **Motion as feedback.** Presses respond with haptics, the hold-to-speak disc breathes, the score counts and entrances are staggered, and all of it is off under Reduce Motion.
 
 ![Setup, one line per setting with a personality blend that always totals 100, and Plans with Max first, then Pro and Free](/images/portfolio/improvtalk-setup-plans.jpg)
 
@@ -149,23 +135,25 @@ World Attractions starts on a world map with a country-and-city search, zooms in
 
 ## How it was delivered
 
-React Native with Expo on the New Architecture for iOS and Android; FastAPI with Postgres and Redis behind it; OpenAI real-time voice over WebRTC for the live persona; a Playwright-based profile reader for Custom Practice; Apple In-App Purchase and Stripe for the plans; Prometheus and Grafana for monitoring. Voice recordings are used only to score sessions, and the app does not access contacts, photos or location and shows no ads.
+The app is React Native with Expo on the New Architecture, for iOS and Android, with FastAPI, Postgres and Redis behind it. The live persona uses OpenAI real-time voice over WebRTC, and a Playwright-based profile reader serves Custom Practice. Plans run on Apple In-App Purchase and Stripe, while Prometheus and Grafana do the monitoring.
+
+Voice recordings are used only to score sessions, and the app does not access contacts, photos or location and shows no ads. It has light and dark themes, a three-plan paywall and a live-session layout that fits every phone. It is in TestFlight, with the App Store release in progress.
 
 ## On-device speech: open models benchmarked, then added as an opt-in
 
-The app's voice features ran on hosted APIs. To keep more audio on the user's phone and to cut the cost of each session, I built a benchmark harness that compares open speech models with the hosted path, and then added on-device speech to the app.
+The app's voice features ran on hosted APIs, and I wanted to keep more audio on the user's phone and cut the cost of each session. So I built a benchmark harness that compares open speech models with the hosted path, and then added on-device speech to the app.
 
-- **What was measured.** Speech recognition (Whisper tiny, base and small, Moonshine, Parakeet, a streaming Zipformer), text-to-speech (Piper, Kitten, Kokoro) and noise suppression (GTCRN, DTLN) through ONNX Runtime and sherpa-onnx. Test sets: LibriSpeech, with café and street noise mixed in at 0 to 10 dB SNR, and FLEURS for Spanish and Russian. Small open LLMs (Qwen3, Llama 3.2, Gemma 3, Phi-4-mini) were tested through llama.cpp on the app's real Charisma rubric prompt.
-- **Quantization.** INT8 weights cut Whisper-base.en's size by 45% and its compute by 31% (real-time factor 0.19 → 0.13) for 0.3 points of word error rate (4.8% → 5.1% on LibriSpeech test-clean). Multilingual Whisper-base in INT8 reaches 12.4% WER on Spanish. INT8 made the TTS voices 2.5 to 5 times slower on an x86 CPU, so the voices stay in FP32 and FP16. INT8 also cut Whisper-tiny.en's peak memory by 61% (527 → 207 MB).
-- **Accuracy.** On LibriSpeech test-clean, Parakeet TDT 0.6B v3 in INT8 had the lowest word error rate, 2.7%, and 3.8% on Spanish and 8.2% on Russian. The streaming Zipformer reached 3.4% with a 68 MB model in 74 MB of memory, the smallest footprint at that accuracy. At 0 dB of café or street noise, every model's error rate rose 2.8 to 4.5 times. For the voices, 60 real app lines read back by a speech recognizer came out at 6.4% word error rate for Kitten and 7.7% for Piper Amy, the two voices the app offers.
-- **Real-time noise suppression.** DTLN runs frame by frame at 1.7 ms (p95) per 8 ms hop in a first run, and a static INT8 calibration of it is prepared for the Qualcomm NPU.
-- **What is in the app.** An opt-in setting for on-device dictation, voice and noise suppression through sherpa-onnx (CPU, XNNPACK, NNAPI, QNN and Core ML providers): Moonshine-tiny for English, Whisper-base for Spanish and Russian, and Piper for the English voice. Models download on demand and are checked against SHA-256 checksums, a server manifest can switch models without a release, any failure falls back to the server or the system voice, and the results go to Prometheus. It is not in a store release yet.
-- **Why the LLM stays in the cloud.** A 4-bit 0.6B model scored the rubric 16 points away from Claude Haiku, and it read the prompt at 41 to 127 tokens per second, so a long prompt waits minutes before the first word. On a device, prompt length, not parameter count, dominates latency. Reusing the cached prompt prefix cut the time to the first token about 13 times, but not enough to move the scoring.
+- **What was measured.** I measured open models for speech recognition, text-to-speech and noise suppression, all through ONNX Runtime and sherpa-onnx. The test sets were LibriSpeech with café and street noise mixed in at 0 to 10 dB SNR, and FLEURS for Spanish and Russian, while small open LLMs (Qwen3, Llama 3.2, Gemma 3, Phi-4-mini) were tested through llama.cpp on the app's real Charisma rubric prompt.
+- **Quantization.** INT8 weights cut Whisper-base.en's size by 45% and its compute by 31% (real-time factor 0.19 → 0.13), at a cost of 0.3 points of word error rate (4.8% → 5.1% on LibriSpeech test-clean). INT8 also cut Whisper-tiny.en's peak memory by 61% (527 → 207 MB), but it made the TTS voices 2.5 to 5 times slower on an x86 CPU, so the voices stay in FP32 and FP16.
+- **Accuracy.** On clean speech, Parakeet TDT 0.6B v3 in INT8 had the lowest word error rate at 2.7%, while the streaming Zipformer reached 3.4% with a 68 MB model in 74 MB of memory, the smallest footprint at that accuracy. At 0 dB of café or street noise, every model's error rate rose 2.8 to 4.5 times. The app's two voices, Kitten and Piper Amy, scored 6.4% and 7.7% when a speech recognizer read back 60 real app lines.
+- **Real-time noise suppression.** In a first run, DTLN works frame by frame at 1.7 ms (p95) per 8 ms hop, and a static INT8 calibration of it is prepared for the Qualcomm NPU.
+- **What is in the app.** The app has an opt-in setting for on-device dictation, voice and noise suppression through sherpa-onnx (CPU, XNNPACK, NNAPI, QNN and Core ML providers), using Moonshine-tiny for English, Whisper-base for Spanish and Russian, and Piper for the English voice. Models download on demand and are checked against SHA-256 checksums, and a server manifest can switch models without a release. Any failure falls back to the server or the system voice, and the results go to Prometheus. It is not in a store release yet.
+- **Why the LLM stays in the cloud.** A 4-bit 0.6B model scored the rubric 16 points away from Claude Haiku, and it read the prompt at 41 to 127 tokens per second, so a long prompt waits minutes before the first word. On a device it is prompt length that dominates latency, not parameter count. Reusing the cached prompt prefix cut the time to the first token about 13 times, but that was not enough to move the scoring.
 - **Where the numbers come from.** Every number above was measured on an x86 laptop CPU, and speeds are quoted only for the Whisper models, whose runs were not slowed by other load. Phone and Snapdragon NPU measurements are next.
 
 ### Measured results
 
-All runs on an x86 laptop CPU (Intel i5, 4 threads) with sherpa-onnx and ONNX Runtime. Word error rate (WER, %) on 100 LibriSpeech test-clean utterances, with café and street noise mixed in at 10, 5 and 0 dB, and on 50 FLEURS utterances each for Spanish and Russian. Speed is the real-time factor (RTF, compute time ÷ audio time) and the median latency, given only for runs on an unloaded machine.
+All runs used an x86 laptop CPU (Intel i5, 4 threads) with sherpa-onnx and ONNX Runtime. Word error rate (WER, %) is on 100 LibriSpeech test-clean utterances, also with café and street noise mixed in at 10, 5 and 0 dB, while Spanish and Russian use 50 FLEURS utterances each. Speed is the real-time factor (RTF, compute time ÷ audio time) and the median latency, and it is given only for runs on an unloaded machine.
 
 | Speech-to-text model | Precision | Clean | 10 dB | 5 dB | 0 dB | Spanish | Russian | Size | Speed |
 |---|---|---|---|---|---|---|---|---|---|
@@ -198,12 +186,12 @@ The voices scored 3.19 to 3.40 on DNSMOS overall quality.
 | DTLN | 2.04 | 12.5 dB | 0.918 | 2.78 | 0.12 |
 | DPDFNet2 | 2.12 | 14.2 dB | 0.951 | 3.25 | 0.37 |
 
-On identical DTLN weights, LiteRT and ONNX Runtime gave the same quality in FP32 (PESQ 2.039, SI-SDR 12.46 dB); LiteRT INT8 cost 3.4% of PESQ. The 50-clip noise run, the language-model sweep and phone and Snapdragon NPU runs are still to come.
+On identical DTLN weights, LiteRT and ONNX Runtime gave the same quality in FP32 (PESQ 2.039, SI-SDR 12.46 dB), while LiteRT INT8 cost 3.4% of PESQ. Still to come are the 50-clip noise run, the language-model sweep, and phone and Snapdragon NPU runs.
 
 
 ## Marketing: generative AI video ads
 
-The same toolchain markets the app. A pipeline on the Higgsfield API, with Claude driving the prompts and creative direction for each customer segment and platform, produces tailored variants for Instagram, Meta, TikTok and YouTube from one brief. The same brief was run through Seedance and Kling 2.6 Pro so the difference is visible before a campaign commits to one model; both outputs are below and the pipeline code is on GitHub.
+The same toolchain markets the app. A pipeline on the Higgsfield API turns one brief into tailored variants for Instagram, Meta, TikTok and YouTube, with Claude driving the prompts and the creative direction for each customer segment and platform. I ran the same brief through Seedance and Kling 2.6 Pro, so the difference is visible before a campaign commits to one model. Both outputs are below, and the pipeline code is on GitHub.
 
 Seedance:
 
@@ -212,7 +200,3 @@ Seedance:
 Kling 2.6 Pro:
 
 <YouTube id="dzK5pUgSMo0" />
-
-## Outcome
-
-A coherent, token-driven UI on iOS and Android with light and dark themes, a three-plan paywall and a live-session layout that fits every phone. The app is in TestFlight with the App Store release in progress, and its ads are generated rather than produced by hand.

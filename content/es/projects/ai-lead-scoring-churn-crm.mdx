@@ -1,33 +1,25 @@
 ---
 title: "Motor de lead scoring y detección de churn con IA (S1mple.ai)"
 coverAlt: "Dashboard en Next.js con puntuaciones de leads y riesgo de abandono por cuenta"
-summary: "Motor de IA que puntúa leads por probabilidad de volver a convertir y detecta riesgo de abandono dentro de S1mple.ai, con dashboard en Next.js, backend en FastAPI y LangChain y conectores MCP a HubSpot, Monday, Zoho y cuatro bases de datos, escalado en Kubernetes."
+summary: "Un motor de IA dentro de S1mple.ai que puntúa leads por probabilidad de volver a convertir y detecta riesgo de abandono, con un dashboard en Next.js que muestra las puntuaciones. El backend es FastAPI y LangChain, los conectores MCP lo enlazan con HubSpot, Monday, Zoho y cuatro bases de datos, y escala en Kubernetes."
 description: "SaaS de lead scoring y detección de churn con IA: dashboard Next.js, FastAPI, LangChain, conectores MCP a HubSpot/Monday/Zoho y Postgres/MySQL/Supabase/MongoDB, Kubernetes."
 outcomes:
-  - "En lugar de un presupuesto repartido por igual en todo el CRM, el esfuerzo de marketing se concentra ahora en las cuentas con más probabilidad de volver a convertir y en las que están en riesgo de abandono."
-  - "Cada contacto recibe dos señales, probabilidad de repetir conversión y riesgo de abandono, y el dashboard muestra el razonamiento de cada una."
-  - "Las puntuaciones salen de los datos que el cliente ya tenía: HubSpot, Monday y Zoho mediante conectores MCP, y Postgres, MySQL, Supabase o MongoDB, con herramientas en lugar de código pegamento a medida."
-  - "Los resultados vuelven al CRM además de al dashboard, para que las campañas actúen sobre ellos donde están los contactos."
-metrics:
-  - label: "CRM conectados mediante MCP"
-    value: "3"
-  - label: "Bases de datos del cliente sin migrar"
-    value: "4"
+  - "Esfuerzo de marketing: repartido por igual en el CRM → centrado en las cuentas que pueden volver a convertir o en riesgo de abandono."
+  - "2 señales por contacto: probabilidad de repetir conversión y riesgo de abandono. El dashboard muestra el razonamiento."
+  - "3 CRM conectados mediante MCP: HubSpot, Monday y Zoho."
+  - "4 bases de datos del cliente usadas sin migrar: PostgreSQL, MySQL, Supabase y MongoDB."
+  - "1 motor de puntuación, independiente del CRM y de la base de datos. Ahora es un módulo de la plataforma S1mple.ai."
 ---
 
 ## El problema
 
-El presupuesto de marketing se reparte por igual en todo el CRM porque nadie sabe qué cuentas merecen atención. El cliente quería puntuar cada contacto por probabilidad de repetir conversión y por riesgo de abandono, usando los datos que ya tenía en su CRM y su base de datos, para concentrar las campañas en las pocas cuentas donde el esfuerzo cambia de verdad el resultado.
+El presupuesto de marketing se reparte por igual en todo el CRM porque nadie sabe qué cuentas merecen atención. El cliente quería puntuar cada contacto por probabilidad de repetir conversión y por riesgo de abandono, a partir de los datos que ya tenía en su CRM y su base de datos, para que las campañas se centren en las pocas cuentas donde el esfuerzo cambia el resultado.
 
 ## Qué construí
 
 - Un dashboard en Next.js que muestra las puntuaciones, las alertas de abandono y el razonamiento de cada una.
-- Un backend en FastAPI que orquesta las ejecuciones de puntuación y sirve los resultados al dashboard y de vuelta al CRM.
-- Puntuación y clasificación de churn basadas en LangChain, con servidores MCP como capa de integración para que el agente lea y escriba mediante herramientas y no con código pegamento a medida.
+- Un backend en FastAPI que ejecuta la puntuación y sirve los resultados al dashboard y de vuelta al CRM.
+- Puntuación y clasificación de churn con LangChain, con los servidores MCP como capa de integración, así que el agente lee y escribe mediante herramientas y no necesita código pegamento a medida.
 - Conectores CRM para HubSpot, Monday y Zoho.
 - Conectores de base de datos para PostgreSQL, MySQL, Supabase y MongoDB, para que el motor funcione sobre lo que el cliente ya tiene.
-- Orquestación de contenedores en Kubernetes para escalado y gestión.
-
-## Resultado
-
-Esfuerzo de marketing concentrado en cuentas de alta propensión y en riesgo, un único motor de puntuación independiente del CRM y de la base de datos, y un módulo de producto que ahora vive dentro de la plataforma S1mple.ai.
+- Kubernetes para escalar y gestionar los contenedores.

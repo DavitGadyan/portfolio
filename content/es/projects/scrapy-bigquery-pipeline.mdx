@@ -1,38 +1,26 @@
 ---
 title: "Pipeline de datos con Scrapy y BigQuery"
 coverAlt: "Logotipo de Scrapy con anillo verde y espátula junto al logotipo de Python"
-summary: "Pipeline de web scraping con Scrapy que extrae anuncios de coches siniestrados de un sitio sin API utilizable, lee las URL objetivo de una tabla de BigQuery y escribe los registros extraídos en varias tablas de BigQuery. Desarrollado en Python para un cliente particular y desplegado en la nube como un bot que funciona 24/7."
+summary: "Un scraper que recoge anuncios de coches siniestrados de un sitio sin API utilizable, lee las URL objetivo de una tabla de BigQuery y escribe los registros en varias tablas de BigQuery. Lo desarrollé en Python con Scrapy para un cliente particular, y funciona en la nube 24/7 como un bot."
 description: "Pipeline de web scraping con Scrapy en Python que lee URL objetivo de BigQuery y escribe anuncios de coches siniestrados en tablas de BigQuery, desplegado en la nube 24/7."
 outcomes:
-  - "El sitio no ofrecía una API utilizable, así que un spider de Scrapy extrae los anuncios de coches siniestrados y los escribe en varias tablas de BigQuery que el cliente ya usa."
-  - "El bot funciona 24/7 en la nube en lugar de desde un portátil, así que nadie tiene que arrancarlo a mano y las tablas se mantienen al día."
-  - "Las URL objetivo se leen de una tabla de BigQuery, así que la lista de páginas puede cambiar sin tocar el código."
-  - "Los resultados llegan directamente a BigQuery, así que los datos son consultables en cuanto el spider termina una página."
-metrics:
-  - label: "Dónde se ejecuta el scraper"
-    before: "Portátil"
-    value: "Nube, 24/7"
-  - label: "Pasos manuales para ejecutarlo"
-    value: "Ninguno"
-  - label: "Cambios de código al cambiar las URL"
-    value: "Ninguno"
+  - "El scraper pasó de un portátil a la nube. Ahora funciona 24/7."
+  - "0 pasos manuales para ejecutarlo. Nadie arranca el bot a mano."
+  - "0 cambios de código para actualizar las URL objetivo. La lista vive en una tabla de BigQuery."
+  - "Los registros llegan a tablas de BigQuery que el cliente ya usa. Se pueden consultar en cuanto se extrae una página."
 ---
 
 ## El problema
 
-El cliente necesitaba datos estructurados sobre coches siniestrados de un sitio web de anuncios que no ofrecía una API en condiciones. La lista de páginas a rastrear ya vivía en BigQuery, y los registros extraídos tenían que volver a BigQuery, así que un scraping puntual o una exportación a CSV no servían. El scraper tenía que ser un servicio que funcionara de forma continua y mantuviera las tablas al día.
+El cliente necesitaba datos estructurados sobre coches siniestrados de un sitio web de anuncios que no tenía una API en condiciones. La lista de páginas a rastrear ya vivía en BigQuery y los registros tenían que volver allí, así que un scraping puntual o una exportación a CSV no servían. El scraper tenía que funcionar siempre y mantener las tablas al día.
 
 ## Qué construí
 
 - Un spider de Scrapy en Python que rastrea las páginas de anuncios de coches siniestrados y extrae los campos que el cliente necesitaba.
-- Una etapa de entrada desde BigQuery: el spider lee sus URL objetivo de una tabla de BigQuery en lugar de una lista fija en el código.
-- Pipelines de ítems de Scrapy que toman los elementos extraídos y los vuelcan en varias tablas de salida de BigQuery.
-- El despliegue del bot de Scrapy en la nube para que funcione 24/7 en lugar de desde un portátil.
+- Una etapa de entrada desde BigQuery, de modo que el spider lee sus URL objetivo de una tabla y no de una lista fija en el código.
+- Pipelines de ítems de Scrapy que vuelcan los elementos extraídos en varias tablas de salida de BigQuery.
+- Un despliegue en la nube, para que el bot funcione 24/7 y no desde un portátil.
 
 ## Datos e infraestructura
 
-BigQuery era a la vez el origen y el destino. Mantener la cola de URL en una tabla permitía cambiar la lista de objetivos sin tocar el código, y escribir los resultados directamente en BigQuery hacía que los datos fueran consultables en cuanto el spider terminaba una página. Ejecutar el bot en la nube eliminó la necesidad de que alguien lo arrancara a mano.
-
-## Resultado
-
-Un pipeline de scraping con BigQuery como entrada y salida que funciona las 24 horas en la nube y extrae anuncios de coches siniestrados de un sitio sin API utilizable. El cliente obtiene datos frescos y consultables en las tablas que ya usa, sin pasos manuales.
+BigQuery era a la vez el origen y el destino. La cola de URL está en una tabla, así que los objetivos pueden cambiar sin tocar el código, y los resultados van directos a BigQuery, donde se pueden consultar en cuanto el spider termina una página. Como el bot funciona en la nube, nadie tiene que arrancarlo a mano.

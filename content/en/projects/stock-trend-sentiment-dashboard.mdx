@@ -5,7 +5,7 @@ lastmod: 2026-10-29
 client: Equeum (fka Machina Software)
 cover: /images/portfolio/stock-trend-sentiment.jpg
 coverAlt: "Equeum stock analysis dashboard: ticker selector, date range, smoothing slider and sentiment versus price chart"
-summary: "Web dashboard for Equeum (formerly Machina Software) that lets an analyst pick a stock ticker and compare its Google Trends search interest with sentiment scores from several APIs, charting correlations and patterns between the two. Built in Python as two linked apps, then extended with Reddit sentiment analysis against price changes and returns during the GameStop episode."
+summary: "A web dashboard for Equeum (formerly Machina Software) where an analyst picks a stock ticker and compares its Google Trends search interest with sentiment scores from several APIs, and charts show correlations and patterns between the two. Built in Python as two linked apps, it later gained Reddit sentiment analysis against price changes and returns during the GameStop episode."
 description: "Stock trend and sentiment dashboard for Equeum: Python web app combining the Google Trends API, sentiment APIs and Reddit data with correlation charts per ticker."
 categories:
   - data-science-ml
@@ -29,34 +29,25 @@ stack:
   security: []
 links: {}
 outcomes:
-  - "Search interest and sentiment lived in different APIs that an analyst had to pull by hand; now picking a ticker fetches Google Trends and several sentiment APIs and shows both immediately."
-  - "Charts line up the trend and sentiment series and surface correlations and recurring patterns, so an analyst sees whether attention moves with price without running code."
+  - "Getting trends and sentiment for a stock: pulled by hand from separate APIs → 1 ticker pick."
+  - "2 linked apps fetch Google Trends and several sentiment APIs for the chosen ticker."
+  - "Code the analyst has to run: none. Charts line up both series and show correlations and recurring patterns."
   - "A Reddit study relates price changes and returns to public sentiment for meme stocks such as GameStop."
-metrics:
-  - label: "Getting trends and sentiment per stock"
-    before: "By hand"
-    value: "One ticker"
-  - label: "Code the analyst has to run"
-    value: "None"
 featured: false
 ---
 
 ## The problem
 
-Equeum (formerly Machina Software) wanted a way to see whether public attention and mood around a stock moved with its price. Search interest and sentiment live in different APIs, so an analyst had to pull each one by hand before any comparison was possible. The ask was a web-based UI where someone picks a ticker and immediately sees trends, sentiment and how they relate.
+Equeum (formerly Machina Software) wanted to see whether public attention and mood around a stock moved with its price. Search interest and sentiment live in different APIs, so an analyst had to pull each one by hand before any comparison was possible. The ask was a web UI where someone picks a ticker and immediately sees trends, sentiment and how they relate.
 
 ## What I built
 
 - A web dashboard where the user selects a ticker from a list of supported stocks.
-- Two separate apps behind it: one fetches the latest search trends for that stock from the Google Trends API, the other collects sentiment scores for it from several sentiment APIs.
-- A set of charts that line the two series up and surface correlations and recurring patterns between stock sentiment and trend data.
-- A Reddit analysis layer that relates price changes and returns to public sentiment for specific stocks, built around the GameStop episode.
-- Python throughout, from the API clients to the correlation analysis feeding the charts.
+- Two separate apps behind it, one that fetches the latest search trends for that stock from the Google Trends API and another that collects its sentiment scores from several sentiment APIs.
+- Charts that line the two series up and show correlations and recurring patterns between stock sentiment and trend data.
+- A Reddit analysis layer built around the GameStop episode, which relates price changes and returns to public sentiment for specific stocks.
+- Python throughout, from the API clients to the correlation analysis behind the charts.
 
 ## Data and infrastructure
 
-The value of the tool is in joining sources that were never designed to be joined: Google Trends series, scores from multiple sentiment providers, Reddit posts and price history. Each source is fetched per ticker and charted alongside the others, so the correlation views compare comparable series rather than raw, separate feeds.
-
-## Outcome
-
-Equeum got two linked apps that turn a ticker selection into trend and sentiment series with correlation charts, plus a Reddit study showing how public sentiment tracked price moves and returns for meme stocks such as GameStop.
+The tool joins sources that were never designed to be joined, namely Google Trends series, scores from several sentiment providers, Reddit posts and price history. Each source is fetched per ticker and charted next to the others, so the correlation views compare comparable series and not raw, separate feeds.

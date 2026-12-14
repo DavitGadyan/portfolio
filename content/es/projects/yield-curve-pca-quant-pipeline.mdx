@@ -1,41 +1,28 @@
 ---
 title: "Pipeline cuantitativo de PCA sobre la curva de tipos (Bloomberg)"
 coverAlt: "Ilustración de análisis de componentes principales con tickers bursátiles y un gráfico de sedimentación"
-summary: "Pipeline cuantitativo en Python que extrae la curva de tipos por sectores de Bloomberg vía xbbg, la estandariza con pandas, numpy y StandardScaler y aplica PCA de scikit-learn para obtener los movimientos dominantes. Los residuos de reconstrucción señalan automáticamente los sectores caros o baratos, un KMeans opcional agrupa patrones similares y gráficos de Matplotlib y Plotly permiten la revisión interactiva."
+summary: "Un pipeline en Python que encuentra los sectores caros y baratos de la curva de tipos. Extrae datos de Bloomberg vía xbbg, los estandariza con pandas y StandardScaler y aplica un PCA que obtiene los movimientos dominantes, cuyos residuos señalan los sectores mal valorados. Un KMeans opcional agrupa patrones similares y los gráficos de Matplotlib y Plotly apoyan la revisión."
 description: "Pipeline cuantitativo en Python: curva de tipos de Bloomberg vía xbbg, PCA de scikit-learn por sectores, señales de caro/barato por residuos, KMeans opcional y gráficos Plotly."
 outcomes:
-  - "Detectar a ojo los sectores mal valorados era lento e inconsistente; ahora los residuos de reconstruir cada sector con los componentes principales más importantes señalan automáticamente los segmentos caros o baratos."
-  - "Todo el flujo, desde descargar las curvas de Bloomberg vía xbbg hasta señalar los sectores, se ejecuta como un único programa en Python y no como una cadena de exportaciones manuales y hojas de cálculo."
-  - "El analista profundiza en cada señal con gráficos interactivos de Plotly en lugar de leer tablas, y un KMeans opcional agrupa los sectores con patrones de residuos similares."
-metrics:
-  - label: "Señales de sector caro o barato"
-    before: "A ojo"
-    value: "Automáticas"
-  - label: "Flujo de Bloomberg a señales"
-    before: "Manual"
-    value: "1 programa"
-  - label: "Revisión del analista"
-    before: "Tablas"
-    value: "Interactiva"
+  - "De los datos de Bloomberg a las señales por sector: exportaciones manuales y hojas de cálculo → 1 programa en Python."
+  - "Sectores caros o baratos: detectados a ojo → señalados automáticamente con los residuos del PCA."
+  - "Revisión del analista: tablas → 2 salidas gráficas, Matplotlib estático y Plotly interactivo."
+  - "Un KMeans opcional agrupa los sectores con patrones de residuos similares."
 ---
 
 ## El problema
 
-Una curva de tipos se mueve sobre todo a lo largo de unos pocos factores dominantes, y un sector que se aleja de lo que esos factores implican está caro o barato respecto al resto de la curva. Detectarlo a ojo en muchos sectores es lento e inconsistente. El cliente quería un pipeline en Python ágil que extrajera los datos de Bloomberg, ejecutara la descomposición y señalara los sectores mal valorados sin trabajo manual.
+Una curva de tipos se mueve sobre todo a lo largo de unos pocos factores dominantes, y un sector que se aleja de lo que esos factores implican está caro o barato respecto al resto de la curva. Detectarlo a ojo en muchos sectores es lento e inconsistente, así que el cliente quería un pipeline en Python que extrajera los datos de Bloomberg, ejecutara la descomposición y señalara los sectores mal valorados sin trabajo manual.
 
 ## Qué construí
 
-- Ingesta de datos desde Bloomberg a través de la librería xbbg, cargando las series de la curva de tipos sector por sector en pandas.
-- Preprocesado con pandas, numpy y el StandardScaler de scikit-learn para que todos los sectores estén en una escala comparable antes de la descomposición.
+- Ingesta de datos desde Bloomberg con la librería xbbg, que carga las series de la curva de tipos sector por sector en pandas.
+- Preprocesado con pandas, numpy y el StandardScaler de scikit-learn, para que todos los sectores queden en una escala comparable antes de la descomposición.
 - Análisis de componentes principales (PCA) con scikit-learn para extraer los movimientos dominantes de la curva entre sectores.
-- Reconstrucción de los tipos de cada sector a partir de los componentes principales más importantes, usando el residuo entre el tipo real y el reconstruido para marcar automáticamente los segmentos como caros o baratos.
-- Clustering opcional con KMeans para agrupar los sectores cuyos patrones de residuos se parecen.
-- Salida visual en Matplotlib para gráficos estáticos y en Plotly para el análisis interactivo.
+- Reconstrucción de los tipos de cada sector a partir de los componentes principales más importantes, de modo que el residuo entre el tipo real y el reconstruido marca automáticamente un segmento como caro o barato.
+- Clustering opcional con KMeans que agrupa los sectores con patrones de residuos parecidos.
+- Gráficos en Matplotlib para vistas estáticas y en Plotly para el análisis interactivo, con los que el cliente profundiza en cada señal y no tiene que leer tablas.
 
 ## Datos e infraestructura
 
-Los datos vienen directamente de Bloomberg a través de xbbg, de modo que todo el flujo, desde descargar las curvas hasta señalar los sectores mal valorados, se ejecuta como un único programa en Python y no como una cadena de exportaciones manuales y hojas de cálculo.
-
-## Resultado
-
-El PCA extrae los movimientos dominantes de la curva y los residuos de reconstruir cada sector señalan automáticamente los segmentos mal valorados. El KMeans opcional agrupa los patrones de residuos similares, y la salida en Plotly permite al cliente profundizar en cada señal de forma interactiva en lugar de leer tablas.
+Los datos vienen directamente de Bloomberg a través de xbbg, y todo el flujo se ejecuta como un único programa en Python, desde descargar las curvas hasta señalar los sectores mal valorados, sin una cadena de exportaciones manuales y hojas de cálculo.

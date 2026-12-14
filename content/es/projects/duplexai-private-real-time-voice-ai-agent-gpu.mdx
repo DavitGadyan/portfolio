@@ -1,29 +1,19 @@
 ---
 title: "DuplexAI: agente de voz IA privado y en tiempo real en una sola GPU"
 coverAlt: "Portada de DuplexAI, una foto generada de un portátil, un micrófono blanco de sobremesa y unos auriculares blancos sobre una mesa de roble claro en una oficina luminosa; el portátil muestra el espacio de trabajo de analista real de DuplexAI con tarjetas de ingresos, un gráfico de ingresos por segmento, la tabla de detalle trimestral y el panel de la sesión de voz en directo. Texto: Voice AI, self-hosted. DuplexAI. A private voice agent that keeps talking while it researches. First reply in 0.65 s. 3 reports compared: 11 to 17 s. One 16 GB GPU, no cloud AI"
-summary: "Una empresa quiere un asistente de voz que pueda leer sus informes internos, pero no puede enviar voz ni documentos a un servicio de IA alojado. DuplexAI es una plataforma de voz y agentes autoalojada que funciona en una GPU de 16 GB. Un Agente de Voz rápido mantiene la conversación. Cuando una petición necesita documentos o varios pasos, pasa el trabajo a un Agente de Razonamiento aparte, sigue hablando y dice el resultado con sus fuentes cuando llega. Pide aprobación antes de actuar, por ejemplo antes de programar una revisión, y puede moverse por la aplicación con la voz. El reconocimiento de voz, dos modelos de lenguaje, la recuperación y la síntesis de voz son modelos de pesos abiertos en el hardware de la propia empresa, y no se llama a ningún servicio de IA externo. En una GPU RTX 4090 de portátil la primera respuesta hablada empieza 0,65 s después de que el usuario deja de hablar, y una comparación de tres informes trimestrales vuelve en 11 a 17 s con 4 fuentes citadas."
+summary: "DuplexAI es un agente de voz autoalojado en una GPU de 16 GB, donde un Agente de Voz rápido sigue hablando mientras otro agente lee los informes de la empresa. La primera respuesta hablada empieza en 0,65 s y comparar tres informes trimestrales tarda de 11 a 17 s con 4 fuentes citadas, sin ningún servicio de IA externo."
 description: "Agente de voz autoalojado en tiempo real en una GPU de 16 GB: faster-whisper, Qwen3.5 en llama.cpp, Kokoro TTS, agente LangGraph por NATS, RAG con BGE-M3, FastAPI, Next.js."
 outcomes:
-  - "La conversación no se detiene mientras se investiga: un Agente de Voz rápido responde y un Agente de Razonamiento aparte trabaja en segundo plano, así que una comparación de tres informes que tardaba de 3 a 4 minutos en la primera versión solo con CPU vuelve en 11 a 17 s en la GPU mientras el usuario sigue hablando."
-  - "La respuesta empieza en menos de un segundo: el primer audio hablado empieza 0,65 s después del fin de la voz del usuario en la sesión grabada y 0,86 s en la prueba automática de extremo a extremo, frente a un objetivo de 1,5 s."
-  - "No se llama a ningún servicio de IA externo: el reconocimiento de voz, los dos modelos de lenguaje, la recuperación y la síntesis de voz funcionan en una GPU RTX 4090 de portátil con 16 GB, los contenedores de los modelos no tienen ruta a internet y se superan 31 de 31 comprobaciones de aislamiento de red."
-  - "Las respuestas se pueden comprobar y las acciones necesitan a una persona: cada resultado de investigación lista los pasajes de los informes que usó, y una herramienta con efectos, como programar una revisión, espera a que alguien pulse Approve."
-  - "El agente de voz elige la acción correcta: 14 de 14 peticiones etiquetadas por una persona se encaminaron bien entre responder, investigar, navegar, actualizar una tarea, cancelar una tarea y pedir una aclaración."
-metrics:
-  - label: "Análisis de 3 informes, de CPU a GPU"
-    before: "3 a 4 min"
-    value: "11 a 17 s"
-  - label: "Fin de la voz a primera respuesta hablada"
-    value: "0,65 s"
-  - label: "Peticiones de voz bien encaminadas"
-    value: "14 / 14"
-  - label: "Servicios de IA externos llamados"
-    value: "0"
+  - "Comparación de tres informes: 3 a 4 min en la primera versión solo con CPU → 11 a 17 s en una GPU, mientras el usuario sigue hablando."
+  - "Primera respuesta hablada 0,65 s después de que el usuario deja de hablar. El objetivo era 1,5 s."
+  - "0 servicios de IA externos llamados. Se superan 31 de 31 comprobaciones de aislamiento de red."
+  - "14 de 14 peticiones de voz etiquetadas por una persona encaminadas a la acción correcta."
+  - "Cada respuesta de investigación lista los pasajes que usó. Una acción con efectos espera a que alguien pulse Approve."
 ---
 
 ## El problema
 
-Un asistente de voz solo resulta natural cuando responde en cerca de un segundo, y solo es útil cuando puede trabajar con los datos de la empresa. Las API de voz alojadas dan esa velocidad, pero entonces la voz, las transcripciones y los documentos salen de la empresa. Y cuando un mismo modelo habla e investiga, la conversación se congela mientras lee. Una empresa que debe mantener la inferencia en su propio hardware necesita las dos cosas a la vez: una respuesta en menos de un segundo y un trabajo profundo que no bloquee la conversación.
+Un asistente de voz solo resulta natural cuando responde en cerca de un segundo, y solo es útil cuando puede leer los datos de la empresa. Las API de voz alojadas son rápidas, pero sacan de la empresa la voz, las transcripciones y los documentos, y cuando un mismo modelo habla e investiga a la vez, la conversación se congela mientras lee. Una empresa que mantiene la inferencia en su propio hardware necesita las dos cosas al mismo tiempo, una respuesta en menos de un segundo y un trabajo profundo que avance en segundo plano.
 
 ## El producto en uso
 
@@ -31,31 +21,38 @@ Un asistente de voz solo resulta natural cuando responde en cerca de un segundo,
 
 ## Qué construí
 
-**Dos agentes con trabajos distintos.** El Agente de Voz es el dueño del canal de audio: Silero VAD encuentra la voz, un detector de turnos decide cuándo ha terminado el usuario, faster-whisper transcribe, un modelo Qwen3.5 4B decide qué hacer y Kokoro habla. Una sola llamada al modelo en streaming por turno devuelve un JSON restringido por gramática, con la ruta primero y las palabras que hay que decir después, así que la voz empieza frase a frase mientras el resto aún se genera. El Agente de Razonamiento es un proceso aparte: un flujo de LangGraph (planificar, recuperar, herramientas, sintetizar) sobre un modelo Qwen3.5 9B.
+**Dos agentes con trabajos distintos.** El Agente de Voz es el dueño del canal de audio, donde Silero VAD y un detector de turnos localizan la voz del usuario, faster-whisper la transcribe, un modelo Qwen3.5 4B decide qué hacer y Kokoro habla. Una sola llamada en streaming por turno devuelve un JSON restringido por gramática, con la ruta primero y las palabras después, así que la voz empieza mientras el resto aún se genera. El Agente de Razonamiento es un proceso aparte, un flujo de LangGraph que funciona sobre un modelo Qwen3.5 9B.
 
 ![Espacio de trabajo de analista de DuplexAI para la empresa de demostración Halden Systems, FY2026 T1 a T3: tarjetas de ingresos (9,70 M$ en total en T3, Enterprise 5,14 M$, Mid-market 3,19 M$, SMB 1,37 M$), un gráfico de ingresos trimestrales por segmento, la tabla de segmentos de T3 con las tasas de renovación, la tabla de detalle trimestral y, a la derecha, la sesión de voz en directo en modo híbrido con las tarjetas del agente de voz y del agente de razonamiento, la conversación y el registro de eventos](/images/portfolio/duplexai-workspace.jpg)
 
-**El trabajo lento nunca bloquea la conversación.** El Agente de Voz entrega la tarea al Agente de Razonamiento por NATS JetStream y nunca la espera. Cada tarea lleva una versión, un plazo y una clave de idempotencia. El usuario puede afinarla ("céntrate solo en los ingresos de empresas") o cancelarla mientras se ejecuta. Un ajuste sube la versión de la tarea, y un resultado tardío de la versión anterior se descarta, así que nunca se dice una respuesta caducada.
+**El trabajo lento nunca bloquea la conversación.** El Agente de Voz entrega la tarea al Agente de Razonamiento por NATS JetStream y nunca se queda esperándola, de modo que el usuario puede afinarla ("céntrate solo en los ingresos de empresas") o cancelarla mientras se ejecuta. Las tareas llevan versión, así que un resultado tardío de una versión anterior se descarta y nunca se dice una respuesta caducada.
 
-**Los turnos los decide el código, no un modelo.** El fin de turno, la interrupción, el ciclo de vida de las tareas y las comprobaciones de permisos son deterministas. Cuando el usuario habla por encima del agente, primero se invalida la respuesta en curso, de modo que no se envía ningún fotograma de audio más, se cancela la síntesis de voz y el turno se guarda solo con el texto que el usuario llegó a oír. La interrupción está verificada en la prueba automática de extremo a extremo por el WebSocket.
+**Los turnos los decide el código, no un modelo.** El fin de turno, la interrupción, el ciclo de vida de las tareas y las comprobaciones de permisos son deterministas. Cuando el usuario habla por encima del agente, el audio se corta al instante, se cancela la síntesis de voz y el turno se guarda solo con el texto que el usuario llegó a oír, algo que la prueba automática de extremo a extremo verifica por el WebSocket.
 
-**Respuestas con sus fuentes.** La recuperación es local: embeddings BGE-M3 en pgvector y un reranker. El resultado se valida contra un esquema, las citas solo pueden apuntar a pasajes que de verdad se recuperaron, y el texto recuperado se trata como entrada no fiable.
+**Respuestas con sus fuentes.** La recuperación es local, con embeddings BGE-M3 en pgvector y un reranker. Una cita solo puede apuntar a un pasaje que se haya recuperado, y el propio texto recuperado se trata como entrada no fiable.
 
 ![Página de conversación de DuplexAI tras la tarea de investigación: el usuario pidió comparar los tres últimos informes trimestrales, el Agente de Voz respondió "I'll compare the reports and explain the decline" 1,5 s después y siguió el resumen hablado del agente de razonamiento; debajo, la tarjeta de resultado dice que los ingresos bajaron de 10,86 millones de dólares en T1 a 9,70 millones en T3, por una caída de 1,28 millones en Enterprise; a la derecha, el registro de eventos y dos tareas en segundo plano marcadas como Done, la comparación en 16,1 s y la revisión programada en 11,5 s](/images/portfolio/duplexai-conversation.jpg)
 
-**El agente maneja la aplicación, con aprobación.** El agente y la aplicación web intercambian eventos tipados en los dos sentidos por un solo WebSocket: el agente puede abrir una página, y la página le dice al agente qué está mirando el usuario. Una acción es un nombre registrado más un contenido que se valida contra un esquema, y ninguna acción evalúa código. Una herramienta con efectos espera al usuario, y cada paso queda auditado.
+**El agente maneja la aplicación, con aprobación.** El agente y la aplicación web intercambian eventos tipados por un solo WebSocket, de modo que el agente puede abrir una página y la página le dice al agente qué está mirando el usuario. Las acciones son nombres registrados con un contenido validado contra un esquema y ninguna evalúa código, mientras que una herramienta con efectos espera al usuario y cada paso queda auditado.
 
 ![Diálogo de aprobación sobre el espacio de trabajo: Allow calendar.schedule_review? El asistente necesita tu aprobación antes de ejecutar este paso. Título Revenue Review, cuándo Friday at 10, asistentes finance leads, notas Quarterly revenue analysis. Solo se ejecuta si apruebas, o di sí o no. Botones Decline y Approve](/images/portfolio/duplexai-approval.jpg)
 
-**Solo local, y comprobado.** Cuatro controles independientes mantienen la inferencia dentro del despliegue. La validación de arranque rechaza un endpoint externo o un adaptador alojado. En el código no existe ningún adaptador alojado. Los servidores de modelos están en una red de Docker sin ruta de salida. Los pesos de los modelos están fijados por revisión y SHA-256, se montan en solo lectura y nada se descarga al arrancar. Un comando de verificación comprueba los cuatro, incluido un intento de conexión saliente desde dentro de cada contenedor de modelo en ejecución: se superan 31 de 31 comprobaciones.
+**Solo local, y comprobado.** Cuatro controles independientes mantienen la inferencia dentro del despliegue:
 
-**Dimensionado para una GPU de 16 GB.** El modelo de razonamiento ocupa 6,3 GB de VRAM, el modelo de voz 3,6 GB y el reconocimiento de voz 2,3 GB. La síntesis de voz, los embeddings y el reranker funcionan en la CPU. El máximo durante las suites de prueba es de 14,5 GB de 16 GB.
+- La validación de arranque rechaza un endpoint externo o un adaptador alojado.
+- En el código no existe ningún adaptador alojado.
+- Los servidores de modelos están en una red de Docker sin ruta de salida.
+- Los pesos de los modelos están fijados por revisión y SHA-256 y se montan en solo lectura, así que nada se descarga al arrancar.
 
-**Una consola y SDK.** La aplicación web es un espacio de trabajo de analista de ejemplo que el agente puede manejar, más páginas de sesiones, tareas, modelos, herramientas y evaluaciones. Quien integra dispone de un SDK de voz para el navegador, hooks de React y un cliente de Python.
+Un comando de verificación comprueba los cuatro e intenta además una conexión saliente desde dentro de cada contenedor de modelo en ejecución, y se superan 31 de 31 comprobaciones.
+
+**Dimensionado para una GPU de 16 GB.** El modelo de razonamiento ocupa 6,3 GB de VRAM, el modelo de voz 3,6 GB y el reconocimiento de voz 2,3 GB, mientras que la síntesis de voz, los embeddings y el reranker funcionan en la CPU. El máximo durante las suites de prueba es de 14,5 GB de 16 GB.
+
+**Una consola y SDK.** La aplicación web es un espacio de trabajo de analista de ejemplo que el agente puede manejar, con páginas de sesiones, tareas, modelos, herramientas y evaluaciones, y quien integra dispone de un SDK de voz para el navegador, hooks de React y un cliente de Python.
 
 ## Resultados
 
-Medido el 8 de diciembre de 2026 en una GPU RTX 4090 de portátil (16 GB de VRAM) con las suites de benchmark, de extremo a extremo y de evaluación del propio proyecto. La voz del usuario es sintética en todas las ejecuciones.
+Estas cifras se midieron el 8 de diciembre de 2026 en una GPU RTX 4090 de portátil (16 GB de VRAM) con las suites de benchmark, de extremo a extremo y de evaluación del propio proyecto, y la voz del usuario es sintética en todas las ejecuciones.
 
 | Paso | Mediana | p95 |
 |---|---|---|
@@ -83,8 +80,17 @@ Medido el 8 de diciembre de 2026 en una GPU RTX 4090 de portátil (16 GB de VRAM
 
 ## El compromiso que elegí
 
-Dos modelos pequeños en lugar de uno grande. Un único modelo más grande razonaría mejor, pero no podría responder en menos de un segundo mientras lee tres informes, y no dejaría sitio en 16 GB para el reconocimiento de voz. Así que un modelo de 4B decide y habla, y uno de 9B trabaja en segundo plano. El coste es que el modelo de 9B comete errores que uno más grande no cometería. La única comprobación de evaluación fallida es un ejemplo: una tarea de seguimiento se completó, pero su respuesta llegó sin cita. Por eso cada resultado muestra sus fuentes.
+Elegí dos modelos pequeños en lugar de uno grande. Un modelo más grande razonaría mejor, pero no podría responder en menos de un segundo mientras lee tres informes, y tampoco dejaría sitio en 16 GB para el reconocimiento de voz. Así que un modelo de 4B decide y habla mientras uno de 9B trabaja en segundo plano. El coste es que el modelo de 9B comete errores que uno más grande no cometería, y en la única comprobación de evaluación fallida una respuesta de seguimiento llegó sin cita, por eso cada resultado muestra sus fuentes.
 
 ## Límites, dichos con claridad
 
-No se usó ningún micrófono físico en ninguna medición: cada frase del usuario es voz sintética introducida en el camino de captura del navegador, así que no se han medido voces reales, acentos ni ruido de fondo. Las cifras de latencia proceden de sesiones únicas o de muestras pequeñas, 14 ejecuciones como máximo, y no son niveles de servicio de producción. La comparación con la versión solo con CPU cambia a la vez el hardware y los modelos (la primera versión ejecutaba modelos Qwen3 más pequeños en un Mac con Intel), así que no es una mejora de velocidad del código. Una de las 21 comprobaciones de evaluación falló. La interrupción está verificada en la prueba automática por el WebSocket, no en el navegador. Whisper y Kokoro trabajan por bloques (volviendo a decodificar un búfer que crece, y frase a frase); no son modelos de streaming. La empresa de la demostración, Halden Systems, y sus informes son inventados, y la herramienta de programación escribe en una tabla local, no en un calendario real. La comprobación de red cubre los contenedores de los modelos; el despliegue con Compose no tiene TLS, las transcripciones se guardan en texto plano, no se ha medido la resistencia de los modelos a la inyección de instrucciones, y aquí no se afirma el cumplimiento de ninguna norma. El transporte es WebSocket, sin WebRTC, telefonía ni diarización de hablantes. Las licencias de los modelos no se han revisado para uso comercial, y los ficheros de Qwen3.5 son cuantizaciones de la comunidad.
+- No se usó ningún micrófono físico. Cada frase del usuario es voz sintética introducida en el camino de captura del navegador, así que no se han medido voces reales, acentos ni ruido de fondo.
+- Las cifras de latencia proceden de sesiones únicas o de muestras pequeñas de 14 ejecuciones como máximo, así que no son niveles de servicio de producción.
+- La comparación con la versión solo con CPU cambia a la vez el hardware y los modelos, porque la primera versión ejecutaba modelos Qwen3 más pequeños en un Mac con Intel, y por tanto no es una mejora de velocidad del código.
+- La interrupción está verificada por el WebSocket en la prueba automática, no en el navegador.
+- Whisper y Kokoro no son modelos de streaming, ya que Whisper vuelve a decodificar un búfer que crece y Kokoro trabaja frase a frase.
+- La empresa de la demostración, Halden Systems, y sus informes son inventados, y la herramienta de programación escribe en una tabla local, no en un calendario real.
+- La comprobación de red cubre los contenedores de los modelos, mientras que el despliegue con Compose no tiene TLS y las transcripciones se guardan en texto plano.
+- No se ha medido la resistencia a la inyección de instrucciones, y aquí no se afirma el cumplimiento de ninguna norma.
+- El transporte es WebSocket, sin WebRTC, telefonía ni diarización de hablantes.
+- Las licencias de los modelos no se han revisado para uso comercial, y los ficheros de Qwen3.5 son cuantizaciones de la comunidad.

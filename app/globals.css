@@ -405,7 +405,7 @@ body {
   .pcard__vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; transition: opacity .3s ease; }
   .pcard[data-on] .pcard__vid { opacity: 1; }
   .pcard:has(.pcard__vid) .pcard__img { transform: none; }
-  /* project page: back icon, glass stack chips, metrics */
+  /* project page: back icon, glass stack chips */
   .pback { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 9999px; border: 2px solid var(--color-ink-200); color: var(--color-ink-500); transition: background-color .2s, color .2s, border-color .2s; }
   .pback:hover { background: var(--color-ink-500); border-color: var(--color-ink-500); color: #fff; }
   /* Stack by layer: bare brand icons, spaced out, no card or disc behind them; the tool's name shows on hover */
@@ -422,7 +422,6 @@ body {
   .arch__btn--expand { display: none; }
   @media (scripting: enabled) { .arch__btn--expand { display: inline-flex; } }
   .arch__view { overflow: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
-  .arch__view[data-scroll]:not([data-end]) { mask-image: linear-gradient(90deg, #000 88%, transparent); }
   .arch__fit { --W: var(--hw); --H: var(--hh); width: calc(var(--W) * var(--s) * 1px); height: calc(var(--H) * var(--s) * 1px); margin: 0 auto; }
   .arch__stage { position: relative; width: calc(var(--W) * 1px); height: calc(var(--H) * 1px); transform: scale(var(--s)); transform-origin: 0 0; }
   .arch__edges { position: absolute; inset: 0; overflow: visible; }
@@ -462,6 +461,11 @@ body {
     .arch__node { left: calc(var(--vx) * 1px); top: calc(var(--vy) * 1px); width: 146px; padding: 0 .5rem 0 .6rem; gap: .4rem; }
     .arch__label { font-size: .74rem; }
   }
+  /* a pipeline too wide to stay readable at the page width (tablets, small laptops) uses the stacked layout too: the whole design is always in view */
+  .arch[data-v] .arch__fit { --W: var(--vw); --H: var(--vh); }
+  .arch[data-v] .arch__edges--h { display: none; } .arch[data-v] .arch__edges--v { display: block; }
+  .arch[data-v] .arch__node { left: calc(var(--vx) * 1px); top: calc(var(--vy) * 1px); width: 146px; padding: 0 .5rem 0 .6rem; gap: .4rem; }
+  .arch[data-v] .arch__label { font-size: .74rem; }
   .arch[data-expanded] { position: fixed; inset: 0; z-index: 80; margin: 0; border-radius: 0; display: flex; flex-direction: column; padding: 1rem; }
   .arch[data-expanded] .arch__view { flex: 1; min-height: 0; }
   @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
@@ -480,12 +484,18 @@ body {
   .tchip__disc:hover { z-index: 2; }
   .tchip__disc[data-tip]::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translate(-50%, 4px); white-space: nowrap; padding: .2rem .5rem; border-radius: .4rem; background: var(--color-ink-900, #1b1c1f); color: #fff; font-size: .72rem; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .15s ease, transform .15s ease; }
   .tchip__disc[data-tip]:hover::after { opacity: 1; transform: translate(-50%, 0); }
-  .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: 0; }
-  .metrics__item { padding: .8rem .9rem; border-radius: .75rem; background: var(--color-paper-50); border: 1px solid var(--color-ink-100); }
-  .metrics__value { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.15; color: var(--color-ink-700); }
-  .metrics__before { margin: .2rem 0 0; font-size: .78rem; color: var(--color-ink-400); }
-  .metrics__before span { font-weight: 600; }
-  .metrics__label { margin: .25rem 0 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--color-ink-400); }
+  /* Project page (components/pages/ProjectPage.tsx): the same sections as before in a wider container, so the text column
+     has room; the right column (outcome, stack, links) scrolls on its own when it is taller than the window */
+  .container-dg--wide { max-width: 90rem; padding-inline: clamp(1rem, 5.5vw, 5rem); }
+  .pp .prose-dg { line-height: 1.85; }
+  .pp .prose-dg > * + * { margin-top: 1.3em; }
+  .pp .prose-dg > :first-child { margin-top: 0; }
+  .pp__lead { line-height: 1.7; }
+  .pout__title { font-size: .825rem; }
+  .pout { margin: 0; padding: 0; list-style: none; display: grid; gap: .8rem; font-size: 1.07rem; line-height: 1.5; color: var(--color-ink-700); }
+  .pout li { display: flex; align-items: flex-start; gap: .55rem; }
+  .pout__check { flex: none; margin-top: .15rem; color: var(--color-accent); }
+  @media (min-width: 64rem) { .pp__side { max-height: calc(100dvh - 7rem); overflow-y: auto; scrollbar-width: thin; padding-right: .5rem; } }
   .pcard__cap { position: absolute; inset: auto 0 0 0; padding: .85rem 1.1rem .9rem; background: rgba(49,49,49,.94); color: #fff; transform: translateY(100%); transition: transform .35s ease; }
   .pcard:hover .pcard__cap, .pcard:focus-within .pcard__cap { transform: none; }
   @media (hover: none) { .pcard__cap { transform: none; background: linear-gradient(transparent, rgba(33,33,33,.92) 35%); padding-top: 2.25rem; } }

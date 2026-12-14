@@ -5,7 +5,7 @@ lastmod: 2026-11-29
 cover: /images/portfolio/lexdistill-cover.jpg
 coverVideo: /videos/covers/lexdistill.mp4
 coverAlt: "LexDistill score vs latency chart: held-out test score against median latency per answer for every run, one line per model from its untuned base (small marker) to its Claude-distilled versions (large marker): Qwen3-14B 71.9% and Mistral-Nemo 12B 70.9% on top at about 27 s, then Qwen3-4B KD 60.1%, Qwen3-8B 57.9%, Phi-4 14B 56.2%, Granite-3.3 8B 55.4%, Qwen3-4B 55.1% and Qwen3-1.7B 53.4%, with a dashed Pareto frontier of the best score at each latency"
-summary: "Large models such as Claude answer specialist questions well, but every answer costs money, needs the internet and sends the data to an outside API. LexDistill teaches seven small open models (1.7B to 14B) to answer like Claude in Spanish immigration law and autónomo tax, using 2,494 Claude-written answers that code checks against the official BOE law texts. QLoRA fine-tuning on one 16 GB laptop GPU lifts the best model from 59.2% to 71.9% on held-out questions, cuts made-up legal citations from 16% to 0%, and the distilled models run locally in 2.2 to 10.6 GB of GPU memory with no per-request API bill. PyTorch, Transformers, PEFT/QLoRA, TRL, Claude, an offline results dashboard."
+summary: "Large models such as Claude answer specialist questions well, but each answer costs money and sends data to an outside API. LexDistill teaches seven small open models to answer like Claude on Spanish immigration law and autónomo tax, and the best one rose from 59.2% to 71.9% on held-out questions while made-up legal citations fell from 16% to 0%."
 description: "LLM distillation: Claude teacher, seven open students (Qwen3, Granite, Phi-4, Mistral-Nemo) fine-tuned with QLoRA on one laptop GPU, +49 pp, 0% made-up citations, $0 API cost."
 categories:
   - data-science-ml
@@ -38,29 +38,20 @@ stack:
 links:
   github: https://github.com/DavitGadyan/LexDistill
 outcomes:
-  - "A small model that runs on one laptop GPU now answers specialist law and tax questions far better: the best student, Qwen3-14B, goes from 59.2% to 71.9% on held-out test questions, and Mistral-Nemo 12B from 27.1% to 70.9%."
-  - "Answers stop inventing law: unsupported legal citations fall from 16% of answers on average for the untuned models to 0% for every distilled model, and critical errors drop, for example Qwen3-14B 49.0% to 15.7% on the test set and Qwen3-8B 31.0% to 4.8% on a law it never saw in training."
-  - "Running cost moves from a per-request API bill to local hardware: Claude Sonnet costs about $12 per 1,000 answers of this size at list price (an estimate from the project's measured token counts), while the distilled models have no per-request API charge."
-  - "The models fit edge hardware and keep data on the machine: 2.2 GB of GPU memory for Qwen3-1.7B up to 10.6 GB for Qwen3-14B at inference, and every training run fit a single 16 GB laptop GPU."
-metrics:
-  - label: "Best model, held-out test score"
-    before: "59.2%"
-    value: "71.9%"
-  - label: "Answers with made-up legal citations"
-    before: "16%"
-    value: "0%"
-  - label: "API cost per 1,000 answers"
-    before: "≈ $12"
-    value: "$0"
-  - label: "GPU memory to run a distilled model"
-    value: "2.2–10.6 GB"
+  - "Best model, held-out test score: 59.2% → 71.9%. Mistral-Nemo 12B: 27.1% → 70.9%."
+  - "Answers with made-up legal citations: 16% → 0% for every distilled model."
+  - "Critical errors: 49.0% → 15.7% (Qwen3-14B, test set) and 31.0% → 4.8% (Qwen3-8B, a law never seen in training)."
+  - "API cost per 1,000 answers: about $12 with Claude Sonnet (list-price estimate) → $0 for the local models."
+  - "Runs in 2.2 to 10.6 GB of GPU memory. Every training run fit one 16 GB laptop GPU."
 featured: true
 order: 5
 ---
 
 ## The problem
 
-Large models such as Claude answer specialist questions well, for example "which documents do I need to change from a student visa to a work permit?" or "what is the last day to file my quarterly VAT return?". But each answer is billed per token, needs an internet connection, and sends the question, often with personal details, to an outside API. A small open model can run on a laptop or a small server for free, but out of the box it gets these questions wrong, invents legal citations and often breaks the required output format. LexDistill asks: can a small model on one laptop GPU learn to answer like Claude in one narrow field? The field is Spanish immigration law (visas, residence statuses, changes of status) and tax for the self-employed, autónomos (VAT, income tax instalments, filing deadlines).
+Large models such as Claude answer specialist questions well, for example "what is the last day to file my quarterly VAT return?", but each answer is billed per token, needs the internet and sends the question to an outside API, often with personal details. A small open model runs on a laptop for free, but out of the box it gets these questions wrong, invents legal citations and often breaks the output format.
+
+LexDistill tests if a small model on one laptop GPU can learn to answer like Claude in one narrow field, which here is Spanish immigration law (visas, residence statuses, changes of status) and tax for the self-employed, autónomos (VAT, income tax instalments, filing deadlines).
 
 ## The dashboard in use
 
@@ -68,7 +59,14 @@ Large models such as Claude answer specialist questions well, for example "which
 
 ## What I built
 
-**Teacher answers from Claude, checked by code before use.** Questions are built from the official consolidated texts of ten Spanish laws in the BOE, using the version in force on the project's as-of date. Claude Sonnet writes most answers, Opus the hardest ones, and Haiku writes questions and critiques. Every answer follows a strict JSON schema with the jurisdiction, the as-of date, evidence quotes, citations, assumptions and a confidence. Before an answer can become training data, code checks that every quote really appears in the source text, that every citation points to that source, that tax arithmetic and filing deadlines match a calculator and calendar written in code, that regional regimes (País Vasco, Navarra, Canarias) are flagged, and that no personal data is present. 1,220 answers for numeric and date tasks are computed by code alone, with no model call. The result is 2,494 validated training examples across seven task types.
+**Teacher answers from Claude, checked by code before use.** Questions come from the official consolidated texts of ten Spanish laws in the BOE, in the version in force on the project's as-of date. Claude Sonnet writes most answers, Opus the hardest ones, and Haiku writes questions and critiques. Every answer follows a strict JSON schema with evidence quotes, citations, assumptions and a confidence, and code checks each answer before it becomes training data:
+
+- Every quote really appears in the source text, and every citation points to that source.
+- Tax arithmetic and filing deadlines match a calculator and calendar written in code.
+- Regional regimes (País Vasco, Navarra, Canarias) are flagged.
+- No personal data is present.
+
+Code alone computes 1,220 answers for numeric and date tasks, with no model call, and the result is 2,494 validated training examples across seven task types.
 
 | Task type | What the model must do |
 | --- | --- |
@@ -80,15 +78,15 @@ Large models such as Claude answer specialist questions well, for example "which
 | Tax computation | Compute Modelo 303 VAT, Modelo 130 instalments, invoice withholding |
 | Issue spotting | Spot foral regimes, Canarias IGIC or missing facts, and decline to answer |
 
-**Fine-tuning that fits one laptop GPU.** Seven open models are trained with QLoRA: the base model is loaded in 4-bit and only small LoRA adapters are trained, on one RTX 4090 Laptop GPU with 16 GB. The loss is computed on the answer only, in chunks, so even the 14B models fit. The final runs took 31 to 151 minutes and 0.04 to 0.20 kWh each. The 4B student was also trained a second way, with teacher-logit knowledge distillation from Qwen3-8B, to compare both recipes.
+**Fine-tuning that fits one laptop GPU.** Seven open models are trained with QLoRA on one RTX 4090 Laptop GPU with 16 GB, where the base model is loaded in 4-bit and only small LoRA adapters are trained. The loss is computed on the answer only, in chunks, so even the 14B models fit, and the final runs took 31 to 151 minutes and 0.04 to 0.20 kWh each. I also trained the 4B student a second way, with teacher-logit knowledge distillation from Qwen3-8B, to compare both recipes.
 
 ![Leaderboard: ES-ImmTax score against training examples, one line per model from its untuned base at 0 examples to each retrain, Qwen3-14B and Mistral-Nemo 12B on top at about 71%, Qwen3-1.7B and Granite-3.3 8B rising from about 10% to over 50%](/images/portfolio/lexdistill-leaderboard.jpg)
 
-**A fair, leakage-safe evaluation.** Each distilled model is compared with its own untuned base on the same questions, which never appear in training. The split is made by law-text chunk so no passage leaks, and the evaluation sets were frozen before the last training rounds. There are three sets: test (51 questions), gold (23 questions whose answers are computed by code) and out-of-distribution (42 questions from a law held out of training). Metrics: a task-weighted score, a strict success rate, schema validity, made-up citations, critical errors (a fabricated quote or citation, wrong arithmetic, a wrong date), correct refusals and calibration.
+**A fair, leakage-safe evaluation.** Each distilled model is compared with its own untuned base on the same questions, which never appear in training. The split is made by law-text chunk so no passage leaks, and the evaluation sets were frozen before the last training rounds. There are three sets: test (51 questions), gold (23 questions whose answers are computed by code) and out-of-distribution (42 questions from a law held out of training). The metrics include a task-weighted score, schema validity, made-up citations, critical errors, correct refusals and calibration, where a critical error is a fabricated quote or citation, wrong arithmetic or a wrong date.
 
 ![Training section: train and eval loss per run, gradient norm, learning rate and peak reserved GPU memory for every QLoRA run, all under the 16 GB line](/images/portfolio/lexdistill-training.jpg)
 
-**An offline results dashboard.** One static page that reads the evaluation report: a leaderboard with a Pareto frontier (score against training data, GPU memory, latency or tokens), what changed per task, reliability diagrams, latency, training curves, a cost calculator and a browser of real answers with the quoted law highlighted in the BOE text.
+**An offline results dashboard.** One static page reads the evaluation report and shows a leaderboard with a Pareto frontier, what changed per task, reliability diagrams, training curves and a cost calculator, while a browser of real answers highlights the quoted law in the BOE text.
 
 ![Example answers: a Qwen3-14B answer for the last day to file Modelo 303 and 130 for Q1 2025, the reference answer, and the BOE text on quarterly deadlines with the model's quoted evidence highlighted](/images/portfolio/lexdistill-example.jpg)
 
@@ -106,11 +104,12 @@ Score on each set, untuned base model → distilled model (QLoRA SFT on about 73
 | Qwen3-4B | 47.5 → 55.1 | 32.4 → 30.6 | 54.9 → 68.2 | +6.3 pp |
 | Qwen3-1.7B | 9.2 → 53.4 | 3.8 → 31.2 | 7.6 → 48.4 | +37.5 pp |
 
-- The score rose in 19 of 21 model and set combinations. The two drops are on the 23-question gold set, where one question is worth about 4 points.
+- The score rose in 19 of 21 model and set combinations, and the two drops are on the 23-question gold set, where one question is worth about 4 points.
 - Made-up legal citations fell from 16.0% of answers on average to 0.0% for every distilled model.
-- Output format: valid in 95 to 100% of answers for every distilled model; the weakest base models were at 26 to 80%.
-- Calibration (ECE) improved in 21 of 21 cases: the models' confidence matches their accuracy better.
-- The largest gains come from models that mostly failed the output format before training; the strongest base models gain less but still improve on every set.
+- Critical errors dropped too, with Qwen3-14B going from 49.0% to 15.7% on the test set and Qwen3-8B from 31.0% to 4.8% on the unseen law.
+- The output format is valid in 95 to 100% of answers for every distilled model, while the weakest base models were at 26 to 80%.
+- Calibration (ECE) improved in 21 of 21 cases, which means the models' confidence matches their accuracy better.
+- The largest gains come from models that mostly failed the output format before training, while the strongest base models gain less.
 
 ![What distillation changed: per-task score bars for each base model and its distilled version, with gains such as +57 pp on eligibility and +45 pp on statute Q&A](/images/portfolio/lexdistill-delta.jpg)
 
@@ -128,13 +127,13 @@ Score on each set, untuned base model → distilled model (QLoRA SFT on about 73
 | GPU memory | n/a | 2.2 GB (1.7B) to 10.6 GB (14B), 4-bit |
 | Speed | n/a (not measured on these sets) | 22 to 32 tokens/s, median 18 to 27 s per structured answer |
 
-The Sonnet estimate uses the project's own measured average of 2,494 input and 731 output tokens per teacher answer and the list price at the time (Opus works out at about $27 per 1,000). All Claude calls for the training data come to about $19 at list price. The distilled models also cost electricity and hardware, which depend on the owner's setup; the dashboard's calculator takes them as inputs instead of assuming them.
+The Sonnet estimate uses the project's own measured average of 2,494 input and 731 output tokens per teacher answer, at the list price at the time, and Opus works out at about $27 per 1,000. All Claude calls for the training data come to about $19 at list price. The distilled models also cost electricity and hardware, which depend on the owner's setup, so the dashboard's calculator takes them as inputs.
 
 ![Economics: the cost calculator with Claude Sonnet and the measured 2,494 prompt and 731 completion tokens, $12.30 per 1,000 requests teacher-only, the monthly cost curve and the API usage ledger by stage and model](/images/portfolio/lexdistill-economics.jpg)
 
 ## Limits
 
-- A research prototype, not legal or tax advice. Answers can be wrong or out of date.
+- This is a research prototype, not legal or tax advice, and its answers can be wrong or out of date.
 - The evaluation sets are small (23 to 51 questions), so differences of a few points between the best distilled models are within noise.
 - Claude itself was not scored on these sets, so the result is "far better than the untuned small model, at no per-request API cost", not "as good as Claude".
-- Arithmetic and dates are still the weak spot (tax computation and deadlines in the heatmap); giving the student the code calculator as a tool is the next step.
+- Arithmetic and dates are still the weak spot (tax computation and deadlines in the heatmap), and the next step is to give the student the code calculator as a tool.

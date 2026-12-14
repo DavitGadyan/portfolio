@@ -6,7 +6,7 @@ client: Jake Happe
 cover: /images/portfolio/real-estate-lots-cover.jpg
 coverVideo: /videos/covers/real-estate.mp4
 coverAlt: "Landing page headline Find the right lot, an isometric map of lots and a card listing the top-ranked lots of the day"
-summary: "AI-powered lot analysis platform for a US residential builder, plus a full website redesign with SEO and GEO. An automated MLS pipeline pulls every land listing into the database twice a day. Estimators filter by city, zoning, lot size, price, year built, utilities, slope and more, see what can legally be built on each lot, compare cottage, duplex, townhome and multi-unit costs and ROI with the best option ranked, and ask an AI analyst plain-English questions answered with cited MLS and zoning sources."
+summary: "AI lot analysis platform for a US residential builder, plus a full website redesign with SEO and GEO. An automated pipeline pulls every MLS land listing into the database twice a day, so estimators see what can be built on each lot and which unit type pays best. An AI analyst answers questions with cited MLS and zoning sources."
 description: "AI lot analysis platform for a residential builder: automated MLS pipeline twice a day, 22-field search, cottage vs duplex vs multi-unit ROI, and an AI analyst that cites its sources."
 categories:
   - ai-agents
@@ -35,18 +35,11 @@ stack:
     - Session-only uploads, never used for training
 links: {}
 outcomes:
-  - "MLS land listings are no longer checked by hand: an automated pipeline pulls every one into the database twice a day, with listings added, removed and price changes shown on a sync card."
-  - "Estimators start the day with a ranked shortlist instead of a spreadsheet, filtered with a 22-field catalog and saved searches that re-run after every sync."
-  - "Each lot answers what can legally be built and which option makes money: cottage, duplex, townhome and multi-unit compared on all-in cost, ROI, margin and months, the best option ranked and \"not by-right\" flags where a permit is needed."
-  - "An AI analyst answers plain-English questions over the shortlist, the live MLS database, the zoning code and session-only uploads, returning comparison tables and naming its sources."
-metrics:
-  - label: "MLS listing checks"
-    before: "by hand"
-    value: "every 12 h"
-  - label: "Unit types compared per lot"
-    value: "4"
-  - label: "Lot fields searchable"
-    value: "22"
+  - "MLS listing checks: by hand → automatic every 12 h. Added, removed and repriced listings show on a sync card."
+  - "Estimators start the day with a ranked shortlist instead of a spreadsheet, filtered on a 22-field lot catalog."
+  - "4 unit types compared per lot on all-in cost, ROI, margin and months, with the best option ranked."
+  - "The AI analyst answers plain-English questions with a comparison table and names its MLS and zoning sources."
+  - "First phase: 365 days of MLS history captured and hundreds of lot and home-style combinations scored on profit and ROI."
 clientNote: "Client review on Upwork (5.0): “David did an outstanding job designing an AI program for me. His technical expertise was evident from day one, and he quickly grasped the requirements of the project.”"
 featured: true
 order: 21
@@ -54,34 +47,41 @@ order: 21
 
 ## The problem
 
-A US residential builder buys land, not houses: the question for every listing is what can legally be built on it and which option makes money. Estimators were checking MLS listings, zoning tables and cost spreadsheets by hand, lot by lot. The engagement started in 2024 with a scraper, a valuation model and a pro forma engine; the current platform turns that into a product the whole team uses every morning, with an AI analyst on top and a redesigned public website.
+A US residential builder buys land, not houses, so for every listing the question is what can legally be built on it and which option makes money. Estimators were checking MLS listings, zoning tables and cost spreadsheets by hand, lot by lot. The engagement started in 2024 with a scraper, a valuation model and a pro forma engine, and the current platform turns that into a product the whole team uses every morning, with an AI analyst and a redesigned public website.
 
 ## What I built
 
 ![Landing page: Find the right lot, with live ranked-lot widgets inside the hero](/images/portfolio/real-estate-landing.jpg)
 
-**Landing page.** Live product widgets (ranked lots, top lots today) sit inside the hero, so the page sells what the tool actually does. The site was redesigned end to end with SEO and GEO in mind.
+**Landing page.** Live widgets in the hero show ranked lots and the top lots today, so the page sells what the tool actually does. The site was redesigned end to end with SEO and GEO in mind.
 
 ![Dashboard: county land inventory by zoning, scored lots on a map, the best options with ROI and the team shortlist](/images/portfolio/real-estate-dashboard.jpg)
 
-**Dashboard.** The morning view: county land inventory by zoning, every scored lot on the map, the AI's two best options with ROI and score, the team's shortlist and projected portfolio ROI. MLS sync status is always visible.
+**Dashboard.** The morning view shows county land inventory by zoning, every scored lot on the map and the AI's two best options with ROI and score. The team shortlist and projected portfolio ROI sit beside them, and MLS sync status is always visible.
 
 ![Search: filters for city, zoning, lot size, price and year built, a 22-field catalog and the results on a map](/images/portfolio/real-estate-search.jpg)
 
-**Search.** The stored MLS feed with the fields an estimator actually uses: city, zoning, lot size, price, year built or vacant, unit type, days on market, plus a 22-field catalog (utilities at street, sewer vs septic, flood zone, slope, allowed unit types, max units, FAR). Sort by score, ROI or price; saved searches re-run after every sync.
+**Search.** The stored MLS feed has the fields an estimator actually uses, such as city, zoning, lot size, price, year built or vacant, unit type and days on market. A 22-field catalog adds utilities at street, sewer vs septic, flood zone, slope, allowed unit types, max units and FAR. Results sort by score, ROI or price, and saved searches re-run after every sync.
 
 ![Lot analysis: cost breakdown, cottage vs duplex vs townhome vs multi-unit scenarios, the zoning card and the recommended option](/images/portfolio/real-estate-lot-analysis.jpg)
 
-**Lot analysis.** One lot, fully modelled: cost breakdown (land, hard, soft, margin), cottage vs duplex vs townhome ×4 vs multi-unit ×6 compared on all-in cost, ROI, margin and months, with "not by-right" flags where a permit is needed. A zoning card shows by-right uses, conditional uses and limits, and the AI's recommended option explains its reasoning. PDF and Word reports can be uploaded for the session only.
+**Lot analysis.** One lot, fully modelled. The cost breakdown covers land, hard costs, soft costs and margin, and cottage, duplex, townhome ×4 and multi-unit ×6 are compared on all-in cost, ROI, margin and months, with a "not by-right" flag on options that need a permit. A zoning card shows by-right uses, conditional uses and limits, and the AI's recommended option explains its reasoning. PDF and Word reports can be uploaded for the session only.
 
 ![AI assistant: a plain-English question answered with a comparison table and cited MLS and zoning sources](/images/portfolio/real-estate-ai-analyst.jpg)
 
-**AI assistant.** Ask in plain English, get a cited answer with the numbers. The analyst reads the shortlist, the live MLS database, the zoning code and any uploaded report, returns a comparison table and names its sources. Documents are discarded when the session ends and never used for training. The sync card shows the automated MLS update: listings stored, added, removed, price changes.
+**AI assistant.** Ask in plain English and get a cited answer with the numbers. The analyst reads the shortlist, the live MLS database, the zoning code and any uploaded report, then returns a comparison table and names its sources. Documents are discarded when the session ends and never used for training. The sync card shows each automated MLS update with listings stored, added, removed and price changes.
 
 ## How it was delivered
 
-The first phase (2024) was data and modelling: a Selenium bot captured 365 days of MLS history (active, pending and sold), pandas and SQLAlchemy harmonised it, an XGBoost automated valuation model priced homes, and a rule-based pro forma engine scored hundreds of lot-and-home-style combinations on profit, ROI and time-to-sell within zoning and quota constraints, handed over with documentation and reproducible code. The current platform replaces the manual loop with an automated MLS pipeline that pulls every land listing into Postgres twice a day, a Next.js application for the dashboard, search, lot analysis and assistant views, and an LLM analyst grounded in the shortlist, the MLS database and the zoning code that cites what it used. The public website was rebuilt at the same time.
+The first phase, in 2024, was data and modelling.
 
-## Outcome
+- A Selenium bot captured 365 days of MLS history, covering active, pending and sold listings.
+- pandas and SQLAlchemy harmonised it.
+- An XGBoost automated valuation model priced homes.
+- A rule-based pro forma engine scored hundreds of lot-and-home-style combinations on profit, ROI and time-to-sell, within zoning and quota constraints.
 
-Estimators start the day with a ranked shortlist instead of a spreadsheet, see for any lot what can be built by right and which unit type pays, and can ask the analyst for a cited comparison. The client's Upwork review calls the result an outstanding job that exceeded expectations.
+It was handed over with documentation and reproducible code.
+
+The current platform replaces the manual loop. An automated pipeline pulls every MLS land listing into Postgres twice a day, and a Next.js application holds the dashboard, search, lot analysis and assistant views. The LLM analyst is grounded in the shortlist, the MLS database and the zoning code, and cites what it used. The public website was rebuilt at the same time.
+
+The client's Upwork review calls the result an outstanding job that exceeded expectations.

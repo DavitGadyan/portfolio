@@ -5,7 +5,7 @@ lastmod: '2026-10-29'
 client: Andrew Miles
 cover: /images/portfolio/bert_nyc_orgs.png
 coverAlt: "Flow diagram of NYC firm records passing through GPT-4 and BERT to industry labels"
-summary: "End-to-end pipeline that assigns NAICS/SIC industry codes to New York firms that had no labels. Fuzzy name and location matching against secondary registries recovers known codes, GPT-4 few-shot labelling expands the training set without manual annotation, and a BERT classifier, benchmarked against SVM and Random Forest, predicts codes for the rest, with QA reviews and a replication package."
+summary: "A pipeline that gives NAICS/SIC industry codes to New York firms that had no labels. Fuzzy name and location matching against registries recovers the known codes, GPT-4 few-shot labelling grows the training set with no manual annotation, and a BERT classifier, compared with SVM and Random Forest, predicts the rest. QA reviews and a replication package are included."
 description: "NAICS/SIC classification for unlabelled NYC firms: fuzzy registry matching, GPT-4 few-shot labelling and a BERT classifier in Python, with QA controls and a replication package."
 categories:
   - data-science-ml
@@ -27,35 +27,26 @@ stack:
   security: []
 links: {}
 outcomes:
-  - "Firms that had no industry labels at all each end up with a NAICS/SIC code: matched ones from the registries, the rest from the BERT classifier."
-  - "The training set came from registry matches expanded with GPT-4 few-shot labelling, so no records had to be annotated by hand at that volume."
-  - "BERT was chosen over SVM and Random Forest baselines, optimised for both accuracy and inference cost."
-  - "Random manual QA reviews of the matches and predictions, plus a replication package, let stakeholders check and rerun the whole workflow."
-metrics:
-  - label: "Firms with a NAICS/SIC code"
-    before: "None"
-    value: "Every firm"
-  - label: "Records annotated by hand"
-    value: "None"
+  - "Firms with a NAICS/SIC code: none → every firm. Matched firms get it from registries, the rest from BERT."
+  - "0 records annotated by hand for training. Registry matches plus GPT-4 few-shot labelling built the set."
+  - "3 models compared. BERT was chosen over SVM and Random Forest on accuracy and inference cost."
+  - "Random manual QA reviews cover both the matches and the predictions."
+  - "A replication package lets stakeholders rerun the whole workflow."
 featured: false
 ---
 
 ## The problem
 
-The client had records of New York firms with only a name, an owner, an address, zip code, city and state, and establishment or dissolution years, and no industry labels at all. They needed NAICS/SIC codes for every firm, at scale, and manual annotation was not an option at that volume.
+The client had records of New York firms with no industry labels at all, where each record held only a name, an owner, an address, zip code, city and state, and establishment or dissolution years. They needed NAICS/SIC codes for every firm, and manual annotation was not an option at that volume.
 
 ## What I built
 
-- A matching stage that links each unlabelled firm to secondary registries through fuzzy string matching on names and location-based matching on addresses, recovering known NAICS/SIC codes wherever a match exists.
-- A labelled training set assembled from the successful matches and expanded with GPT-4 few-shot labelling, so coverage grew without anyone annotating records by hand.
-- A BERT-based classifier in Python that predicts industry codes for the firms that could not be matched, chosen after comparing it with SVM and Random Forest baselines and optimised for both accuracy and inference cost.
+- A matching stage that links each unlabelled firm to secondary registries, using fuzzy string matching on names and location-based matching on addresses. Where a match exists, the known NAICS/SIC code is recovered.
+- A labelled training set built from the successful matches and expanded with GPT-4 few-shot labelling, so coverage grew without anyone annotating records by hand.
+- A BERT-based classifier in Python that predicts industry codes for the firms that could not be matched. I chose it after comparing it with SVM and Random Forest baselines, and optimised it for accuracy and inference cost.
 - QA controls in the form of random manual reviews of both the registry matches and the model's predictions, to keep data quality high.
-- Full documentation and a replication package covering the matching logic, the labelling strategy and the training and inference workflows.
+- Full documentation and a replication package that cover the matching logic, the labelling strategy and the training and inference workflows.
 
 ## How it was delivered
 
-I was the sole engineer. Rather than hand over predictions alone, I delivered the pipeline as something the client's stakeholders can rerun: the documentation and replication package reproduce the matching logic, the labelling strategy and the model training and inference end to end.
-
-## Outcome
-
-Every firm in the dataset ends up with a NAICS/SIC code: the matched ones from the registries, the rest from a BERT classifier trained on a set that GPT-4 helped label. The random QA reviews keep both stages honest, and the replication package means the workflow can be reproduced rather than treated as a one-off run.
+I was the sole engineer, and I did not hand over predictions alone but a pipeline the client's stakeholders can rerun. The documentation and replication package reproduce the matching, the labelling and the model training and inference end to end.

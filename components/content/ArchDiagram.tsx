@@ -15,7 +15,7 @@ const NH = 60;
 /**
  * Architecture design for a project page: components as cards on a pipeline, links with particles flowing along them (CSS-gated
  * SMIL, so reduced motion and no-JS get still lines), hover, focus or tap a component to light its path and read why it is there.
- * The whole diagram is server-rendered HTML + SVG; this client part only fits it to the column, tracks the active component and
+ * The whole diagram is server-rendered HTML + SVG; this client part only fits it to the page width, tracks the active component and
  * opens the expanded view with zoom. Phones get the stacked layout (two cards per row) through CSS alone.
  */
 export function ArchDiagram({ layout, t }: { layout: ArchLayout; t: ArchStrings }) {
@@ -25,7 +25,7 @@ export function ArchDiagram({ layout, t }: { layout: ArchLayout; t: ArchStrings 
   const closeRef = useRef<HTMLButtonElement>(null);
   const [active, setActive] = useState<string | null>(null);
   const [pinned, setPinned] = useState(false);
-  const [fit, setFit] = useState<{ s: number; phone: boolean; scroll: boolean } | null>(null);
+  const [fit, setFit] = useState<{ s: number; phone: boolean } | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [zoom, setZoom] = useState(1);
 
@@ -34,11 +34,11 @@ export function ArchDiagram({ layout, t }: { layout: ArchLayout; t: ArchStrings 
     if (!el) return;
     const mq = window.matchMedia('(max-width: 40rem)');
     const measure = () => {
-      const phone = mq.matches;
-      const w = el.clientWidth, W = phone ? layout.vw : layout.hw;
-      // wide pipelines keep readable cards (80% or more) and scroll sideways inside the card instead of shrinking
-      const fs = phone ? Math.min(1, w / W) : Math.max(0.8, Math.min(1, w / W));
-      setFit({ s: fs, phone, scroll: W * fs > w + 1 });
+      const w = el.clientWidth;
+      // the whole design always fits the width, never a sideways scroll: scale the pipeline down, and when that would make
+      // the cards too small to read (under 45%) switch to the stacked layout that phones use
+      const phone = mq.matches || w / layout.hw < 0.45;
+      setFit({ s: Math.min(1, w / (phone ? layout.vw : layout.hw)), phone });
     };
     const ro = new ResizeObserver(measure);
     ro.observe(el);
@@ -124,7 +124,7 @@ export function ArchDiagram({ layout, t }: { layout: ArchLayout; t: ArchStrings 
   };
 
   return (
-    <section className="arch" data-expanded={expanded ? '' : undefined} aria-labelledby={`${uid}-t`} role={expanded ? 'dialog' : undefined} aria-modal={expanded || undefined}>
+    <section className="arch" data-v={fit?.phone ? '' : undefined} data-expanded={expanded ? '' : undefined} aria-labelledby={`${uid}-t`} role={expanded ? 'dialog' : undefined} aria-modal={expanded || undefined}>
       <div className="arch__head">
         <div>
           <h2 id={`${uid}-t`} className="arch__title">{t.title}</h2>
@@ -140,7 +140,7 @@ export function ArchDiagram({ layout, t }: { layout: ArchLayout; t: ArchStrings 
             : <button ref={expandRef} type="button" className="arch__btn arch__btn--expand" onClick={() => setExpanded(true)}><Maximize2 size={15} aria-hidden="true" /><span>{t.expand}</span></button>}
         </div>
       </div>
-      <div className="arch__view" ref={viewRef} data-scroll={fit?.scroll && !expanded ? '' : undefined} onScroll={(e) => { const v = e.currentTarget; v.toggleAttribute('data-end', v.scrollLeft + v.clientWidth >= v.scrollWidth - 4); }} onClick={(e) => { if (e.target === e.currentTarget) { setPinned(false); setActive(null); } }}>
+      <div className="arch__view" ref={viewRef} onClick={(e) => { if (e.target === e.currentTarget) { setPinned(false); setActive(null); } }}>
         <div className="arch__fit" style={style} data-js={fit ? '' : undefined}>
           <div className="arch__stage" data-active={active ? '' : undefined}>
             {edgeLayer('h')}

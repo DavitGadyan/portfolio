@@ -5,7 +5,7 @@ lastmod: 2026-10-29
 client: Reuben Vandeventer
 cover: /images/portfolio/input-section-clust-app-black.jpg
 coverAlt: "Clustering web app: uploaded CSV, D3 force-directed graph with coloured clusters and histogram legend"
-summary: "No-code clustering workbench built for Reuben Vandeventer (product owned by SecondSight): analysts upload a CSV or XLSX file, pick a record column and three dimensions, run DBSCAN, MeanShift or MST clustering from a Python web app, explore the result as an interactive D3 force-directed graph and export cluster IDs back to Excel. Deployed on Heroku."
+summary: "A no-code clustering workbench built for Reuben Vandeventer and owned by SecondSight. Analysts upload a CSV or XLSX file, pick a record column and three dimensions, and run DBSCAN, MeanShift or MST. They then explore the result as an interactive D3 graph and export cluster IDs to Excel. It was deployed on Heroku."
 description: "Self-serve clustering web app: CSV/XLSX upload, DBSCAN, MeanShift and MST in Python, interactive D3 force-directed graph, Excel export, deployed on Heroku."
 categories:
   - data-science-ml
@@ -32,37 +32,26 @@ links:
     - label: Heroku demo (synth3-s2shape)
       note: Demo retired
 outcomes:
-  - "Analysts who understand clustering but not Python run DBSCAN, MeanShift or MST and tune their hyperparameters in the UI, without touching code."
-  - "The full loop from raw spreadsheet to interactive D3 graph to exported cluster IDs runs inside the browser."
-  - "Results go back to CSV or Excel with cluster IDs appended, so the analysis continues in a spreadsheet."
-  - "Hosted on Heroku, so the client shares a link instead of installing anything."
-metrics:
-  - label: "Coding needed to run clustering"
-    before: "Python"
-    value: "none"
-  - label: "Algorithms to compare in the UI"
-    value: "3"
-  - label: "Local setup needed"
-    value: "none"
+  - "Coding needed to run clustering: Python → none. Analysts tune the hyperparameters in the UI."
+  - "3 algorithms to compare in one UI: DBSCAN, MeanShift and MST."
+  - "Results export to 2 formats, CSV or Excel, with cluster IDs added."
+  - "Hosted on Heroku, so the client shares a link and installs nothing."
+  - "Spreadsheet to interactive D3 graph to exported cluster IDs, all in the browser."
 featured: false
 ---
 
 ## The problem
 
-Clustering is useful well beyond the people who can code it. The client wanted a tool that would let an analyst who understands clustering techniques, but not Python, load a dataset, try several algorithms, see the structure and take the result away in a spreadsheet, while still being flexible enough for ML engineers. The product was built for Reuben Vandeventer and is owned by SecondSight.
+Clustering is useful to more people than can code it. The client wanted a tool for an analyst who understands clustering techniques but not Python, and who should be able to load a dataset, try several algorithms, see the structure and take the result away in a spreadsheet. It also had to stay flexible enough for ML engineers. The product was built for Reuben Vandeventer and is owned by SecondSight, which holds all rights to it.
 
 ## What I built
 
-- A Python web application with a fixed workflow: upload a CSV or XLSX file, choose the record-name column that uniquely identifies each row, optionally normalise the data, and select X, Y and Z lenses as the three dimensions for analysis.
-- Three clustering algorithms, DBSCAN, MeanShift and MST, each with its hyperparameters exposed in the UI so users can tune them without touching code.
-- An interactive D3 force-directed network graph as the main output, with nodes selectable and coloured by dimension so clusters can be inspected visually.
-- Export of the enriched dataset to CSV or Excel with new columns for cluster IDs and other useful information for downstream analysis.
-- Deployment of the app on Heroku so the client could use it from a browser without any local setup.
+- A Python web application with a fixed workflow. The user uploads a CSV or XLSX file, chooses the record-name column that uniquely identifies each row, optionally normalises the data and then selects X, Y and Z lenses as the three dimensions for analysis.
+- Three clustering algorithms, DBSCAN, MeanShift and MST, each with its hyperparameters in the UI so that users tune them without touching code.
+- An interactive D3 force-directed network graph as the main output, with nodes that are selectable and coloured by dimension so that clusters can be inspected visually.
+- Export of the enriched dataset to CSV or Excel, with new columns that hold cluster IDs and other useful information for downstream analysis.
+- Deployment on Heroku, so the client could use the app from a browser without any local setup.
 
 ## How it was delivered
 
-The whole product runs as a single web app, so the upload, normalisation, clustering and graph rendering live behind one URL. Hosting it on Heroku kept operations simple for a small team: no servers to manage, and the client could share a link rather than install anything. The original Heroku demo has since been retired.
-
-## Outcome
-
-The application made clustering accessible to non-coders and ML engineers alike, with the full loop from raw spreadsheet to interactive graph to exported cluster IDs handled inside the browser. SecondSight holds all rights to the product.
+The whole product runs as a single web app, with upload, normalisation, clustering and graph rendering behind one URL. Heroku kept operations simple for a small team, since there were no servers to manage and the client could share a link. The original Heroku demo has since been retired.

@@ -5,7 +5,7 @@ lastmod: 2026-10-29
 client: Hamad S.
 cover: /images/portfolio/lda-liwc.jpg
 coverAlt: "pyLDAvis screen: intertopic distance map of four topics and top terms bar chart led by covid"
-summary: "Text-analytics study for Hamad S. on Trump's tweets about Covid and a few other topics. After exploratory analysis and preprocessing in Python, I ran LDA topic modelling and delivered the discovered topic clusters as interactive pyLDAvis HTML files, then scored the corpus with the LIWC2015 dictionary, after resolving a dictionary encoding problem with its author, Dr. James W. Pennebaker."
+summary: "A text-analytics study for Hamad S. on Trump's tweets about Covid and a few other topics. After exploratory analysis and preprocessing in Python, I ran LDA topic modelling and delivered the topic clusters as interactive pyLDAvis HTML files. I then scored the corpus with the LIWC2015 dictionary, after its author, Dr. James W. Pennebaker, helped resolve an encoding problem."
 description: "LDA topic modelling with pyLDAvis and LIWC2015 psycholinguistic analysis of Trump's Covid-era tweets in Python, delivered as interactive HTML topic visualisations."
 categories:
   - data-science-ml
@@ -26,29 +26,22 @@ stack:
   security: []
 links: {}
 outcomes:
-  - "Themes: the LDA topic clusters arrived as interactive pyLDAvis HTML files, so the client can explore each topic, its top terms and how topics relate in a browser."
-  - "Psycholinguistics: LIWC2015 scores for the full corpus give the psychological read of the language alongside the thematic one."
-  - "The LIWC2015 dictionary was encoded in a way the tooling could not read; Dr. James W. Pennebaker sent a decoded version, which unblocked the LIWC scoring."
-metrics:
-  - label: "Tweets scored with LIWC2015"
-    value: "full corpus"
-  - label: "LIWC2015 dictionary file"
-    before: "unreadable"
-    value: "decoded"
+  - "2 methods on the same corpus: LDA topic modelling for the themes and LIWC for the psycholinguistic scores."
+  - "Topic clusters delivered as interactive pyLDAvis HTML files. The client explores each topic and its top terms in a browser."
+  - "Full corpus scored with the LIWC2015 dictionary."
+  - "LIWC2015 dictionary file: unreadable → decoded. Its author, Dr. James W. Pennebaker, sent a decoded version."
 featured: false
 ---
 
 ## The problem
 
-The client wanted to understand what Trump was tweeting about during Covid, and on a few other topics, in two complementary ways: which themes the tweets clustered into, and what the language itself revealed psychologically. That called for two different methods on the same corpus, LDA topic modelling for the themes and LIWC for the psycholinguistic scoring.
+The client wanted to understand what Trump was tweeting about during Covid, and on a few other topics, in two complementary ways. The first was the themes the tweets clustered into, and the second was what the language itself revealed psychologically. That called for two methods on the same corpus, with LDA topic modelling to find the themes and LIWC to give the psycholinguistic scores.
 
 ## What I built
 
-- Exploratory data analysis of the tweet corpus, followed by text preprocessing to get it into shape for modelling.
-- LDA topic modelling in Python, with the discovered clusters exported as interactive pyLDAvis HTML files so the client could explore each topic, its top terms and how topics relate to one another in a browser.
-- LIWC analysis in Python using the LIWC2015 dictionary, producing the linguistic and psychological category scores for the corpus.
-- A fix for the dictionary itself: the LIWC2015 file we had was encoded in a way the tooling could not read, so I contacted the author of the work, Dr. James W. Pennebaker, who kindly sent a decoded version.
+- Exploratory data analysis of the tweet corpus, then text preprocessing to get it ready for modelling.
+- LDA topic modelling in Python, with the clusters exported as interactive pyLDAvis HTML files. In a browser, the client can explore each topic, its top terms and how topics relate to one another.
+- LIWC analysis in Python with the LIWC2015 dictionary, which produces the linguistic and psychological category scores for the full corpus.
+- A fix for the dictionary itself. Our LIWC2015 file was encoded in a way the tooling could not read, so I contacted the author of the work, Dr. James W. Pennebaker, who kindly sent a decoded version.
 
-## Outcome
-
-The client received interactive topic-cluster visualisations alongside LIWC scoring for the full corpus, which together give both a thematic and a psycholinguistic read of the tweets. Many thanks to Dr. Pennebaker for unblocking the LIWC part.
+Many thanks to Dr. Pennebaker for unblocking the LIWC part.

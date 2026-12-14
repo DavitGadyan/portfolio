@@ -4,7 +4,7 @@ date: 2024-09-30
 lastmod: 2026-10-29
 cover: /images/portfolio/rag_pinecone.png
 coverAlt: "RAG system diagram: data sources and Pinecone vector store, ChatGPT-4, retrieval step and UI"
-summary: "RAG research assistant over 2024 blockchain and crypto regulation across multiple jurisdictions. LangChain pipelines embed PDFs, CSVs, HTML and plain text into a Pinecone vector store, GPT-4 answers jurisdiction-specific legal questions with inline source citations in a Streamlit UI, and the whole thing ships with Docker configuration and deployment scripts so other teams can adapt it."
+summary: "A research assistant for 2024 blockchain and crypto regulation across several jurisdictions, where LangChain pipelines load PDFs, CSVs, HTML and plain text into a Pinecone vector store. GPT-4 answers legal questions in a Streamlit UI and cites its sources inline, and the project ships with Docker configuration and deployment scripts so that other teams can adapt it."
 description: "RAG chatbot over multi-jurisdiction crypto regulation: LangChain, GPT-4, Pinecone vector store, Streamlit UI, OCR ingestion for scanned PDFs, Docker and Streamlit Cloud deployment."
 categories:
   - ai-agents
@@ -34,38 +34,27 @@ links:
     - label: Streamlit Cloud demo
       note: Private deployment, sign-in required
 outcomes:
-  - "Instead of reading across scanned PDFs, CSV tables, HTML pages and notes, a jurisdiction-specific question is answered from one Pinecone index with sub-second retrieval."
-  - "Every answer cites its sources inline, so each claim can be traced to the document it came from."
-  - "Scanned PDFs are read with automated OCR, so they are searchable alongside CSV, HTML and plain-text sources."
-  - "Shipped as a documented, containerised package with a connector layer, so other teams can point it at their own legal or policy documents instead of starting from scratch."
-metrics:
-  - label: "Retrieval latency"
-    value: "< 1 s"
-  - label: "Answers citing their sources"
-    value: "all"
-  - label: "Source formats in one index"
-    value: "4"
+  - "Retrieval in under 1 s: one question is answered from 1 Pinecone index, not by reading across scattered files."
+  - "4 source formats in one index: PDF, CSV, HTML and plain text. Scanned PDFs are read with automated OCR."
+  - "Every answer cites its sources inline, so each claim traces to its document."
+  - "Shipped as a documented Docker package. Other teams can point it at their own legal or policy documents."
 featured: true
 order: 34
 ---
 
 ## The problem
 
-Crypto and blockchain regulation moved fast in 2024 and differs by jurisdiction, and the primary sources are scattered across scanned PDFs, CSV tables, HTML pages on sites such as Global Legal Insights and plain-text notes. Answering one question meant reading across all of them and still not being sure which document a claim came from. The goal was a chatbot that answers jurisdiction-specific legal questions in seconds and shows the source for every answer.
+Crypto and blockchain regulation moved fast in 2024 and differs from one jurisdiction to the next, while the primary sources are scattered across scanned PDFs, CSV tables, plain-text notes and HTML pages on sites such as Global Legal Insights. Answering one question meant reading across all of them, and even then it was unclear which document a claim came from. The goal was a chatbot that answers jurisdiction-specific legal questions in seconds and shows the source for every answer.
 
 ## What I built
 
-- A LangChain back end that embeds legal and regulatory texts into vectors and indexes them in Pinecone for sub-second retrieval.
-- GPT-4 as the generation backbone, with prompts that combine the retrieved context with the user's question so answers stay grounded in the indexed law.
-- A Streamlit front end: a conversational UI where users ask jurisdiction-specific questions and see source citations inline.
-- Ingestion pipelines for PDFs, CSVs, HTML and plain text, including automated OCR for scanned PDFs, CSV table parsing and HTML scraping from Global Legal Insights.
-- Vector-store tuning: embedding dimensions and Pinecone index parameters chosen for cost-effective storage and fast similarity search at scale.
-- Packaging with deployment scripts, Docker configuration and a README, plus a connector layer designed so databases, APIs or streaming sources can be added with minimal code changes.
+- A LangChain back end that embeds legal and regulatory texts and indexes them in Pinecone for sub-second retrieval.
+- GPT-4 writes the answers from prompts that combine the retrieved context with the user's question, so the answers stay grounded in the indexed law.
+- A Streamlit chat UI where users ask jurisdiction-specific questions and see source citations inline.
+- Ingestion pipelines for PDFs, CSVs, HTML and plain text, which include automated OCR for scanned PDFs, CSV table parsing and HTML scraping from Global Legal Insights.
+- Vector-store tuning, where I chose the embedding dimensions and Pinecone index parameters for low storage cost and fast similarity search at scale.
+- Packaging with deployment scripts, Docker configuration and a README, plus a connector layer that lets a team add databases, APIs or streaming sources with minimal code changes.
 
 ## Data and infrastructure
 
-The retrieval layer is what makes the answers trustworthy. Each document is embedded and stored in Pinecone with its source reference, which is what lets the UI cite where a passage came from. Tuning the embedding dimensions and index parameters kept storage cheap without slowing similarity search. The app runs on Streamlit Cloud, and the Docker configuration and scripts mean a team can equally deploy it on its own infrastructure.
-
-## Outcome
-
-Sub-second retrieval over the regulatory corpus, multi-format ingestion with OCR, and an inline citation on every answer. Because the solution ships as a documented, containerised package with an extensible connector layer, other teams can point it at their own legal or policy documents instead of starting from scratch.
+The retrieval layer is what makes the answers trustworthy, because each document is stored in Pinecone with its source reference and the UI can cite where a passage came from. Tuning the embedding dimensions and index parameters kept storage cheap without slowing similarity search. The app runs on Streamlit Cloud, and with the Docker configuration and scripts a team can also deploy it on its own infrastructure.

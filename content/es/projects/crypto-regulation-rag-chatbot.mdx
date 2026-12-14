@@ -1,39 +1,28 @@
 ---
 title: "Chatbot RAG sobre regulación cripto (GPT-4 + Pinecone)"
 coverAlt: "Diagrama RAG: fuentes de datos y base vectorial Pinecone, ChatGPT-4, recuperación e interfaz"
-summary: "Asistente de investigación RAG sobre la regulación de blockchain y criptoactivos de 2024 en varias jurisdicciones. Pipelines en LangChain convierten PDF, CSV, HTML y texto plano en vectores dentro de una base de datos vectorial Pinecone, GPT-4 responde preguntas legales por jurisdicción con citas de las fuentes en una interfaz Streamlit, y todo se entrega con configuración Docker y scripts de despliegue para que otros equipos lo adapten."
+summary: "Un asistente de investigación sobre la regulación de blockchain y criptoactivos de 2024 en varias jurisdicciones, en el que pipelines en LangChain cargan PDF, CSV, HTML y texto plano en una base vectorial Pinecone. GPT-4 responde preguntas legales en una interfaz Streamlit citando sus fuentes, y se entrega con configuración Docker y scripts de despliegue para que otros equipos lo adapten."
 description: "Chatbot RAG sobre regulación cripto: LangChain, GPT-4, base de datos vectorial Pinecone, interfaz Streamlit, OCR para PDF escaneados, despliegue con Docker y Streamlit Cloud."
 outcomes:
-  - "En lugar de leer PDF escaneados, tablas CSV, páginas HTML y notas, una pregunta por jurisdicción se responde desde un único índice de Pinecone con recuperación en menos de un segundo."
-  - "Cada respuesta cita sus fuentes en línea, así que cada afirmación se puede rastrear hasta el documento del que sale."
-  - "Los PDF escaneados se leen con OCR automático, así que se pueden buscar junto a las fuentes CSV, HTML y de texto plano."
-  - "Entregado como un paquete documentado y en contenedores con una capa de conectores, para que otros equipos lo apunten a sus propios documentos legales o de políticas en lugar de empezar de cero."
-metrics:
-  - label: "Latencia de recuperación"
-    value: "< 1 s"
-  - label: "Respuestas que citan sus fuentes"
-    value: "todas"
-  - label: "Formatos de fuente en un índice"
-    value: "4"
+  - "Recuperación en menos de 1 s: una pregunta se responde desde 1 índice de Pinecone, sin leer archivos dispersos."
+  - "4 formatos de fuente en un índice: PDF, CSV, HTML y texto plano. Los PDF escaneados se leen con OCR automático."
+  - "Cada respuesta cita sus fuentes en línea, así que cada afirmación se rastrea hasta su documento."
+  - "Entregado como paquete Docker documentado. Otros equipos pueden apuntarlo a sus propios documentos legales o de políticas."
 ---
 
 ## El problema
 
-La regulación de blockchain y criptoactivos cambió deprisa en 2024 y varía según la jurisdicción, y las fuentes primarias están repartidas entre PDF escaneados, tablas CSV, páginas HTML de sitios como Global Legal Insights y notas en texto plano. Responder a una sola pregunta obligaba a leerlas todas y aun así no quedaba claro de qué documento salía cada afirmación. El objetivo era un chatbot que respondiera preguntas legales por jurisdicción en segundos y mostrara la fuente de cada respuesta.
+La regulación de blockchain y criptoactivos cambió deprisa en 2024 y varía de una jurisdicción a otra, mientras que las fuentes primarias están repartidas entre PDF escaneados, tablas CSV, notas en texto plano y páginas HTML de sitios como Global Legal Insights. Responder a una sola pregunta obligaba a leerlas todas, y aun así no quedaba claro de qué documento salía cada afirmación. El objetivo era un chatbot que respondiera preguntas legales por jurisdicción en segundos y mostrara la fuente de cada respuesta.
 
 ## Qué construí
 
 - Un backend en LangChain que convierte los textos legales y regulatorios en vectores y los indexa en Pinecone para recuperarlos en menos de un segundo.
-- GPT-4 como modelo de generación, con prompts que combinan el contexto recuperado con la pregunta del usuario para que las respuestas se apoyen en la normativa indexada.
-- Un frontend en Streamlit: una interfaz conversacional donde el usuario plantea preguntas por jurisdicción y ve las citas de las fuentes en línea.
-- Pipelines de ingesta para PDF, CSV, HTML y texto plano, con OCR automático para PDF escaneados, análisis de tablas CSV y web scraping de HTML desde Global Legal Insights.
-- Ajuste de la base de datos vectorial: dimensiones de los embeddings y parámetros del índice de Pinecone elegidos para un almacenamiento económico y búsquedas por similitud rápidas a escala.
-- Empaquetado con scripts de despliegue, configuración Docker y un README, además de una capa de conectores pensada para añadir bases de datos, API o fuentes en streaming con cambios mínimos de código.
+- GPT-4 redacta las respuestas a partir de prompts que combinan el contexto recuperado con la pregunta del usuario, así que las respuestas se apoyan en la normativa indexada.
+- Una interfaz de chat en Streamlit donde el usuario plantea preguntas por jurisdicción y ve las citas de las fuentes en línea.
+- Pipelines de ingesta para PDF, CSV, HTML y texto plano, que incluyen OCR automático para PDF escaneados, análisis de tablas CSV y web scraping de HTML desde Global Legal Insights.
+- Ajuste de la base de datos vectorial, donde elegí las dimensiones de los embeddings y los parámetros del índice de Pinecone para un almacenamiento económico y búsquedas por similitud rápidas a escala.
+- Empaquetado con scripts de despliegue, configuración Docker y un README, además de una capa de conectores que permite añadir bases de datos, API o fuentes en streaming con cambios mínimos de código.
 
 ## Datos e infraestructura
 
-La capa de recuperación es lo que hace fiables las respuestas. Cada documento se vectoriza y se guarda en Pinecone junto con su referencia de origen, que es lo que permite a la interfaz citar de dónde sale cada pasaje. Ajustar las dimensiones de los embeddings y los parámetros del índice mantuvo bajo el coste de almacenamiento sin ralentizar la búsqueda por similitud. La aplicación corre en Streamlit Cloud, y la configuración Docker y los scripts permiten que un equipo la despliegue igualmente en su propia infraestructura.
-
-## Resultado
-
-Recuperación en menos de un segundo sobre el corpus regulatorio, ingesta multiformato con OCR y una cita en línea en cada respuesta. Como la solución se entrega como un paquete documentado y en contenedores, con una capa de conectores ampliable, otros equipos pueden apuntarla a sus propios documentos legales o de políticas en lugar de empezar de cero.
+La capa de recuperación es lo que hace fiables las respuestas, porque cada documento se guarda en Pinecone junto con su referencia de origen y la interfaz puede citar de dónde sale cada pasaje. Ajustar las dimensiones de los embeddings y los parámetros del índice mantuvo bajo el coste de almacenamiento sin ralentizar la búsqueda por similitud. La aplicación corre en Streamlit Cloud y, con la configuración Docker y los scripts, un equipo también puede desplegarla en su propia infraestructura.

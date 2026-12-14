@@ -1,30 +1,23 @@
 ---
 title: "Asistente de productividad con IA en n8n"
 coverAlt: "Lienzo de n8n: nodo AI Agent conectado a OpenAI, memoria y herramientas de Calendar, Gmail, búsqueda y X"
-summary: "Asistente de IA low-code construido en n8n sobre OpenAI GPT-4o para emprendedores y profesionales con poco tiempo. Un único flujo agéntico investiga temas en la web, crea, actualiza y elimina eventos de Google Calendar, envía correos con Gmail, guarda contactos en Google Sheets y redacta publicaciones para X. Publicado como flujo abierto y reutilizable en GitHub."
+summary: "Un asistente de IA low-code hecho en n8n sobre OpenAI GPT-4o para emprendedores y profesionales con poco tiempo. Un único flujo agéntico investiga temas en la web, gestiona eventos de Google Calendar, envía correos con Gmail, guarda contactos en Google Sheets y redacta publicaciones para X. Está publicado en GitHub como flujo abierto que otros pueden reutilizar."
 description: "Asistente de productividad con IA en n8n y GPT-4o: investigación web, eventos de Google Calendar, envío con Gmail, contactos en Google Sheets y publicaciones para X."
 outcomes:
-  - "La administración que estaba repartida entre cinco herramientas (buscador, calendario, correo, contactos y X) empieza ahora con una única petición en lenguaje natural a un solo asistente."
-  - "A partir de esa petición el agente investiga en la web, crea, actualiza y elimina eventos de Google Calendar, envía correos con Gmail, guarda contactos en Google Sheets y redacta publicaciones para X, así que el usuario deja de saltar entre herramientas."
-  - "Construido en n8n sin backend a medida, así que cada capacidad es un nodo de herramienta visible y una capacidad nueva es un nodo nuevo, no un cambio de código."
-  - "Publicado como flujo abierto en GitHub para que otros lo importen y conecten sus propias cuentas de Google y de X."
-metrics:
-  - label: "Herramientas entre las que saltar"
-    before: "5"
-    value: "1 petición"
-  - label: "Añadir una capacidad"
-    before: "tocar código"
-    value: "nodo nuevo"
+  - "La administración repartida entre 5 herramientas empieza ahora con 1 petición en lenguaje natural a un solo asistente."
+  - "Añadir una capacidad: un cambio de código → 1 nodo nuevo. No hay backend a medida."
+  - "Un agente cubre investigación web, Google Calendar, Gmail, contactos en Google Sheets y publicaciones para X."
+  - "Publicado como flujo abierto en GitHub. Otros lo importan y conectan sus propias cuentas de Google y de X."
 ---
 
 ## El problema
 
-La administración diaria de un fundador o de un profesional ocupado está repartida entre cinco herramientas: un buscador para investigar, un calendario, el correo, una lista de contactos y una cuenta social. Cada tarea es pequeña, pero saltar entre todas ellas durante el día no lo es. Quería un único asistente que recibiera una petición en lenguaje natural y la ejecutara en esas herramientas, y quería construirlo en n8n para que todo quedara visible y editable como un flujo, en lugar de oculto en el código.
+La administración diaria de un fundador o de un profesional ocupado está repartida entre cinco herramientas, que son un buscador, un calendario, el correo, una lista de contactos y una cuenta social. Cada tarea es pequeña, pero saltar entre todas ellas durante el día no lo es. Quería un único asistente que recibiera una petición en lenguaje natural y la ejecutara en esas herramientas, y lo construí en n8n para que todo quedara visible y editable como un flujo.
 
 ## Qué construí
 
-- Un flujo agéntico en n8n con OpenAI GPT-4o como modelo, que cubre tanto los embeddings como la generación de contenido.
-- Una herramienta de investigación web para que el asistente pueda documentarse sobre cualquier tema a petición.
+- Un flujo agéntico en n8n sobre OpenAI GPT-4o, en el que el modelo cubre tanto los embeddings como la generación de contenido.
+- Una herramienta de investigación web, para que el asistente pueda documentarse sobre cualquier tema a petición.
 - Integración con Google Calendar que crea, actualiza y elimina eventos desde una conversación.
 - Integración con Gmail que redacta y envía correos.
 - Un paso de captura de contactos que guarda nombres y datos en Google Sheets.
@@ -32,8 +25,4 @@ La administración diaria de un fundador o de un profesional ocupado está repar
 
 ## Cómo se entregó
 
-El lienzo low-code de n8n hace explícito el diseño de la arquitectura (architecture design): cada capacidad es un nodo de herramienta conectado al agente, y el agente decide a partir de la petición qué herramienta llamar. Una capacidad nueva es un nodo nuevo, no un cambio de código, y cualquiera que abra el flujo ve exactamente qué puede hacer el asistente. Lo publiqué como flujo abierto en GitHub para que otros puedan importarlo y conectar sus propias cuentas de Google y de X.
-
-## Resultado
-
-Un asistente que cubre investigación web, gestión de calendario, correo, captura de contactos y generación de publicaciones para X, construido sin un backend a medida y publicado como flujo abierto reutilizable. Es una demostración compacta de hasta dónde llegan n8n y GPT-4o en la automatización de la productividad diaria.
+El lienzo low-code de n8n hace explícito el diseño de la arquitectura (architecture design), porque cada capacidad es un nodo de herramienta conectado al agente y el agente decide a partir de la petición qué herramienta llamar. Una capacidad nueva es un nodo nuevo y no un cambio de código, y cualquiera que abra el flujo ve exactamente qué puede hacer el asistente. Lo publiqué como flujo abierto en GitHub, para que otros puedan importarlo y conectar sus propias cuentas de Google y de X.

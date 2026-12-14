@@ -99,8 +99,6 @@
   },
   "project": {
     "client": "Cliente",
-    "metrics": "En cifras",
-    "before": "antes",
     "stack": "Stack por capa",
     "outcome": "Resultado",
     "links": "Enlaces",

@@ -5,7 +5,7 @@ lastmod: 2026-11-05
 cover: /images/portfolio/carelens-cover.jpg
 coverVideo: /videos/covers/carelens.mp4
 coverAlt: "CareLens cover: \"Healthcare AI, safe on Kubernetes\", clinical PDFs to reviewed, structured data, with the tags Claude AI, Azure + Terraform and HIPAA, SOC 2, GDPR next to a glass document guarded by a shield"
-summary: "A HIPAA-aware product that turns clinical PDFs into FHIR-style records with Claude, built to exercise a production Kubernetes platform end to end. PHI is redacted before any AI call, a reviewer approves every result and every access lands in a hash-chained audit log. It ships with a Helm chart, canary and blue-green releases, Argo CD GitOps across dev, staging and prod, Prometheus and Loki, default-deny NetworkPolicies, signed images and validated Terraform for a private AKS, mapped to HIPAA, SOC 2 and GDPR controls."
+summary: "A HIPAA-aware product that turns clinical PDFs into FHIR-style records with Claude and runs on a production Kubernetes platform. PHI is redacted before any AI call, a reviewer approves every result, and every access lands in a hash-chained audit log. Releases roll back on their own, and the controls are mapped to HIPAA, SOC 2 and GDPR."
 description: "Clinical PDFs to FHIR-style data with Claude on a production Kubernetes platform: PHI redaction, human review, hash-chained audit, canary releases, GitOps and Terraform for AKS."
 categories:
   - cloud-devops-llmops
@@ -41,27 +41,18 @@ stack:
 links:
   github: https://github.com/DavitGadyan/k8s
 outcomes:
-  - "PHI is replaced with stable placeholders and re-scanned before any model call; a residual identifier blocks the call and routes the document to a human."
-  - "Every login (including failures), PHI view, upload, review, erasure and Copilot tool call lands in a SHA-256 hash-chained audit table verified every 30 minutes, with an alert on tampering."
-  - "Updates ship safely: the API canary steps through 10, 30, 60 and 100 % and aborts and rolls back on its own unless 5xx stays under 2 % and p95 under 1 s."
-  - "Security gates at the time of writing: Checkov 0 failed of 2,140 checks, Trivy 0 fixable HIGH/CRITICAL, Gitleaks clean, and no long-lived cloud credential anywhere thanks to workload identity and OIDC federation."
-  - "Each HIPAA technical safeguard, SOC 2 criterion and GDPR article is mapped to the code or configuration that implements it (HIPAA-ready, not a certification)."
-metrics:
-  - label: "Audit-chain integrity check"
-    value: "every 30 min"
-  - label: "Canary auto-rollback gate (5xx, p95)"
-    value: "2 %, 1 s"
-  - label: "Failed Checkov checks (of 2,140)"
-    value: "0"
-  - label: "Long-lived cloud credentials"
-    value: "none"
+  - "Security gates: Checkov 0 failed of 2,140 checks, Trivy 0 fixable HIGH/CRITICAL, Gitleaks clean."
+  - "The API canary steps through 10, 30, 60 and 100 %. It rolls back on its own unless 5xx stays under 2 % and p95 under 1 s."
+  - "The hash-chained audit log is verified every 30 minutes, with an alert on tampering."
+  - "PHI is redacted before every model call. A leftover identifier blocks the call and sends the document to a person."
+  - "23 backend tests and 162/162 valid Helm renders. No long-lived cloud credential anywhere."
 featured: true
 order: 27
 ---
 
 ## The problem
 
-Most AI demos stop at "it works on my laptop". Regulated work needs the rest: privacy before the model sees anything, an approval step, an audit trail, monitoring, backups and a safe way to ship updates. The Kubernetes and Azure job posts ask for the same things in platform terms: AKS with Key Vault and private networking, dev, test and prod set up with Terraform and approval gates, CI/CD with security scans, releases that roll back on their own, Prometheus, Grafana and Loki, and often "replace the external PDF service with in-cluster processing". CareLens is one codebase that shows all of it working together on a healthcare workload, so the first weeks of a project go into features instead of plumbing.
+Most AI demos stop at "it works on my laptop", while regulated work needs the rest, which means privacy before the model sees anything, an approval step, an audit trail, monitoring, backups and safe releases. Kubernetes and Azure job posts ask for the same in platform terms: a private AKS with Key Vault, Terraform environments with approval gates, scanned CI/CD and releases that roll back on their own, and many add "replace the external PDF service with in-cluster processing". CareLens is one codebase that shows all of it working on a healthcare workload, so that a project starts with features and not with plumbing.
 
 ## The product in use
 
@@ -69,19 +60,21 @@ Most AI demos stop at "it works on my laptop". Regulated work needs the rest: pr
 
 ## What I built
 
-**Document pipeline.** A clinician uploads a discharge summary, lab report or note by patient ID. The worker splits the PDF in-cluster, replaces Safe Harbor identifiers (names, record numbers, phone numbers) with stable placeholders and re-scans the result; any residual identifier blocks the call and routes the document to a human. Only then does Claude extract conditions, medications, labs, allergies and procedures as FHIR-style resources with standard codes and a source quote each, through structured outputs generated from Pydantic schemas, with one retry on invalid output and refusals surfaced as a distinct error.
+**Document pipeline.** A clinician uploads a discharge summary, lab report or note by patient ID, and the worker splits the PDF in-cluster. It replaces Safe Harbor identifiers (names, record numbers, phone numbers) with stable placeholders and then scans the result again, so that any leftover identifier blocks the call and sends the document to a person.
+
+Only then does Claude extract conditions, medications, labs, allergies and procedures, each one as a FHIR-style resource with a standard code and a source quote. Structured outputs come from Pydantic schemas, with one retry on invalid output, and a refusal is shown as its own error.
 
 ![Upload: a clinical PDF queued under a patient ID, with processing starting on its own](/images/portfolio/carelens-upload.jpg)
 
 ![Results: conditions, medications and labs with their standard codes and the source quote behind each value](/images/portfolio/carelens-results.jpg)
 
-**Human review and audit.** A reviewer approves or rejects every result, and separation of duties means the uploader cannot approve their own work. Every login (including failures), PHI view, upload, review, erasure and Copilot tool call lands in an append-only, SHA-256 hash-chained audit table that a CronJob verifies every 30 minutes; a failed verification raises an alert as a possible tampering incident, and one click in the audit viewer proves nothing was changed.
+**Human review and audit.** A reviewer approves or rejects every result, and the uploader cannot approve their own work. Every login (including failures), PHI view, upload, review, erasure and Copilot tool call lands in an append-only audit table, hash-chained with SHA-256. A CronJob verifies the chain every 30 minutes and a failed check raises a tampering alert, while one click in the audit viewer proves nothing was changed.
 
 ![Review: a reviewer approving the extracted record; the uploader cannot approve their own document](/images/portfolio/carelens-review.jpg)
 
 ![Audit: the hash-chained trail of every access and action, with the one-click integrity check](/images/portfolio/carelens-audit.jpg)
 
-**Ops Copilot.** Operators ask Claude to investigate incidents through a read-only MCP server over Prometheus, Loki, the Kubernetes API and Argo Rollouts. The server has no write verbs and no Secret access, log lines are PHI-redacted before they reach the model and every tool call is audited. Claude also posts an advisory review of infrastructure and security diffs in CI, with the scanner context and secrets redacted.
+**Ops Copilot.** Operators ask Claude to investigate incidents through a read-only MCP server over Prometheus, Loki, the Kubernetes API and Argo Rollouts, a server that has no write verbs and no Secret access. Log lines are PHI-redacted before they reach the model, and every tool call is audited. Claude also posts an advisory review of infrastructure and security diffs in CI, with secrets redacted.
 
 ![Platform: the production platform behind the product, Kubernetes, Azure, CI/CD, monitoring and compliance](/images/portfolio/carelens-platform.jpg)
 
@@ -89,23 +82,33 @@ Most AI demos stop at "it works on my laptop". Regulated work needs the rest: pr
 
 ## The platform: fifteen Kubernetes projects as real features
 
-Each one lives in the Helm chart or the workflows and has its own demo script:
+Each one lives in the Helm chart or the workflows and has its own demo script.
 
-1. **CI/CD.** Lint, tests, type check and build on every PR, then `helm lint` and `kubeconform --strict` on every environment render. On main: buildx images, a Trivy gate that blocks fixable HIGH and CRITICAL findings, push to GHCR, an SPDX SBOM and cosign keyless signing. CD writes the new digest into the dev values and Argo CD deploys it, so CI never holds cluster credentials.
-2. **Autoscaling.** HPA at 60 % CPU and 75 % memory targeting the Argo Rollout, demonstrated with an in-cluster k6 job.
-3. **Prometheus and Grafana.** ServiceMonitors, recording rules for error ratio and p95, alerts for error rate, latency, queue backlog, extraction failures, LLM errors and spend spikes, filling PVCs, maxed-out HPA and failed CronJobs, and two dashboards (application and capacity).
-4. **Centralised logs.** One JSON line per event with a scrub processor, Fluent Bit to Loki with low-cardinality labels, 30-day retention.
-5. **RBAC.** One ServiceAccount per workload with token automount off; the MCP server reads nine kinds and no Secrets, logs or exec; the CI deployer cannot read Secrets.
-6. **NetworkPolicies.** Default-deny ingress and egress with explicit tier-to-tier flows, verified by a demo that probes nine flows and expects the rest blocked.
-7. **Supply chain.** Gitleaks, Trivy, pip-audit, npm audit, Checkov and CodeQL in CI and nightly, with SARIF to code scanning; Kyverno enforces approved registries, no `:latest`, required resources and cosign signatures in prod.
-8. **Releases.** Rolling updates for the worker, blue-green for the web tier (a Service selector switch after a smoke test through the preview slot) and canary for the API: Argo Rollouts 10, 30, 60 and 100 % with Prometheus analysis, 5xx under 2 % and p95 under 1 s, automatic abort and rollback.
-9. **GitOps.** Argo CD ApplicationSet with auto-sync, prune and self-heal. Dev syncs on every merge, staging is promoted by PR, prod by PR inside a GitHub Environment with required reviewers, digest-pinned signed images, a manual sync and a business-hours sync window; rollback is a revert.
-10. **Scheduled, stateful and batch work.** CronJobs for retention, audit export, audit verification, a Claude-written ops digest and a checksummed `pg_dump`; StatefulSets with retained volumes and verified nightly backups; an indexed batch Job whose failure policy never retries bad input.
+1. **CI/CD.** Every PR runs lint, tests, type check and build, then `helm lint` and `kubeconform --strict` on every environment render. Main builds buildx images, a Trivy gate blocks fixable HIGH and CRITICAL findings, and the images go to GHCR with an SPDX SBOM and cosign keyless signing. CD writes the new digest into the dev values and Argo CD deploys it, so CI never holds cluster credentials.
+2. **Autoscaling.** An HPA at 60 % CPU and 75 % memory targets the Argo Rollout, and an in-cluster k6 job demonstrates it.
+3. **Prometheus and Grafana.** ServiceMonitors and recording rules track the error ratio and p95. Alerts cover error rate, latency, queue backlog, extraction failures, LLM errors and spend spikes, filling PVCs, maxed-out HPA and failed CronJobs, and two dashboards show application and capacity.
+4. **Centralised logs.** Each event is one JSON line that goes through a scrub processor, and Fluent Bit ships the logs to Loki with low-cardinality labels and 30-day retention.
+5. **RBAC.** Each workload has its own ServiceAccount with token automount off. The MCP server reads nine kinds and no Secrets, logs or exec, and the CI deployer cannot read Secrets.
+6. **NetworkPolicies.** Ingress and egress are default-deny with explicit tier-to-tier flows, and a demo probes nine flows and expects the rest blocked.
+7. **Supply chain.** Gitleaks, Trivy, pip-audit, npm audit, Checkov and CodeQL run in CI and nightly, with SARIF to code scanning, while Kyverno enforces approved registries, no `:latest`, required resources and cosign signatures in prod.
+8. **Releases.** The worker uses rolling updates, and the web tier is blue-green, with a Service selector switch after a smoke test through the preview slot. The API is a canary on Argo Rollouts at 10, 30, 60 and 100 % with Prometheus analysis, which needs 5xx under 2 % and p95 under 1 s and otherwise aborts and rolls back automatically.
+9. **GitOps.** An Argo CD ApplicationSet runs with auto-sync, prune and self-heal, so dev syncs on every merge and staging is promoted by PR. Prod is promoted by PR inside a GitHub Environment with required reviewers, digest-pinned signed images, a manual sync and a business-hours sync window, and rollback is a revert.
+10. **Scheduled, stateful and batch work.** CronJobs handle retention, audit export, audit verification, a Claude-written ops digest and a checksummed `pg_dump`. StatefulSets have retained volumes and verified nightly backups, and an indexed batch Job has a failure policy that never retries bad input.
 
 ## Azure and compliance
 
-Validated Terraform (modules, a shared stack and dev, staging and prod environments) describes a private AKS behind Azure Firewall and an Application Gateway WAF, with Key Vault, ACR, PostgreSQL Flexible Server and Blob reached over private endpoints, workload identity for pods and OIDC federation for GitHub Actions, so no long-lived cloud credential exists anywhere, and a customer-managed key in an HSM-backed Key Vault encrypting storage, Postgres and the AKS disks. A control matrix maps each HIPAA technical safeguard, SOC 2 criterion and GDPR article to the code or configuration that implements it. "HIPAA-ready" means those technical safeguards are mapped; it is not a certification.
+Validated Terraform describes a private AKS behind Azure Firewall and an Application Gateway WAF, with modules, a shared stack and dev, staging and prod environments. Key Vault, ACR, PostgreSQL Flexible Server and Blob are reached over private endpoints. Pods use workload identity and GitHub Actions uses OIDC federation, so no long-lived cloud credential exists anywhere, and a customer-managed key in an HSM-backed Key Vault encrypts storage, Postgres and the AKS disks.
+
+A control matrix maps each HIPAA technical safeguard, SOC 2 criterion and GDPR article to the code or configuration that implements it. "HIPAA-ready" means that those technical safeguards are mapped, and it is not a certification.
 
 ## Where it stands
 
-The quality gates at the time of writing: 23 backend tests (API lifecycle, RBAC matrix, PHI redaction, audit tamper detection, the Claude provider's structured output, fallback, refusal and retry paths), the web type check, tests and build, the Docker Compose end-to-end smoke, Helm renders 162/162 valid under kubeconform strict, Checkov 0 failed of 2,140 checks, Trivy 0 fixable HIGH/CRITICAL, a clean Gitleaks history and `terraform validate` for all three environments. The demo was recorded with the offline extractor because no API key was available at recording time, so the summary card reads "Mock extraction"; the pipeline, PHI removal, review and audit are real, and the sample patient data is synthetic. Running the kind cluster demos end to end and the first Terraform apply are the next step.
+The quality gates at the time of writing:
+
+- 23 backend tests that cover the API lifecycle, the RBAC matrix, PHI redaction, audit tamper detection, and the Claude provider's structured output, fallback, refusal and retry paths.
+- The web type check, tests and build, and the Docker Compose end-to-end smoke.
+- Helm renders 162/162 valid under kubeconform strict.
+- Checkov 0 failed of 2,140 checks, Trivy 0 fixable HIGH/CRITICAL and a clean Gitleaks history.
+- `terraform validate` for all three environments.
+
+The demo was recorded with the offline extractor because no API key was available at recording time, which is why the summary card reads "Mock extraction". The pipeline, PHI removal, review and audit are real, and the sample patient data is synthetic. Next come the kind cluster demos end to end and the first Terraform apply.

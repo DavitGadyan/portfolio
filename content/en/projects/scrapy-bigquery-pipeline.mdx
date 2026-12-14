@@ -5,7 +5,7 @@ lastmod: 2026-10-29
 client: Josh
 cover: /images/portfolio/scrapy+python.jpg
 coverAlt: "Scrapy logo with a green ring and putty knife next to the Python logo"
-summary: "Scrapy web-scraping pipeline that extracts damaged-car listings from a site with no usable API, reads its target URLs from a BigQuery table and writes the extracted records back into several BigQuery tables. Built in Python for a private client and deployed to the cloud as a bot that runs 24/7."
+summary: "A web scraper that collects damaged-car listings from a site with no usable API, reading its target URLs from a BigQuery table and writing the records back into several BigQuery tables. I built it in Python with Scrapy for a private client, and it runs in the cloud 24/7 as a bot."
 description: "Scrapy web-scraping pipeline in Python that reads target URLs from BigQuery and writes damaged-car listings back to BigQuery tables, deployed to the cloud to run 24/7."
 categories:
   - databases-data-eng
@@ -25,36 +25,24 @@ stack:
   security: []
 links: {}
 outcomes:
-  - "The site offered no usable API, so a Scrapy spider extracts the damaged-car listings and writes them into several BigQuery tables the client already uses."
-  - "The bot runs 24/7 in the cloud instead of from a laptop, so no one has to start it by hand and the tables stay fresh."
-  - "Target URLs are read from a BigQuery table, so the list of pages can change without touching the code."
-  - "Results land straight in BigQuery, so the data is queryable the moment the spider finishes a page."
-metrics:
-  - label: "Where the scraper runs"
-    before: "Laptop"
-    value: "Cloud, 24/7"
-  - label: "Manual steps to run it"
-    value: "None"
-  - label: "Code changes to update target URLs"
-    value: "None"
+  - "Scraper moved from a laptop to the cloud. It now runs 24/7."
+  - "0 manual steps to run it. Nobody starts the bot by hand."
+  - "0 code changes to update the target URLs. The list lives in a BigQuery table."
+  - "Records land in BigQuery tables the client already uses. They can be queried as soon as a page is scraped."
 featured: false
 ---
 
 ## The problem
 
-The client needed structured data on damaged cars from a listings website that offered no proper API. The list of pages to scrape already lived in BigQuery, and the extracted records had to land back in BigQuery, so a one-off scrape or a CSV export was not an option. The scraper had to be a service that runs continuously and keeps the tables fresh.
+The client needed structured data on damaged cars from a listings website that had no proper API. The list of pages to scrape already lived in BigQuery and the records had to go back there, so a one-off scrape or a CSV export would not do. The scraper had to run all the time and keep the tables fresh.
 
 ## What I built
 
 - A Scrapy spider in Python that crawls the damaged-car listing pages and extracts the fields the client needed.
-- A BigQuery input stage: the spider reads its target URLs from a BigQuery table instead of a hard-coded list.
-- Scrapy item pipelines that take the scraped items and push them into several BigQuery output tables.
-- A deployment of the Scrapy bot to the cloud so it runs 24/7 rather than from a laptop.
+- A BigQuery input stage, so the spider reads its target URLs from a table and not from a hard-coded list.
+- Scrapy item pipelines that push the scraped items into several BigQuery output tables.
+- A cloud deployment, so the bot runs 24/7 and not from a laptop.
 
 ## Data and infrastructure
 
-BigQuery was both the source and the sink. Keeping the URL queue in a table meant the list of targets could change without touching the code, and writing the results straight into BigQuery meant the data was queryable the moment the spider finished a page. Running the bot in the cloud removed the need for anyone to start it by hand.
-
-## Outcome
-
-A BigQuery-in, BigQuery-out scraping pipeline that runs around the clock in the cloud and extracts damaged-car listings from a site with no usable API. The client gets fresh, queryable data in the tables they already use, with no manual steps.
+BigQuery was both the source and the destination. The URL queue sits in a table, so the targets can change without touching the code, and the results go straight into BigQuery, where they can be queried as soon as the spider finishes a page. Because the bot runs in the cloud, nobody has to start it by hand.

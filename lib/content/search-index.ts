@@ -29,7 +29,6 @@ export function buildSearchIndex(locale: Locale): SearchDoc[] {
       p.categories.map((c) => categoryById[c].label[locale]).join(' · '),
       Object.values(p.stack).flat().join(' · '),
       ...p.outcomes,
-      ...(p.metrics ?? []).map((m) => `${m.label}: ${m.before ? `${m.before} → ` : ''}${m.value}`),
       mdxToText(p.body),
     ];
     return { s: p.slug, t: parts.filter(Boolean).join(' — ') };

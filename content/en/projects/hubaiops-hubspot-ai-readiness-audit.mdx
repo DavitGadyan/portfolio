@@ -5,7 +5,7 @@ lastmod: 2026-11-02
 cover: /images/portfolio/hubaiops-cover-light.jpg
 coverVideo: /videos/covers/hubaiops-window.mp4
 coverAlt: "HubAIOps cover on a light background: the title HubAIOps, the line A HubSpot AI-readiness audit app with Claude-written plans, three points (31 checks across 7 AI use cases, 15 measured live by a read-only OAuth scan, a Do Now / Do Next / Do Later plan) beside two windows with the landing page and a readiness report"
-summary: "A HubSpot optimization site and audit app. It scores a HubSpot portal across 7 AI use cases with 31 checks, 15 of them measured live through a read-only HubSpot OAuth scan, and Claude turns the findings into a Do Now / Do Next / Do Later plan on a shareable results page. Includes a filterable case-study library with before and after readiness scores, lead capture, an admin view and a static GitHub Pages build."
+summary: "A HubSpot optimization site and audit app that scores a portal across 7 AI use cases with 31 checks, 15 of them measured live by a read-only OAuth scan. Claude turns the findings into a Do Now / Do Next / Do Later plan on a shareable results page, alongside a case-study library, lead capture and an admin view."
 description: "HubSpot AI-readiness audit app: 31 checks across 7 AI use cases, a read-only OAuth portal scan and a Claude-written, prioritized optimization plan. Next.js, TypeScript."
 categories:
   - ai-agents
@@ -40,26 +40,18 @@ stack:
 links:
   live: https://davitgadyan.github.io/HubSpot/
 outcomes:
-  - "The audit measures the portal instead of asking about it: a read-only HubSpot scan measures 15 of the 31 checks directly, such as duplicate contacts, missing lifecycle stages and association gaps."
-  - "Each of the 7 AI use cases gets a severity-weighted 0 to 100 score, so the first strategy call starts from a diagnosis."
-  - "Claude turns the findings into a Do Now / Do Next / Do Later plan validated against a schema, and a deterministic rubric plan takes over if the model is unavailable."
-  - "Read-only scopes, AES-256-GCM tokens deleted after the scan and no contact records sent to the model; only counts and percentages are stored."
-metrics:
-  - label: "Checks measured live, not asked"
-    value: "15 of 31"
-  - label: "AI use cases scored 0 to 100"
-    value: "7"
-  - label: "Contact records sent to the model"
-    value: "None"
-  - label: "OAuth tokens after the scan"
-    value: "Deleted"
+  - "15 of 31 checks measured live by a read-only HubSpot scan, such as duplicate contacts and missing lifecycle stages."
+  - "7 AI use cases each get a severity-weighted score from 0 to 100, so the first strategy call starts from a diagnosis."
+  - "Claude turns the findings into a Do Now / Do Next / Do Later plan, validated against a schema, with a rubric plan as fallback."
+  - "0 contact records sent to the model. Tokens are AES-256-GCM encrypted and deleted after the scan."
+  - "25 case studies, filterable 4 ways, each with the AI-readiness score before and after."
 featured: true
 order: 11
 ---
 
 ## The problem
 
-HubSpot's Breeze AI agents don't fail loudly. They keep producing confident output from messy fields, duplicate records, stale lifecycle data and permission gaps. A HubSpot consultancy wanted a credible, AI-ready front door instead of a brochure, and an audit that measures a portal rather than asking about it, so the first strategy call starts from a diagnosis.
+HubSpot's Breeze AI agents don't fail loudly. They keep producing confident output from messy fields, duplicate records, stale lifecycle data and permission gaps. A HubSpot consultancy wanted a credible, AI-ready front door instead of a brochure, and an audit that measures a portal so the first strategy call starts from a diagnosis.
 
 ## The product in use
 
@@ -69,7 +61,15 @@ HubSpot's Breeze AI agents don't fail loudly. They keep producing confident outp
 
 ![Audit stepper: 31 questions across 7 sections, with "Not sure" counted as a gap](/images/portfolio/hubaiops-quiz.jpg)
 
-**Audit in two modes.** A 31-question self-assessment, or a read-only HubSpot connection that measures 15 checks directly: blank or deactivated owners, missing lifecycle stages, duplicate contacts and companies, association gaps between contacts, companies and deals, near-duplicate custom properties, free-text Industry fields, ICP field coverage, the cold-lead pool, ticket pipelines, blog sources, and workflow health and documentation. The scan runs one HubSpot object per request, so it stays inside serverless time limits.
+**Audit in two modes.** A 31-question self-assessment, or a read-only HubSpot connection that measures 15 checks directly. The scan covers:
+
+- blank or deactivated owners and missing lifecycle stages
+- duplicate contacts, companies and near-duplicate custom properties
+- association gaps between contacts, companies and deals
+- free-text Industry fields, ICP coverage and the cold-lead pool
+- ticket pipelines, blog sources and workflow health
+
+It runs one HubSpot object per request to stay inside serverless time limits.
 
 ![Readiness by use case: severity-weighted scores from 17 to 90 across data foundation, permissions, knowledge, the three Breeze agents and governance](/images/portfolio/hubaiops-scores.jpg)
 
@@ -79,17 +79,17 @@ HubSpot's Breeze AI agents don't fail loudly. They keep producing confident outp
 
 ![Optimization plan: Do now, Do next and Do later columns, each fix with its first step inside HubSpot, the risk if done wrong and the owner](/images/portfolio/hubaiops-plan.jpg)
 
-**A plan written by Claude.** The Anthropic API returns structured JSON: a verdict and top risks per use case, prioritized fixes with the first step inside HubSpot, the risk if it is done wrong, and whether the client or an expert should own it. It adds Golden Set test questions for the Customer Agent and ICP suggestions. The output is validated against a schema, and a deterministic rubric plan takes over if the model is unavailable. Each audit gets a private, shareable results page with its own Open Graph image.
+**A plan written by Claude.** The Anthropic API returns structured JSON with a verdict and top risks per use case, and each prioritized fix has its first step inside HubSpot, the risk if done wrong and an owner, client or expert. Claude adds Golden Set test questions for the Customer Agent and ICP suggestions. The output is validated against a schema, and a deterministic rubric plan takes over if the model is unavailable. Each audit gets a private, shareable results page with its own Open Graph image.
 
 ![Case-study library filterable by industry, company size, HubSpot product and AI use case, with before and after readiness scores](/images/portfolio/hubaiops-case-studies.jpg)
 
 ![Engagement page: 8,412 duplicate records merged, a two-way NetSuite sync and readiness rising from 26 to 86](/images/portfolio/hubaiops-case-study-detail.jpg)
 
-**Case-study library.** 25 studies filterable four ways, each with the outcome metric and the AI-readiness score before and after. One is a real named project, Virgil HealthCare AI; the other 24 are representative write-ups of the standard HubSpot optimization playbook.
+**Case-study library.** The 25 studies filter four ways, each with the outcome metric and the AI-readiness score before and after. One is a real named project, Virgil HealthCare AI, and the other 24 are representative write-ups of the standard HubSpot optimization playbook.
 
 ![Use-case explainer for the Customer Agent: what breaks, what the audit checks and which checks the live scan measures](/images/portfolio/hubaiops-use-case.jpg)
 
-**Privacy by design.** Read-only scopes, AES-256-GCM encrypted tokens deleted the moment the scan finishes, only counts and percentages stored, and no contact records ever sent to the model.
+**Privacy by design.** Scopes are read-only, and tokens are AES-256-GCM encrypted and deleted after the scan. Only counts and percentages are stored, so no contact record reaches the model.
 
 ## Lessons encoded in the checks
 

@@ -5,7 +5,7 @@ lastmod: 2026-11-09
 cover: /images/portfolio/smartsearch-cover.jpg
 coverVideo: /videos/covers/smartsearch.mp4
 coverAlt: "SmartSearch cover: the title SmartSearch and the line Ecommerce search, ranking and A/B testing engine on a pale blue and sand backdrop, next to two tilted screenshots, the console's experiment report and the storefront home page with its search bar"
-summary: "An ecommerce search engine built end to end: shoppers search 42,994 real furniture and decor products, keyword and semantic retrieval are fused, a LightGBM ranker orders the results, and every result explains its score. An experimentation engine splits shoppers 50/50 and issues ship, keep running or reject, and a Claude assistant shops and checks out over the Agentic Commerce Protocol. Offline NDCG@10 rises from 0.688 to 0.722 on 233k human relevance grades; shopper behaviour is simulated and labelled as such. Python, FastAPI, PostgreSQL with pgvector, LightGBM, Next.js, 48 backend tests."
+summary: "An ecommerce search engine over 42,994 real furniture and decor products, where keyword and semantic retrieval are fused, a LightGBM ranker orders the results and every result explains its score. Offline NDCG@10 rises from 0.688 to 0.722 on 233k human relevance grades. An A/B engine issues ship, keep running or reject, and shopper behaviour is simulated and labelled as such."
 description: "Ecommerce search engine: hybrid retrieval, LightGBM learning to rank, A/B tests with honest verdicts, and a Claude assistant that checks out over the Agentic Commerce Protocol."
 categories:
   - data-science-ml
@@ -44,29 +44,18 @@ stack:
 links:
   github: https://github.com/DavitGadyan/SmartSearch
 outcomes:
-  - "To prove the ranker on human judgments without leakage, NDCG@10 on 233k relevance grades rises from 0.688 for keyword search to 0.705 with hybrid retrieval and 0.722 with the learned ranker, with behavioural features zeroed so no click can leak."
-  - "On the 96 test queries never searched during warm-up, ranking quality rises from 0.584 for BM25 with a popularity boost to 0.729 for the fused list."
-  - "In the simulated online A/B test the new ranker lifts search click-through by 4.3% (p = 0.0004) and cuts searches without a click by 7.1%; conversion is up 4.2% but not significant at 7,000 shoppers per arm, so the engine's verdict is keep running, not ship."
-  - "The live test also stopped a bad launch: a contextual bandit that looked 4% better in off-policy evaluation showed −6.2% conversion live (p = 0.27), so it was not shipped on the estimate."
-  - "One checkout over the Agentic Commerce Protocol serves both shoppers and AI agents, and the Claude assistant can only present products the store's own tools returned."
-metrics:
-  - label: "Offline ranking quality, NDCG@10"
-    before: "0.688"
-    value: "0.722"
-  - label: "NDCG@10 on queries unseen in warm-up"
-    before: "0.584"
-    value: "0.729"
-  - label: "Search click-through, simulated A/B"
-    value: "+4.3%"
-  - label: "Searches without a click, simulated A/B"
-    value: "−7.1%"
+  - "Offline NDCG@10 on 233k human relevance grades: 0.688 → 0.722, with behavioural features zeroed so no click can leak."
+  - "On the 96 test queries never searched during warm-up, NDCG@10: 0.584 → 0.729."
+  - "Simulated A/B test: search click-through +4.3% (p = 0.0004) and searches without a click −7.1%."
+  - "Conversion +4.2% is not significant at 7,000 shoppers per arm. The engine's verdict is keep running, not ship."
+  - "The live test stopped a bad launch. A bandit that looked 4% better offline showed −6.2% conversion live and was not shipped."
 featured: true
 order: 24
 ---
 
 ## The problem
 
-Ecommerce search teams have to prove that a ranking change makes shoppers buy more, not only that it scores better offline. That takes three things most demos skip: a ranker evaluated on human judgments without leakage, an experiment engine that reaches its own verdict, and a clear line between what is real and what is simulated. SmartSearch is a complete, inspectable version of that loop: retrieve, rank, personalize, record behaviour, test, decide, and let an AI agent buy. It is a personal project, not client work. The catalog, the queries and the relevance grades come from Wayfair's public WANDS dataset, and the project is not affiliated with Wayfair.
+Ecommerce search teams must prove that a ranking change makes shoppers buy more, not only that it scores better offline. That takes a ranker judged on human grades without leakage, an experiment engine that reaches its own verdict and a clear line between real and simulated. SmartSearch builds that whole loop as a personal project, not client work. The catalog, queries and relevance grades come from Wayfair's public WANDS dataset, and the project is not affiliated with Wayfair.
 
 ## The product in use
 
@@ -74,50 +63,67 @@ Ecommerce search teams have to prove that a ranking change makes shoppers buy mo
 
 ## What I built
 
-**Search and ranking.** A query such as "mid-century walnut nightstand under 200" is parsed for its price limit and its category. BM25 and semantic search each return 200 candidates, and reciprocal rank fusion merges them. A LightGBM LambdaRank model trained on the 233k human grades orders the fused list with 23 features: retrieval scores and ranks, category match, title overlap, price, rating, stock and 30-day behaviour rates. A "Why this ranking?" drawer on every result shows the ranker score, the personalization term and the top feature contributions, so relevance can be debugged instead of guessed.
+**Search and ranking.** A query such as "mid-century walnut nightstand under 200" is parsed for its price limit and category. BM25 and semantic search each return 200 candidates, and reciprocal rank fusion merges them. A LightGBM LambdaRank model trained on the 233k human grades orders the fused list with 23 features, including retrieval scores, category match, title overlap, price, rating, stock and 30-day behaviour rates. A "Why this ranking?" drawer on every result shows the ranker score, personalization term and top feature contributions, so relevance can be debugged, not guessed.
 
 ![Search results for a mid-century nightstand query with the Why this ranking? drawer open: position, ranker score, personalization term, top feature contributions and candidate counts](/images/portfolio/smartsearch-search.jpg)
 
-**Personalization and recommendations.** Personalization is an additive boost bounded between −1 and 1, built from a shopper's brand, category, style, material, colour and price history. It sits outside the model, so it can be switched off and tested on its own, and a new shopper gets zero. Product pages carry three kinds of recommendation: similar items from the embedding space, bought together from co-purchase similarity, and goes with it from a product knowledge graph. A Thompson-sampling slot at position 5 gives products with fewer than 50 impressions a chance to be seen.
+**Personalization and recommendations.** Personalization is an additive boost bounded between −1 and 1, built from a shopper's brand, category, style, material, colour and price history. It sits outside the model, so it can be switched off and tested alone, and a new shopper gets zero. Product pages carry three kinds of recommendation:
+
+- "Similar items" comes from the embedding space.
+- "Bought together" comes from co-purchase similarity.
+- "Goes with it" comes from a product knowledge graph.
+
+A Thompson-sampling slot at position 5 gives products with fewer than 50 impressions a chance to be seen.
 
 ![Product page: a rug with its attributes and a photo labelled as representative, above the start of the Goes with it rail](/images/portfolio/smartsearch-recommendations.jpg)
 
-**Shopping assistant.** A Claude tool-use loop calls the store's own search, recommendation and knowledge-graph tools, and it may only present products a tool returned. It extracts the budget and the constraints from the request, gives a one-line reason for each pick, and adds to the cart when asked. A greeting gets a reply, not a search. Each answer shows a trace with the number of model calls and the time taken.
+**Shopping assistant.** A Claude tool-use loop calls the store's own search, recommendation and knowledge-graph tools, and it may only present products a tool returned. It reads the budget and constraints from the request, gives a one-line reason for each pick and adds to the cart when asked, while a greeting gets a reply, not a search. Each answer shows a trace of the model calls and time taken.
 
 ![Shopping assistant: product cards with a one-line reason under each pick and a trace line showing one model call](/images/portfolio/smartsearch-assistant.jpg)
 
-**Agentic checkout.** The store implements the merchant side of the Agentic Commerce Protocol: checkout sessions, a product feed and delegated payment tokens. The cart page and the assistant are clients of those same endpoints, so one checkout implementation serves people and AI agents, and agent orders land in the same event log and experiments as every other purchase. Payment runs on a mock provider with test cards only.
+**Agentic checkout.** The store implements the merchant side of the Agentic Commerce Protocol: checkout sessions, a product feed and delegated payment tokens. The cart page and assistant use those same endpoints, so one checkout serves people and AI agents, and agent orders land in the same event log and experiments as every other purchase. Payment uses test cards on a mock provider.
 
 ![Checkout: two cart items, the shipping choice, totals and the note that payment tokens come from a mock provider](/images/portfolio/smartsearch-checkout.jpg)
 
-**Merchant console.** Behind a keyword, the console shows revenue, revenue per visitor, conversion, click-through and zero-result rate with period-over-period changes, the search funnel, search terms with a position-bias curve, segments and cohorts, and a revenue-at-stake list that ranks where the funnel leaks. All of it reads from marts built on the simulated event log.
+**Merchant console.** Behind a keyword, the console shows revenue, revenue per visitor, conversion, click-through and zero-result rate with period-over-period changes. It also has the search funnel, search terms with a position-bias curve, segments, cohorts and a revenue-at-stake list that ranks where the funnel leaks. All of it reads from marts on the simulated event log.
 
 ![Console overview: revenue, revenue per visitor, conversion, click-through, visitors, searches, order value and zero-result rate, with revenue and funnel charts](/images/portfolio/smartsearch-console.jpg)
 
-**Experiments with a verdict.** Shoppers are split 50/50 by a salted hash and stay in their arm, and every assigned shopper stays in the denominator. The report previews what each arm shows for the same query, then gives control and treatment, the confidence interval, the p-value and a plain verdict. For the headline test that verdict is "inconclusive, keep running": conversion of 12.26% against 11.76% is +4.2% at p = 0.36, and detecting a 5% lift needs about 48,000 shoppers per arm, not 7,000.
+**Experiments with a verdict.** Shoppers are split 50/50 by a salted hash and stay in their arm, and every assigned shopper stays in the denominator. The report previews what each arm shows for the same query, then gives control and treatment, the confidence interval, p-value and a plain verdict. For the headline test it is "inconclusive, keep running", because conversion of 12.26% against 11.76% is +4.2% at p = 0.36 and detecting a 5% lift needs about 48,000 shoppers per arm, not 7,000. In the same simulated test, search click-through rose 4.3% (p = 0.0004) and searches without a click fell 7.1%.
 
 ![Experiment report: control and treatment rankings side by side, conversion of 12.26% against 11.76% marked not significant with the verdict inconclusive, keep running, next to the secondary metrics](/images/portfolio/smartsearch-experiment.jpg)
 
-**A test from one sentence.** In the console, "Make the add-to-cart button green and call it Add to bag" becomes two arms with live previews, a hypothesis and a sample-size plan from the live baseline. The assistant says when it had to substitute (the tool offers an accent style, not a green option), and results on simulated traffic are labelled as simulated, with the assumed effect stated.
+**A test from one sentence.** In the console, "Make the add-to-cart button green and call it Add to bag" becomes two arms with live previews, a hypothesis and a sample-size plan from the live baseline. The assistant says when it had to substitute, since the tool offers an accent style rather than green, and results on simulated traffic are labelled as such, with the assumed effect stated.
 
 ![Experiment builder: the request in a chat, the assistant's draft with its sample-size plan, and control and treatment previews with Add to cart and Add to bag buttons](/images/portfolio/smartsearch-builder.jpg)
 
-**Ranking quality next to online results.** The console puts the offline table beside the experiments: NDCG@10, MRR and Recall@50 per strategy from 5-fold cross-validation, with a 95% confidence interval on the lift, and the champion model's feature importance from the MLflow registry. An offline win still has to survive the A/B test to ship.
+**Ranking quality next to online results.** The console puts the offline table beside the experiments: NDCG@10, MRR and Recall@50 per strategy from 5-fold cross-validation, with a 95% confidence interval on the lift. Next to it sits the champion model's feature importance from MLflow, and an offline win must still survive the A/B test to ship.
 
 ![Ranking quality: NDCG@10, MRR and Recall@50 for BM25 plus popularity, hybrid retrieval, and hybrid plus LambdaRank, with the lift and its confidence interval, next to the feature importance chart](/images/portfolio/smartsearch-ranking.jpg)
 
 ## How a result is judged
 
-Offline, the three strategies are compared on 479 judged queries with 5-fold cross-validation, and the ranker is retrained per fold. Behavioural features are frozen at the end of the warm-up period and zeroed for the headline number. Before that fix, one split moved the baseline from 0.58 to 0.71 from leaked clicks alone. Hybrid retrieval adds +0.017 NDCG@10 over BM25 (95% CI 0.006 to 0.029), and hybrid retrieval with the ranker adds +0.034 (0.022 to 0.045). On the 96 test queries never searched during warm-up, BM25 with a popularity boost scores 0.584 against 0.729 for the fused list.
+Offline, the three strategies are compared on 479 judged queries with 5-fold cross-validation, and the ranker is retrained per fold. Behavioural features are frozen at the end of the warm-up period and zeroed for the headline number, because before that fix one split moved the baseline from 0.58 to 0.71 from leaked clicks alone. NDCG@10 rises from 0.688 for keyword search to 0.705 with hybrid retrieval and 0.722 with the learned ranker. Hybrid retrieval adds +0.017 over BM25 (95% CI 0.006 to 0.029), and with the ranker +0.034 (0.022 to 0.045). On the 96 test queries never searched during warm-up, BM25 with a popularity boost scores 0.584 against 0.729 for the fused list.
 
-Online, the engine runs a sample-ratio check first. Then come a two-proportion z-test on conversion, Welch's t-test and a bootstrap for revenue per visitor, the delta method for ratio metrics, CUPED, Benjamini–Hochberg across the secondary metrics, and a sequential test so early looks do not inflate false positives, followed by power and the minimum detectable effect. An A/A test runs alongside to show the machinery does not invent lifts (p = 0.07, nothing significant at 5%). The exploration slot raised the add-to-cart rate by 12% (p = 0.001), with conversion +11% at p = 0.08. A contextual bandit that picks the ranker per request looked 4% better in off-policy evaluation and then showed −6.2% conversion live (p = 0.27), which is why it was tested live instead of shipped on the estimate.
+Online, the engine starts with a sample-ratio check and a two-proportion z-test on conversion, then uses Welch's t-test and a bootstrap for revenue per visitor and the delta method for ratio metrics. It applies CUPED and Benjamini–Hochberg across the secondary metrics, runs a sequential test so early looks do not inflate false positives, and reports power and the minimum detectable effect. An A/A test runs alongside to show the machinery does not invent lifts (p = 0.07, nothing significant at 5%). The exploration slot raised the add-to-cart rate by 12% (p = 0.001), with conversion +11% at p = 0.08. A contextual bandit that picks the ranker per request looked 4% better in off-policy evaluation, but live it showed −6.2% conversion (p = 0.27), which is why it was tested live, not shipped on the estimate.
 
-**An improvement loop with verifiable rewards.** Every ranking change is judged by rewards that are counted, not guessed: clicks, add-to-carts and purchases in the event log. The exploration slot (Thompson sampling) and the contextual bandit learn from those rewards, which is reinforcement learning, and the A/B test is the gate, the same idea as RLVR: an update is kept only if a check it cannot argue with passes. That gate is what stopped the bandit at −6.2% conversion.
+**An improvement loop with verifiable rewards.** Every ranking change is judged by counted rewards, the clicks, add-to-carts and purchases in the event log. The exploration slot (Thompson sampling) and the contextual bandit learn from those rewards, which is reinforcement learning. The A/B test is the gate, the same idea as RLVR: an update is kept only if it passes a check it cannot argue with, and that gate stopped the bandit at −6.2% conversion.
 
 ## Architecture
 
-A Next.js 15 storefront and console talk to a FastAPI backend. The ML runtime runs inside the API process: bm25s indexes, model2vec embeddings held as an in-memory matrix, rank fusion, the LightGBM ranker, the affinity boost, the bandit, item-item similarity and the knowledge graph. PostgreSQL with pgvector holds the catalog, the append-only event log and the SQL marts the console reads. Redis caches shopper profiles. MLflow keeps the model registry, and a new model is promoted only when its cross-validated NDCG@10 is at least as good as the champion's. A simulator draws 20,000 shoppers from six personas and sends every search through the same ranking code as the API, with a position-biased click model calibrated on the public Retailrocket clickstream. A decision layer answers fixed-option questions (query intent, assistant routing, a relevance judge) through Microsoft-Decision-1 or a local fallback, so the system runs without credentials. One `make setup` downloads the data, builds the indexes, trains the ranker, runs the simulation and writes the experiment report.
+A Next.js 15 storefront and console talk to a FastAPI backend.
+
+- **ML runtime.** Inside the API process run bm25s indexes, model2vec embeddings held as an in-memory matrix, rank fusion, the LightGBM ranker, the affinity boost, the bandit, item-item similarity and the knowledge graph.
+- **Data.** PostgreSQL with pgvector holds the catalog, the append-only event log and the SQL marts the console reads, and Redis caches shopper profiles.
+- **Model registry.** MLflow keeps the models, and a new model is promoted only when its cross-validated NDCG@10 is at least as good as the champion's.
+- **Simulator.** It draws 20,000 shoppers from six personas and sends every search through the API's ranking code, with a position-biased click model is calibrated on the public Retailrocket clickstream.
+- **Decision layer.** It answers fixed-option questions (query intent, assistant routing, a relevance judge) through Microsoft-Decision-1 or a local fallback, so the system runs without credentials.
+
+One `make setup` downloads the data, builds the indexes, trains the ranker, runs the simulation and writes the experiment report.
 
 ## What is real and what is simulated
 
-Real: the 42,994 products, the queries and the 233k graded relevance judgments (WANDS), and the funnel ratios used to calibrate the simulator (Retailrocket). Simulated: all shopper behaviour (20,000 personas, 2.6M events over 35 days), plus prices, brands and stock, which are synthesized and flagged in the data. So the A/B results validate the pipeline and the statistics, not a business case, and the conversion lift is not significant. Product photos are either generated from the catalog text (166) or representative photos from the Amazon Berkeley Objects dataset matched by text similarity (17,396), and both kinds are labelled on the product page. Checkout uses a mock payment provider. Tests created in the console read on simulated traffic with an assumed effect until real visitors arrive. The project is not affiliated with Wayfair or Amazon.
+- **Real.** The 42,994 products, the queries and the 233k graded relevance judgments (WANDS), plus the funnel ratios used to calibrate the simulator (Retailrocket).
+- **Simulated.** All shopper behaviour (20,000 personas, 2.6M events over 35 days), while prices, brands and stock are synthesized and flagged in the data.
+
+So the A/B results validate the pipeline and statistics, not a business case, and the conversion lift is not significant. Product photos are either generated from the catalog text (166) or representative photos from the Amazon Berkeley Objects dataset matched by text similarity (17,396), and both kinds are labelled on the product page. Checkout uses a mock payment provider, and tests created in the console read on simulated traffic with an assumed effect until real visitors arrive. The project is not affiliated with Wayfair or Amazon.

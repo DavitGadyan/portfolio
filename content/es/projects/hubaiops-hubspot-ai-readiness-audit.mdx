@@ -1,27 +1,19 @@
 ---
 title: "HubAIOps: auditoría de preparación para IA en HubSpot con Claude"
 coverAlt: "Portada de HubAIOps sobre fondo claro: el título HubAIOps, la frase Una app de auditoría de preparación para IA en HubSpot con planes escritos por Claude, tres puntos (31 comprobaciones en 7 casos de uso de IA, 15 medidas en vivo con un escaneo OAuth de solo lectura, un plan Hacer ahora / Hacer después / Hacer más tarde) junto a dos ventanas con la página de inicio y un informe de preparación"
-summary: "Web de optimización de HubSpot y aplicación de auditoría. Puntúa un portal de HubSpot en 7 casos de uso de IA con 31 comprobaciones, 15 de ellas medidas en vivo con un escaneo OAuth de solo lectura, y Claude convierte los hallazgos en un plan Hacer ya / Después / Más adelante en una página de resultados para compartir. Incluye una biblioteca de casos filtrable con puntuaciones de preparación antes y después, captación de leads, panel de administración y una versión estática en GitHub Pages."
+summary: "Web de optimización de HubSpot cuya auditoría puntúa un portal en 7 casos de uso de IA con 31 comprobaciones, 15 medidas en vivo con un escaneo OAuth de solo lectura. Claude convierte los hallazgos en un plan Hacer ya / Después / Más adelante en una página compartible, con biblioteca de casos, captación de leads y panel de administración."
 description: "Auditoría de preparación para IA en HubSpot: 31 comprobaciones en 7 casos de uso, escaneo OAuth de solo lectura y un plan priorizado escrito por Claude. Next.js y TypeScript."
 outcomes:
-  - "La auditoría mide el portal en vez de preguntar por él: un escaneo de solo lectura de HubSpot mide directamente 15 de las 31 comprobaciones, como contactos duplicados, etapas del ciclo de vida ausentes y huecos de asociación."
-  - "Cada uno de los 7 casos de uso de IA recibe una nota de 0 a 100 ponderada por gravedad, para que la primera llamada de estrategia empiece con un diagnóstico."
-  - "Claude convierte los hallazgos en un plan Hacer ya / Después / Más adelante validado contra un esquema, y si el modelo no está disponible entra un plan determinista basado en la rúbrica."
-  - "Permisos de solo lectura, tokens AES-256-GCM borrados tras el escaneo y ningún registro de contacto enviado al modelo; solo se guardan recuentos y porcentajes."
-metrics:
-  - label: "Comprobaciones medidas en vivo"
-    value: "15 de 31"
-  - label: "Casos de uso de IA puntuados de 0 a 100"
-    value: "7"
-  - label: "Contactos enviados al modelo"
-    value: "Ninguno"
-  - label: "Tokens OAuth tras el escaneo"
-    value: "Borrados"
+  - "15 de 31 comprobaciones medidas en vivo con un escaneo de solo lectura de HubSpot, como contactos duplicados y etapas del ciclo de vida ausentes."
+  - "Cada uno de los 7 casos de uso de IA recibe una nota de 0 a 100 ponderada por gravedad. La primera llamada empieza con un diagnóstico."
+  - "Claude convierte los hallazgos en un plan Hacer ya / Después / Más adelante, validado contra un esquema, con un plan de rúbrica de respaldo."
+  - "0 registros de contacto enviados al modelo. Los tokens se cifran con AES-256-GCM y se borran tras el escaneo."
+  - "25 casos, filtrables de 4 formas, cada uno con la puntuación de preparación para IA antes y después."
 ---
 
 ## El problema
 
-Los agentes de IA Breeze de HubSpot no fallan de forma visible. Siguen produciendo respuestas seguras a partir de campos desordenados, registros duplicados, etapas del ciclo de vida obsoletas y huecos de permisos. Una consultora de HubSpot quería una puerta de entrada creíble y preparada para la IA en lugar de un folleto, y una auditoría que mida el portal en vez de preguntar por él, para que la primera llamada de estrategia empiece con un diagnóstico.
+Los agentes de IA Breeze de HubSpot no fallan de forma visible. Siguen dando respuestas seguras con campos desordenados, registros duplicados, etapas del ciclo de vida obsoletas y huecos de permisos. Una consultora de HubSpot quería una puerta de entrada creíble y preparada para la IA en lugar de un folleto, y una auditoría que mida el portal para que la primera llamada de estrategia empiece con un diagnóstico.
 
 ## El producto en uso
 
@@ -31,7 +23,15 @@ Los agentes de IA Breeze de HubSpot no fallan de forma visible. Siguen producien
 
 ![Auditoría paso a paso: 31 preguntas en 7 secciones, con «No estoy seguro» contado como carencia](/images/portfolio/hubaiops-quiz.jpg)
 
-**Auditoría en dos modos.** Una autoevaluación de 31 preguntas o una conexión de solo lectura con HubSpot que mide 15 comprobaciones directamente: propietarios vacíos o desactivados, etapas del ciclo de vida ausentes, contactos y empresas duplicados, huecos de asociación entre contactos, empresas y negocios, propiedades personalizadas casi duplicadas, campos de sector en texto libre, cobertura de los campos del ICP, la bolsa de leads fríos, pipelines de tickets, fuentes del blog, y el estado y la documentación de los workflows. El escaneo procesa un objeto de HubSpot por petición, así que respeta los límites de tiempo serverless.
+**Auditoría en dos modos.** Una autoevaluación de 31 preguntas o una conexión de solo lectura con HubSpot que mide 15 comprobaciones directamente. El escaneo cubre:
+
+- propietarios vacíos o desactivados y etapas del ciclo de vida ausentes
+- contactos, empresas y propiedades personalizadas duplicados o casi duplicados
+- huecos de asociación entre contactos, empresas y negocios
+- campos de sector en texto libre, cobertura del ICP y la bolsa de leads fríos
+- pipelines de tickets, fuentes del blog y estado de los workflows
+
+Procesa un objeto de HubSpot por petición para respetar los límites de tiempo serverless.
 
 ![Preparación por caso de uso: puntuaciones ponderadas por gravedad de 17 a 90 en base de datos, permisos, conocimiento, los tres agentes Breeze y gobernanza](/images/portfolio/hubaiops-scores.jpg)
 
@@ -41,21 +41,21 @@ Los agentes de IA Breeze de HubSpot no fallan de forma visible. Siguen producien
 
 ![Plan de optimización: columnas Hacer ya, Después y Más adelante, cada mejora con su primer paso dentro de HubSpot, el riesgo si se hace mal y el responsable](/images/portfolio/hubaiops-plan.jpg)
 
-**Un plan escrito por Claude.** La API de Anthropic devuelve JSON estructurado: un veredicto y los principales riesgos por caso de uso, mejoras priorizadas con el primer paso dentro de HubSpot, el riesgo si se hacen mal y si debe encargarse el cliente o un experto. Añade preguntas de prueba Golden Set para el Customer Agent y sugerencias de ICP. La salida se valida contra un esquema y, si el modelo no está disponible, entra un plan determinista basado en la rúbrica. Cada auditoría tiene una página de resultados privada y para compartir, con su propia imagen Open Graph.
+**Un plan escrito por Claude.** La API de Anthropic devuelve JSON estructurado con un veredicto y los principales riesgos por caso de uso, y cada mejora priorizada trae su primer paso dentro de HubSpot, el riesgo si se hace mal y su responsable, el cliente o un experto. Claude añade preguntas de prueba Golden Set para el Customer Agent y sugerencias de ICP. La salida se valida contra un esquema y, si el modelo no está disponible, entra un plan determinista de rúbrica. Cada auditoría tiene su página de resultados privada y compartible, con su propia imagen Open Graph.
 
 ![Biblioteca de casos filtrable por sector, tamaño de empresa, producto de HubSpot y caso de uso de IA, con puntuaciones antes y después](/images/portfolio/hubaiops-case-studies.jpg)
 
 ![Página de un proyecto: 8.412 registros duplicados fusionados, sincronización bidireccional con NetSuite y preparación de 26 a 86](/images/portfolio/hubaiops-case-study-detail.jpg)
 
-**Biblioteca de casos.** 25 casos filtrables de cuatro formas, cada uno con la métrica de resultado y la puntuación de preparación para IA antes y después. Uno es un proyecto real con nombre, Virgil HealthCare AI; los otros 24 son descripciones representativas del manual estándar de optimización de HubSpot.
+**Biblioteca de casos.** Los 25 casos se filtran de cuatro formas, cada uno con la métrica de resultado y la puntuación de preparación para IA antes y después. Uno es un proyecto real con nombre, Virgil HealthCare AI, y los otros 24 son descripciones representativas del manual estándar de optimización de HubSpot.
 
 ![Explicación del caso de uso Customer Agent: qué falla, qué comprueba la auditoría y qué mide el escaneo en vivo](/images/portfolio/hubaiops-use-case.jpg)
 
-**Privacidad desde el diseño.** Permisos de solo lectura, tokens cifrados con AES-256-GCM que se borran en cuanto termina el escaneo, solo se guardan recuentos y porcentajes, y ningún registro de contacto se envía al modelo.
+**Privacidad desde el diseño.** Los permisos son de solo lectura y los tokens se cifran con AES-256-GCM y se borran al terminar el escaneo. Solo se guardan recuentos y porcentajes, y ningún registro de contacto llega al modelo.
 
 ## Lecciones incorporadas en las comprobaciones
 
-1. **La IA amplifica los datos que recibe.** Primero los cimientos; después, un agente cada vez.
+1. **La IA amplifica los datos que recibe.** Primero los cimientos y después un agente cada vez.
 2. **Cada campo debe significar una sola cosa.** Una definición por campo y archivar las propiedades casi duplicadas.
 3. **Las asociaciones cuentan la historia de la cuenta.** Fusionar empresas por dominio y exigir contactos en los negocios.
 4. **Los permisos cambian la respuesta.** Alinear la visibilidad antes de comparar resultados de IA entre equipos.

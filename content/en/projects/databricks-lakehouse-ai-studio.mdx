@@ -5,7 +5,7 @@ lastmod: 2026-11-06
 cover: /images/portfolio/databricks-lakehouse-cover.jpg
 coverVideo: /videos/covers/databricks-lakehouse.mp4
 coverAlt: "Lakehouse AI Studio cover: three stacked metal slabs, bronze, silver and gold, with a glowing orange sphere above them on a navy background, next to the title Lakehouse AI Studio and the line From raw data to trusted AI answers, with people in control"
-summary: "A full-stack accelerator for Databricks AI integration projects: public, cloud and local data flows through bronze, silver and gold with quality checks, quarantine and reconciliation, then feeds plain-English questions answered with their SQL, document search, fraud agents whose risky actions wait for a person, and an ops copilot that diagnoses a real out-of-memory failure from Spark logs. Each AI task runs on a local model or a hosted one. Tested on 2.96M real NYC taxi trips and synthetic fraud data; React, FastAPI, PySpark and Delta, pgvector, MLflow, LangGraph, 88 backend tests. Not an official Databricks product."
+summary: "A full-stack accelerator for Databricks AI projects, where data flows through bronze, silver and gold with quality checks and then feeds plain-English questions, document search and fraud agents. Risky actions wait for a person, and each AI task runs on a local or a hosted model. Tested on 2.96M real NYC taxi trips and not an official Databricks product."
 description: "Databricks accelerator: medallion pipelines with quality checks, guarded text-to-SQL and RAG, fraud agents with human approval, Spark failure diagnosis, local or hosted models."
 categories:
   - databases-data-eng
@@ -42,28 +42,18 @@ stack:
 links:
   github: https://github.com/DavitGadyan/Databricks
 outcomes:
-  - "2.96M real NYC taxi trips run through bronze, silver and gold, about 35,000 bad rows go to quarantine instead of into the numbers, and reconciliation accounts for every row and every dollar."
-  - "Every AI answer shows its SQL or its sources, and rules, scores and risk levels come from code, so the model only explains."
-  - "High-risk actions and reruns wait for an approver and land in an append-only audit log; a job that really runs out of memory is diagnosed from Spark's event logs and reruns only after approval."
-  - "Each AI task is routed to a local or a hosted model from Settings, with tokens and time logged per call, so a client controls API costs and data exposure per task."
-  - "A new client setup is a new folder in packs/ (sources, SQL models, checks, KPIs, rules), not new platform code."
-metrics:
-  - label: "Real taxi trips processed"
-    value: "2.96M"
-  - label: "Bad rows kept out of the numbers"
-    value: "~35,000"
-  - label: "High-risk actions without a person"
-    value: "None"
-  - label: "New client setup"
-    before: "New code"
-    value: "New folder"
+  - "2.96M real NYC taxi trips run through bronze, silver and gold."
+  - "About 35,000 bad rows go to quarantine, not into the numbers. Reconciliation accounts for every row and dollar."
+  - "0 high-risk actions run without a person. Every decision lands in an append-only audit log."
+  - "New client setup: new platform code → a new folder in packs/."
+  - "88 backend tests plus AI evals per pack. Each AI task runs on a local or a hosted model."
 featured: true
 order: 23
 ---
 
 ## The problem
 
-Databricks job posts and the published customer projects ask for the same things over and over: get data from many sources into a governed lakehouse, prove the numbers, then put AI on top without letting it make things up or take actions nobody approved. The scope of this accelerator comes from an analysis of 12 Upwork posts and 172 published Databricks customer projects, kept in the repository. Instead of a proposal, I built the product those posts describe and ran it on real public data, so a client can see the result before hiring. It is a personal project, not client work, and not an official Databricks product.
+Databricks job posts and published customer projects ask for the same things, which are to get data from many sources into a governed lakehouse and prove the numbers, and then to add AI that makes nothing up and takes no unapproved action. I analysed 12 Upwork posts and 172 published Databricks customer projects, and the analysis is in the repository. Then I built that product and ran it on real public data, so that a client sees the result before hiring. It is a personal project, not client work or an official Databricks product.
 
 ## The product in use
 
@@ -71,42 +61,54 @@ Databricks job posts and the published customer projects ask for the same things
 
 ## What I built
 
-**Pipelines.** Real public data from three kinds of source (cloud files, HTTP APIs and local files, among the eight source types supported) flows through bronze, silver and gold with PySpark and Delta, defined in YAML and Spark SQL inside a pack. The job runner is its own process, so a crashing job cannot take the API down. The same pipelines run locally or on a Databricks workspace through the included Asset Bundle.
+**Pipelines.** Real public data comes from cloud files, HTTP APIs and local files, three of the eight source types supported, and flows through bronze, silver and gold with PySpark and Delta, defined in YAML and Spark SQL inside a pack. The job runner is its own process, so a crashing job cannot take the API down, and the same pipelines run locally or on a Databricks workspace through the included Asset Bundle.
 
 ![Pipelines: the NYC mobility pack, three sources flowing through bronze, silver and gold, with run status and freshness per step](/images/portfolio/databricks-lakehouse-pipeline.jpg)
 
-**Data quality.** Checks run between layers; about 35,000 bad rows of the 2.96M trips went to quarantine instead of into the numbers, and each quarantined row shows why it was held. Reconciliation accounts for every row and every dollar between layers, and lineage is recorded per table from the pack declarations.
+**Data quality.** Checks run between layers, and about 35,000 bad rows of the 2.96M trips went to quarantine, each one showing why it was held. Reconciliation accounts for every row and every dollar between layers, while lineage is recorded per table from the pack declarations.
 
 ![Data quality: checks per layer, the quarantine with the reason each row was held, and the reconciliation that accounts for every row and dollar](/images/portfolio/databricks-lakehouse-quality.jpg)
 
-**Ask.** A plain-English question such as "which borough had the most revenue?" is answered with the real result and the SQL behind it, generated only over gold tables and passed through the SQL guard: read-only, approved tables only, personal-data columns refused, a forced row limit. Questions about documents ("what does payment type 3 mean?") run as RAG over PDFs indexed in pgvector, and the answer opens its source.
+**Ask.** A plain-English question such as "which borough had the most revenue?" gets the real result and the SQL behind it. The SQL runs only over gold tables and has to pass a guard that allows read-only queries on approved tables, with no personal-data columns and a forced row limit. Questions about documents ("what does payment type 3 mean?") run as RAG over PDFs indexed in pgvector, and the answer opens its source.
 
 ![Ask: a plain-English question, the SQL the model generated, and the result it was answered from](/images/portfolio/databricks-lakehouse-ask.jpg)
 
-**Hybrid enrichment.** The fintech pack joins local transactions with card and location reference data pulled from Databricks tables as versioned snapshots, shows match rates per source, and blocks full card numbers at ingestion so blocked rows are never stored. The transactions are synthetic and the reference tables are simulated until a workspace is connected, and the interface says so.
+**Hybrid enrichment.** The fintech pack joins local transactions with card and location reference data, pulled from Databricks tables as versioned snapshots, and shows match rates per source. Full card numbers are blocked at ingestion, so blocked rows are never stored. The transactions are synthetic and the reference tables are simulated until a workspace is connected, and the interface says so.
 
 ![Enrichment: local transactions joined with card and location reference data, match rates per source, and a blocked card number](/images/portfolio/databricks-lakehouse-enrichment.jpg)
 
-**AI agents with human approval.** A LangGraph flow investigates each fraud case: code computes the rules, the scores and the risk level, the model only explains them, and trust checks flag any disagreement between the two. High-risk actions go to an approvals inbox; a person approves or rejects, and the decision lands in an audit log that rejects updates and deletes at the database level.
+**AI agents with human approval.** A LangGraph flow investigates each fraud case. Code computes the rules, the scores and the risk level and the model only explains them, while trust checks flag any disagreement between the two. High-risk actions go to an approvals inbox, where a person approves or rejects, and the decision lands in an audit log that rejects updates and deletes at the database level.
 
 ![AI agent: a fraud case with the rules and scores computed by code, the model's explanation, the trust checks, and the approval waiting for a person](/images/portfolio/databricks-lakehouse-agent.jpg)
 
-**Failure diagnosis.** The ops pack runs a job that really runs out of memory. The ops copilot finds the cause in Spark's event logs, drafts a runbook, and requests a rerun; the rerun waits for an approver and then succeeds.
+**Failure diagnosis.** The ops pack runs a job that really runs out of memory, and the ops copilot finds the cause in Spark's event logs, drafts a runbook and requests a rerun. The rerun waits for an approver and then succeeds.
 
 ![Failure diagnosis: the failed run, the cause found in the Spark event logs, the drafted runbook and the rerun request](/images/portfolio/databricks-lakehouse-diagnosis.jpg)
 
-**Model options.** Settings shows one column per model option, local Ollama, Databricks Model Serving or Microsoft Foundry, with usage per task. An approver assigns a model to each task, and sending a task's data to a hosted model needs explicit confirmation, so API costs and data exposure are decided per task rather than once for the whole platform.
+**Model options.** Settings shows one column per model option with usage per task, and the options are local Ollama, Databricks Model Serving or Microsoft Foundry. An approver assigns a model to each task, and sending a task's data to a hosted model needs explicit confirmation, so API costs and data exposure are decided per task and not once for the whole platform.
 
 ![Settings: one column per model option with its usage, and the model assigned to each AI task](/images/portfolio/databricks-lakehouse-models.jpg)
 
 ## Safety rules the code enforces
 
-Code computes rules, scores and risk, and the model cannot lower a risk level. High-risk actions, reruns, backfills and KPI promotions wait for an approver. The audit log rejects updates and deletes at the database level. Full card numbers are blocked at ingestion, which reduces exposure but is not PCI compliance on its own. Columns tagged as personal data are refused by the SQL guard and masked in samples. Local DuckDB queries can read the lake and nothing else on the machine. Every AI answer shows its SQL or its sources, and simulated, unverified and stale states are always visible in the interface.
+- Code computes rules, scores and risk, and the model cannot lower a risk level.
+- High-risk actions, reruns, backfills and KPI promotions wait for an approver.
+- The audit log rejects updates and deletes at the database level.
+- Blocking full card numbers at ingestion reduces exposure, but it is not PCI compliance on its own.
+- Personal-data columns are refused by the SQL guard and masked in samples.
+- Local DuckDB queries can read the lake and nothing else on the machine.
+- Every AI answer shows its SQL or its sources, and simulated, unverified and stale states are always visible.
 
 ## Architecture
 
-Sources (cloud files, HTTP, REST, JDBC, local files, Databricks tables, Delta Shares, PDFs) feed bronze, silver and gold built with PySpark and Delta from a pack's YAML and Spark SQL, with checks, quarantine, reconciliation, lineage and card-number blocking between the layers. Gold tables feed the guarded text-to-SQL, gold features feed the ML model tracked in MLflow, and documents feed pgvector search; all three feed the agents, which hand consequential actions to human approval and the audit log. A model router picks a provider per task, local Ollama, Databricks Model Serving or Foundry, and logs every call with its tokens and time. A React and TypeScript front end on Vite talks to a FastAPI backend; Postgres with pgvector holds the application state and the document index; the job runner is a separate process. One `make setup` creates the environment and secrets, `make api` and `make web` run it, and `make demo` checks the whole demo path against a running API.
+Eight kinds of source feed the layers: cloud files, HTTP, REST, JDBC, local files, Databricks tables, Delta Shares and PDFs. Checks, quarantine, reconciliation, lineage and card-number blocking sit between bronze, silver and gold.
+
+Gold tables feed the guarded text-to-SQL, gold features feed the ML model tracked in MLflow, and documents feed pgvector search. All three feed the agents, which hand consequential actions to human approval and the audit log, while a model router picks a provider per task and logs every call with its tokens and time.
+
+A React and TypeScript front end on Vite talks to a FastAPI backend, and Postgres with pgvector holds the application state and the document index. One `make setup` creates the environment and secrets, `make api` and `make web` run it, and `make demo` checks the whole demo path against a running API.
 
 ## What is and is not verified
 
-Local mode is tested end to end, with 88 backend tests and AI evals per pack. The Databricks adapters, Microsoft Foundry and Delta Sharing are built and tested only against fakes until they are connected to real services; the Databricks Asset Bundle is included but has not been run on a live workspace yet, and the interface labels the adapter as unverified until it is. Streaming means micro-batches over a folder, there is no Kafka or Event Hubs source, and lineage is table-level from the pack declarations rather than read from Unity Catalog. The companies in the use-case catalog are market references from Databricks' published summit post, never customers of this product.
+Local mode is tested end to end, with 88 backend tests and AI evals per pack. The Databricks adapters, Microsoft Foundry and Delta Sharing are tested only against fakes until they are connected to real services. The Databricks Asset Bundle is included but has not run on a live workspace yet, and the interface labels the adapter as unverified until it has.
+
+Streaming means micro-batches over a folder, and there is no Kafka or Event Hubs source. Lineage is table-level from the pack declarations and is not read from Unity Catalog. The companies in the use-case catalog are market references from Databricks' published summit post, never customers of this product.

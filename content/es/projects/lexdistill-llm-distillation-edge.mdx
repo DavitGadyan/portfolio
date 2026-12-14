@@ -1,30 +1,21 @@
 ---
 title: "LexDistill: Claude destilado en modelos locales de leyes e impuestos"
 coverAlt: "Gráfico de puntuación frente a latencia de LexDistill: puntuación en el test no visto frente a la latencia mediana por respuesta en cada ejecución, una línea por modelo desde su base sin ajustar (marcador pequeño) hasta sus versiones destiladas de Claude (marcador grande): Qwen3-14B 71,9 % y Mistral-Nemo 12B 70,9 % arriba con unos 27 s, después Qwen3-4B KD 60,1 %, Qwen3-8B 57,9 %, Phi-4 14B 56,2 %, Granite-3.3 8B 55,4 %, Qwen3-4B 55,1 % y Qwen3-1.7B 53,4 %, con una frontera de Pareto discontinua de la mejor puntuación para cada latencia"
-summary: "Los modelos grandes como Claude responden bien a preguntas especializadas, pero cada respuesta cuesta dinero, necesita internet y envía los datos a una API externa. LexDistill enseña a siete modelos abiertos pequeños (de 1.7B a 14B) a responder como Claude en derecho de extranjería y fiscalidad de autónomos en España, con 2.494 respuestas escritas por Claude que el código comprueba contra los textos oficiales del BOE. El ajuste fino con QLoRA en una sola GPU de portátil de 16 GB sube el mejor modelo del 59,2 % al 71,9 % en preguntas no vistas, reduce las citas legales inventadas del 16 % al 0 %, y los modelos destilados funcionan en local con 2,2 a 10,6 GB de memoria de GPU y sin factura de API por petición. PyTorch, Transformers, PEFT/QLoRA, TRL, Claude y un panel de resultados sin conexión."
+summary: "Claude responde bien a preguntas especializadas, pero cada respuesta cuesta dinero y envía los datos a una API externa. LexDistill enseña a siete modelos abiertos pequeños a responder como Claude en extranjería y fiscalidad de autónomos en España, y el mejor pasó del 59,2 % al 71,9 % en preguntas no vistas mientras las citas legales inventadas bajaban del 16 % al 0 %."
 description: "Destilación de LLM: Claude como profesor, siete modelos abiertos (Qwen3, Granite, Phi-4, Mistral-Nemo) con QLoRA en una GPU de portátil, +49 pp, 0 % de citas inventadas, 0 $ de API."
 outcomes:
-  - "Un modelo pequeño que funciona en una sola GPU de portátil responde ahora mucho mejor a preguntas especializadas de derecho y fiscalidad: el mejor alumno, Qwen3-14B, pasa del 59,2 % al 71,9 % en preguntas de test no vistas, y Mistral-Nemo 12B del 27,1 % al 70,9 %."
-  - "Las respuestas dejan de inventarse la ley: las citas legales sin respaldo bajan del 16 % de las respuestas de media en los modelos sin ajustar al 0 % en todos los modelos destilados, y los errores críticos caen, por ejemplo Qwen3-14B del 49,0 % al 15,7 % en test y Qwen3-8B del 31,0 % al 4,8 % en una ley que nunca vio en el entrenamiento."
-  - "El coste de funcionamiento pasa de una factura de API por petición a hardware propio: Claude Sonnet cuesta unos 12 $ por cada 1.000 respuestas de este tamaño a precio de lista (estimación a partir de los tokens medidos en el proyecto), mientras que los modelos destilados no tienen cargo de API por petición."
-  - "Los modelos caben en hardware edge y los datos no salen de la máquina: 2,2 GB de memoria de GPU para Qwen3-1.7B hasta 10,6 GB para Qwen3-14B en inferencia, y cada entrenamiento cupo en una sola GPU de portátil de 16 GB."
-metrics:
-  - label: "Mejor modelo, puntuación en test"
-    before: "59,2 %"
-    value: "71,9 %"
-  - label: "Respuestas con citas legales inventadas"
-    before: "16 %"
-    value: "0 %"
-  - label: "Coste de API por 1.000 respuestas"
-    before: "≈ 12 $"
-    value: "0 $"
-  - label: "Memoria de GPU para un modelo destilado"
-    value: "2,2–10,6 GB"
+  - "Mejor modelo, puntuación en test no visto: 59,2 % → 71,9 %. Mistral-Nemo 12B: 27,1 % → 70,9 %."
+  - "Respuestas con citas legales inventadas: 16 % → 0 % en todos los modelos destilados."
+  - "Errores críticos: 49,0 % → 15,7 % (Qwen3-14B, test) y 31,0 % → 4,8 % (Qwen3-8B, una ley no vista en el entrenamiento)."
+  - "Coste de API por 1.000 respuestas: unos 12 $ con Claude Sonnet (estimación a precio de lista) → 0 $ en local."
+  - "Funciona con 2,2 a 10,6 GB de memoria de GPU. Cada entrenamiento cupo en una GPU de portátil de 16 GB."
 ---
 
 ## El problema
 
-Los modelos grandes como Claude responden bien a preguntas especializadas, por ejemplo "¿qué documentos necesito para pasar de un visado de estudios a un permiso de trabajo?" o "¿cuál es el último día para presentar mi declaración trimestral de IVA?". Pero cada respuesta se factura por tokens, necesita conexión a internet y envía la pregunta, a menudo con datos personales, a una API externa. Un modelo abierto pequeño puede funcionar gratis en un portátil o en un servidor pequeño, pero tal cual falla estas preguntas, se inventa citas legales y a menudo rompe el formato de salida exigido. LexDistill plantea: ¿puede un modelo pequeño en una sola GPU de portátil aprender a responder como Claude en un campo concreto? El campo es el derecho de extranjería en España (visados, situaciones de residencia, cambios de situación) y la fiscalidad de los autónomos (IVA, pagos fraccionados del IRPF, plazos de presentación).
+Los modelos grandes como Claude responden bien a preguntas especializadas, por ejemplo "¿cuál es el último día para presentar mi declaración trimestral de IVA?", pero cada respuesta se factura por tokens, necesita internet y envía la pregunta a una API externa, a menudo con datos personales. Un modelo abierto pequeño funciona gratis en un portátil, pero tal cual falla estas preguntas, se inventa citas legales y a menudo rompe el formato de salida.
+
+LexDistill comprueba si un modelo pequeño en una sola GPU de portátil puede aprender a responder como Claude en un campo concreto, que aquí es el derecho de extranjería en España (visados, situaciones de residencia, cambios de situación) y la fiscalidad de los autónomos (IVA, pagos fraccionados del IRPF, plazos de presentación).
 
 ## El panel en uso
 
@@ -32,7 +23,14 @@ Los modelos grandes como Claude responden bien a preguntas especializadas, por e
 
 ## Qué construí
 
-**Respuestas de profesor escritas por Claude y comprobadas por código antes de usarlas.** Las preguntas se construyen a partir de los textos consolidados oficiales de diez leyes españolas en el BOE, en la versión vigente en la fecha de referencia del proyecto. Claude Sonnet escribe la mayoría de las respuestas, Opus las más difíciles y Haiku redacta preguntas y críticas. Cada respuesta sigue un esquema JSON estricto con la jurisdicción, la fecha de referencia, citas literales como evidencia, referencias, supuestos y un nivel de confianza. Antes de que una respuesta pase a ser dato de entrenamiento, el código comprueba que cada cita literal aparece de verdad en el texto fuente, que cada referencia apunta a esa fuente, que los cálculos fiscales y los plazos coinciden con una calculadora y un calendario escritos en código, que se señalan los regímenes forales (País Vasco, Navarra) y Canarias, y que no hay datos personales. 1.220 respuestas de tareas numéricas y de fechas las calcula solo el código, sin llamar a ningún modelo. El resultado son 2.494 ejemplos de entrenamiento validados en siete tipos de tarea.
+**Respuestas de profesor escritas por Claude y comprobadas por código antes de usarlas.** Las preguntas salen de los textos consolidados oficiales de diez leyes españolas en el BOE, en la versión vigente en la fecha de referencia del proyecto. Claude Sonnet escribe la mayoría de las respuestas, Opus las más difíciles y Haiku redacta preguntas y críticas. Cada respuesta sigue un esquema JSON estricto con citas literales como evidencia, referencias, supuestos y un nivel de confianza, y el código comprueba cada respuesta antes de que pase a ser dato de entrenamiento:
+
+- Cada cita literal aparece de verdad en el texto fuente, y cada referencia apunta a esa fuente.
+- Los cálculos fiscales y los plazos coinciden con una calculadora y un calendario escritos en código.
+- Se señalan los regímenes forales (País Vasco, Navarra) y Canarias.
+- No hay datos personales.
+
+1.220 respuestas de tareas numéricas y de fechas las calcula solo el código, sin llamar a ningún modelo, y el resultado son 2.494 ejemplos de entrenamiento validados en siete tipos de tarea.
 
 | Tipo de tarea | Qué debe hacer el modelo |
 | --- | --- |
@@ -44,15 +42,15 @@ Los modelos grandes como Claude responden bien a preguntas especializadas, por e
 | Cálculo fiscal | Calcular el IVA del Modelo 303, los pagos del Modelo 130 y la retención en factura |
 | Detección de casos | Detectar regímenes forales, el IGIC canario o faltas de datos, y abstenerse |
 
-**Ajuste fino que cabe en una GPU de portátil.** Siete modelos abiertos se entrenan con QLoRA: el modelo base se carga en 4 bits y solo se entrenan pequeños adaptadores LoRA, en una RTX 4090 Laptop con 16 GB. La pérdida se calcula solo sobre la respuesta y por bloques, así que caben incluso los modelos de 14B. Los entrenamientos finales duraron de 31 a 151 minutos y consumieron de 0,04 a 0,20 kWh cada uno. El alumno de 4B también se entrenó de una segunda forma, con destilación de conocimiento sobre los logits de Qwen3-8B, para comparar ambas recetas.
+**Ajuste fino que cabe en una GPU de portátil.** Siete modelos abiertos se entrenan con QLoRA en una RTX 4090 Laptop con 16 GB, donde el modelo base se carga en 4 bits y solo se entrenan pequeños adaptadores LoRA. La pérdida se calcula solo sobre la respuesta y por bloques, así que caben incluso los modelos de 14B, y los entrenamientos finales duraron de 31 a 151 minutos y consumieron de 0,04 a 0,20 kWh cada uno. También entrené el alumno de 4B de una segunda forma, con destilación de conocimiento sobre los logits de Qwen3-8B, para comparar ambas recetas.
 
 ![Clasificación: puntuación ES-ImmTax frente a ejemplos de entrenamiento, una línea por modelo desde su base sin ajustar con 0 ejemplos hasta cada reentrenamiento, Qwen3-14B y Mistral-Nemo 12B arriba con cerca del 71 %, Qwen3-1.7B y Granite-3.3 8B subiendo de cerca del 10 % a más del 50 %](/images/portfolio/lexdistill-leaderboard.jpg)
 
-**Una evaluación justa y sin fugas.** Cada modelo destilado se compara con su propia base sin ajustar sobre las mismas preguntas, que nunca aparecen en el entrenamiento. La división se hace por fragmento de ley para que ningún pasaje se filtre, y los conjuntos de evaluación se congelaron antes de las últimas rondas de entrenamiento. Hay tres conjuntos: test (51 preguntas), gold (23 preguntas cuya respuesta calcula el código) y fuera de distribución (42 preguntas de una ley excluida del entrenamiento). Métricas: una puntuación ponderada por tarea, una tasa de éxito estricta, validez del esquema, citas inventadas, errores críticos (una cita o referencia inventada, un cálculo erróneo, una fecha errónea), abstenciones correctas y calibración.
+**Una evaluación justa y sin fugas.** Cada modelo destilado se compara con su propia base sin ajustar sobre las mismas preguntas, que nunca aparecen en el entrenamiento. La división se hace por fragmento de ley para que ningún pasaje se filtre, y los conjuntos de evaluación se congelaron antes de las últimas rondas de entrenamiento. Hay tres conjuntos: test (51 preguntas), gold (23 preguntas cuya respuesta calcula el código) y fuera de distribución (42 preguntas de una ley excluida del entrenamiento). Las métricas incluyen una puntuación ponderada por tarea, validez del esquema, citas inventadas, errores críticos, abstenciones correctas y calibración, donde un error crítico es una cita o referencia inventada, un cálculo erróneo o una fecha errónea.
 
 ![Sección de entrenamiento: pérdida de entrenamiento y de evaluación por ejecución, norma del gradiente, tasa de aprendizaje y memoria de GPU reservada máxima en cada ejecución QLoRA, todas por debajo de la línea de 16 GB](/images/portfolio/lexdistill-training.jpg)
 
-**Un panel de resultados sin conexión.** Una página estática que lee el informe de evaluación: una clasificación con frontera de Pareto (puntuación frente a datos de entrenamiento, memoria de GPU, latencia o tokens), qué cambió por tarea, diagramas de fiabilidad, latencia, curvas de entrenamiento, una calculadora de costes y un navegador de respuestas reales con la cita legal resaltada en el texto del BOE.
+**Un panel de resultados sin conexión.** Una página estática lee el informe de evaluación y muestra una clasificación con frontera de Pareto, qué cambió por tarea, diagramas de fiabilidad, curvas de entrenamiento y una calculadora de costes, mientras que un navegador de respuestas reales resalta la cita legal en el texto del BOE.
 
 ![Respuestas de ejemplo: una respuesta de Qwen3-14B sobre el último día para presentar los modelos 303 y 130 del primer trimestre de 2025, la respuesta de referencia y el texto del BOE sobre plazos trimestrales con la evidencia citada por el modelo resaltada](/images/portfolio/lexdistill-example.jpg)
 
@@ -70,11 +68,12 @@ Puntuación en cada conjunto, modelo base sin ajustar → modelo destilado (SFT 
 | Qwen3-4B | 47,5 → 55,1 | 32,4 → 30,6 | 54,9 → 68,2 | +6,3 pp |
 | Qwen3-1.7B | 9,2 → 53,4 | 3,8 → 31,2 | 7,6 → 48,4 | +37,5 pp |
 
-- La puntuación subió en 19 de 21 combinaciones de modelo y conjunto. Las dos bajadas están en el conjunto gold de 23 preguntas, donde una pregunta vale unos 4 puntos.
+- La puntuación subió en 19 de 21 combinaciones de modelo y conjunto, y las dos bajadas están en el conjunto gold de 23 preguntas, donde una pregunta vale unos 4 puntos.
 - Las citas legales inventadas bajaron del 16,0 % de las respuestas de media al 0,0 % en todos los modelos destilados.
-- Formato de salida: válido en el 95 al 100 % de las respuestas en todos los modelos destilados; los modelos base más débiles estaban entre el 26 y el 80 %.
-- La calibración (ECE) mejoró en 21 de 21 casos: la confianza de los modelos se ajusta mejor a su acierto.
-- Las mayores ganancias son de los modelos que antes fallaban casi siempre el formato; los modelos base más fuertes ganan menos, pero mejoran en todos los conjuntos.
+- Los errores críticos también cayeron, ya que Qwen3-14B pasó del 49,0 % al 15,7 % en test y Qwen3-8B del 31,0 % al 4,8 % en la ley no vista.
+- El formato de salida es válido en el 95 al 100 % de las respuestas en todos los modelos destilados, mientras que los modelos base más débiles estaban entre el 26 y el 80 %.
+- La calibración (ECE) mejoró en 21 de 21 casos, es decir, la confianza de los modelos se ajusta mejor a su acierto.
+- Las mayores ganancias son de los modelos que antes fallaban casi siempre el formato, mientras que los modelos base más fuertes ganan menos.
 
 ![Qué cambió la destilación: barras de puntuación por tarea para cada modelo base y su versión destilada, con ganancias como +57 pp en requisitos y +45 pp en preguntas sobre la ley](/images/portfolio/lexdistill-delta.jpg)
 
@@ -92,13 +91,13 @@ Puntuación en cada conjunto, modelo base sin ajustar → modelo destilado (SFT 
 | Memoria de GPU | n/d | De 2,2 GB (1.7B) a 10,6 GB (14B), 4 bits |
 | Velocidad | n/d (no medida en estos conjuntos) | De 22 a 32 tokens/s, mediana de 18 a 27 s por respuesta estructurada |
 
-La estimación de Sonnet usa la media medida en el propio proyecto, 2.494 tokens de entrada y 731 de salida por respuesta del profesor, y el precio de lista del momento (Opus sale a unos 27 $ por cada 1.000). Todas las llamadas a Claude para los datos de entrenamiento suman unos 19 $ a precio de lista. Los modelos destilados también cuestan electricidad y hardware, que dependen de la instalación de cada uno; la calculadora del panel los recibe como datos de entrada en lugar de suponerlos.
+La estimación de Sonnet usa la media medida en el propio proyecto, 2.494 tokens de entrada y 731 de salida por respuesta del profesor, al precio de lista del momento, y Opus sale a unos 27 $ por cada 1.000. Todas las llamadas a Claude para los datos de entrenamiento suman unos 19 $ a precio de lista. Los modelos destilados también cuestan electricidad y hardware, que dependen de la instalación de cada uno, así que la calculadora del panel los recibe como datos de entrada.
 
 ![Economía: la calculadora de costes con Claude Sonnet y los 2.494 tokens de prompt y 731 de respuesta medidos, 12,30 $ por cada 1.000 peticiones solo con el profesor, la curva de coste mensual y el registro de uso de la API por etapa y modelo](/images/portfolio/lexdistill-economics.jpg)
 
 ## Límites
 
-- Es un prototipo de investigación, no asesoramiento legal ni fiscal. Las respuestas pueden ser erróneas o estar desactualizadas.
+- Es un prototipo de investigación, no asesoramiento legal ni fiscal, y sus respuestas pueden ser erróneas o estar desactualizadas.
 - Los conjuntos de evaluación son pequeños (de 23 a 51 preguntas), así que las diferencias de unos pocos puntos entre los mejores modelos destilados están dentro del ruido.
 - Claude no se puntuó en estos conjuntos, así que el resultado es "mucho mejor que el modelo pequeño sin ajustar, sin coste de API por petición", no "tan bueno como Claude".
-- Los cálculos y las fechas siguen siendo el punto débil (cálculo fiscal y plazos en el mapa de calor); el siguiente paso es dar al alumno la calculadora del código como herramienta.
+- Los cálculos y las fechas siguen siendo el punto débil (cálculo fiscal y plazos en el mapa de calor), y el siguiente paso es dar al alumno la calculadora del código como herramienta.

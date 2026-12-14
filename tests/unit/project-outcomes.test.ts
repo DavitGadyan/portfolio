@@ -1,23 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { getProjects } from '@/lib/content/projects';
 
-/** "Outcome" and "By the numbers" on project pages: measured results, before → after where the case study states both. */
-describe('project outcomes and metrics', () => {
+/** Pages whose source states no figure at all: their outcome bullets describe what was replaced or made possible. */
+const NO_FIGURES = new Set<string>(['stock-ticker-hypothesis-testing', 'r-rest-api-medical-kpis']);
+
+/** "Outcome" on project pages: three to five measured results, before → after where the case study states both. */
+describe('project outcomes', () => {
   const en = getProjects('en'), es = new Map(getProjects('es').map((p) => [p.slug, p]));
-  it('Spanish mirrors English: same metrics, same before values, same number of outcomes', () => {
-    for (const p of en) {
-      const q = es.get(p.slug)!;
-      expect(q.outcomes.length, p.slug).toBe(p.outcomes.length);
-      expect((q.metrics ?? []).length, p.slug).toBe((p.metrics ?? []).length);
-      (p.metrics ?? []).forEach((m, i) => expect(!!q.metrics![i].before, `${p.slug} metric ${i}`).toBe(!!m.before));
-    }
+  it('Spanish mirrors English: the same number of outcomes', () => {
+    for (const p of en) expect(es.get(p.slug)!.outcomes.length, p.slug).toBe(p.outcomes.length);
   });
-  it('metrics stay short enough for the two-column grid and carry no em dashes', () => {
-    for (const p of [...en, ...es.values()]) for (const m of p.metrics ?? []) {
-      expect(m.label.length, `${p.slug} ${m.label}`).toBeLessThanOrEqual(44);
-      expect(m.value.length, `${p.slug} ${m.value}`).toBeLessThanOrEqual(14);
-      if (m.before) expect(m.before.length, `${p.slug} ${m.before}`).toBeLessThanOrEqual(14);
-      for (const s of [m.label, m.value, m.before ?? '', ...p.outcomes]) expect(s, p.slug).not.toMatch(/—/);
+  it('three to five short bullets, no em dashes, and at least two of them carry a number', () => {
+    for (const p of [...en, ...es.values()]) {
+      expect(p.outcomes.length, p.slug).toBeGreaterThanOrEqual(3);
+      expect(p.outcomes.length, p.slug).toBeLessThanOrEqual(5);
+      for (const o of p.outcomes) {
+        expect(o, p.slug).not.toMatch(/—/);
+        expect(o.length, `${p.slug}: ${o}`).toBeLessThanOrEqual(150);
+      }
+      if (!NO_FIGURES.has(p.slug)) expect(p.outcomes.filter((o) => /\d/.test(o)).length, p.slug).toBeGreaterThanOrEqual(2);
     }
   });
 });

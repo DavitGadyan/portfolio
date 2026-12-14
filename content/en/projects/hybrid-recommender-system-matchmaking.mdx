@@ -5,7 +5,7 @@ lastmod: 2026-10-29
 client: Rafi Newman
 cover: /images/portfolio/recommender-system.jpg
 coverAlt: "Flat illustration of a man grabbing shopping bags streaming from a monitor with a cart icon"
-summary: "Hybrid recommender system for Rafi Newman's matchmaking website, built as three Python layers: client-defined rules such as gender pairing and a maximum age difference, collaborative filtering that suggests pairs from members' previous choices, and a content-based layer, an ensemble of Logistic Regression, Random Forest and a neural network. Its matches agreed with the pairs the company's experts recommended manually."
+summary: "A hybrid recommender for Rafi Newman's matchmaking website, in three Python layers. Client rules such as gender pairing and a maximum age difference run first, collaborative filtering then suggests pairs from members' previous choices, and an ensemble of Logistic Regression, Random Forest and a neural network scores them. Its matches agreed with the pairs the company's experts recommended by hand."
 description: "Three-layer hybrid recommender for a matchmaking site: business rules, collaborative filtering and a Logistic Regression, Random Forest and neural-network ensemble in Python."
 categories:
   - data-science-ml
@@ -28,32 +28,20 @@ stack:
   security: []
 links: {}
 outcomes:
-  - "Pairs that in-house experts chose largely by hand are proposed automatically by a three-layer Python pipeline."
-  - "The recommendations matched the pairs the company's own experts had been recommending manually, which made the system usable alongside the existing process."
-  - "Client rules such as male-female pairing and a maximum age difference run first, so no pair that breaks a business rule reaches the ranking stage."
-  - "Collaborative filtering learns from members' previous choices, and an ensemble of Logistic Regression, Random Forest and a neural network scores the candidate pairs."
-metrics:
-  - label: "Pair selection"
-    before: "By hand"
-    value: "Automated"
-  - label: "Agreement with expert picks"
-    value: "Matched"
-  - label: "Rule-breaking pairs reaching ranking"
-    value: "None"
+  - "Pair selection: largely by hand → proposed automatically by a 3-layer Python pipeline."
+  - "Recommendations matched the pairs the company's experts picked by hand, so it could run alongside the existing process."
+  - "0 rule-breaking pairs reach the ranking stage. Client rules such as a maximum age difference run first."
+  - "An ensemble of 3 models scores candidate pairs: Logistic Regression, Random Forest and a neural network."
 featured: false
 ---
 
 ## The problem
 
-A matchmaking website was pairing members largely by hand, relying on in-house experts who knew the rules and the people. The client wanted a recommender system that could propose pairs automatically, respect the hard constraints the business already applied, learn from what members had chosen before, and still produce matches the experts would recognise as good.
+A matchmaking website paired its members largely by hand, relying on in-house experts who knew the rules and the people. The client wanted a recommender that proposes pairs automatically, one that respects the hard rules the business already applied and learns from what members had chosen before. The experts still had to recognise its matches as good.
 
 ## What I built
 
-- A rule-based first layer encoding the client's constraints, such as male-female pairing and a maximum allowed age difference, so nothing that breaks a business rule ever reaches the ranking stage.
-- A collaborative-filtering layer that suggests pairs based on members' previous choices, so the behaviour of similar members informs new recommendations.
-- A content-based final layer implemented as a machine learning model: an ensemble of Logistic Regression, Random Forest and a neural network that scores candidate pairs on their attributes.
-- A pipeline in Python that runs the three layers in sequence, with each layer narrowing or ranking the output of the one before.
-
-## Outcome
-
-The hybrid system produced decent results, and its recommendations matched the pairs that the company's own experts had been recommending manually. That agreement with expert judgement is what made the recommender usable alongside the process the company already had.
+- A rule-based first layer with the client's constraints, such as male-female pairing and a maximum age difference, so that nothing that breaks a business rule reaches the ranking stage.
+- A collaborative-filtering layer that suggests pairs from members' previous choices, so the behaviour of similar members informs new recommendations.
+- A content-based final layer, built as a machine learning model in which an ensemble of Logistic Regression, Random Forest and a neural network scores candidate pairs on their attributes.
+- A Python pipeline that runs the three layers in sequence, with each layer narrowing or ranking the output of the one before.

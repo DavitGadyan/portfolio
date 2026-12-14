@@ -5,7 +5,7 @@ lastmod: '2026-10-29'
 client: Leonardo Santamaria
 cover: /images/portfolio/ai_billboard_det_upscale.png
 coverAlt: "Before-and-after view of a roadside drinks billboard photo and its AI-regenerated upscaled artwork"
-summary: "Computer-vision and generative pipeline that finds a billboard in a street photo, cuts it out and regenerates it at higher resolution with new details. Grounding DINO handles zero-shot detection, OpenCV extracts the bounding box, and Stable Diffusion with ControlNet tile_resample and Ultimate SD Upscale rebuilds the advert, with every generation parameter documented for reproducibility."
+summary: "A pipeline that finds a billboard in a street photo, cuts it out and regenerates it at higher resolution with new details. Grounding DINO detects the billboard and OpenCV crops it, then Stable Diffusion with ControlNet tile_resample and Ultimate SD Upscale rebuilds the advert. Every generation parameter is documented, so the result can be reproduced."
 description: "Billboard recreation pipeline: Grounding DINO zero-shot detection, OpenCV extraction, Stable Diffusion with ControlNet tile_resample and Ultimate SD Upscale to regenerate the advert."
 categories:
   - computer-vision
@@ -26,29 +26,24 @@ stack:
   security: []
 links: {}
 outcomes:
-  - "Grounding DINO finds the billboard from a text prompt with no billboard training data and OpenCV crops it out, so only the advert is regenerated, not the whole scene."
-  - "The advert is regenerated at 1280x1664 with new details, with ControlNet holding the original structure and a denoising strength of 0.4 so only the details change."
-  - "Every generation parameter, seed included, is recorded, so the client can rerun or adjust the result instead of depending on a lucky seed."
-metrics:
-  - label: "Billboard training data needed"
-    value: "none"
-  - label: "Output resolution (px)"
-    value: "1280×1664"
+  - "Advert regenerated at 1280x1664 px with new details."
+  - "Denoising strength 0.4 with ControlNet keeps the original structure. Only the details change."
+  - "No billboard training data needed. Grounding DINO finds the billboard from a text prompt."
+  - "Only the advert is regenerated, not the whole scene. OpenCV crops it out first."
+  - "Every generation parameter is recorded, seed included. The client can rerun or adjust the result."
 featured: false
 ---
 
 ## The problem
 
-The client had a photo of a billboard and wanted an AI-generated recreation of the advert: detect the billboard in the image, extract its boundaries, upscale it to a higher resolution and change details in the artwork. A general image model cannot do that reliably from a street photo, because it does not know where the billboard ends and the sky begins, and left alone it rewrites the whole scene rather than the advert.
+The client had a photo of a billboard and wanted an AI-generated recreation of the advert, which meant detecting the billboard, extracting its boundaries, upscaling it and changing details in the artwork. A general image model cannot do that reliably from a street photo, because it does not know where the billboard ends and the sky begins, and left alone it rewrites the whole scene.
 
 ## What I built
 
-- Zero-shot billboard detection with Grounding DINO, which returns a bounding box from a text prompt without any training on billboard data.
-- Extraction of the billboard region with OpenCV, using the detector's bounding-box coordinates to crop the advert out of the photo.
-- A Stable Diffusion stage on the Realistic Vision V6.0 checkpoint that regenerates the cropped advert at 1280x1664, with ControlNet tile_resample holding the structure of the original and a denoising strength of 0.4 so only the details change.
-- Ultimate SD Upscale with the 4x-UltraSharp upscaler working in 512-pixel tiles, plus soft inpainting on the masked area for seamless edges.
-- A documented parameter set, including prompt, negative prompt, sampler, steps, CFG scale, seed and refiner, so the exact output can be reproduced.
+- Zero-shot billboard detection with Grounding DINO, which returns a bounding box from a text prompt with no training on billboard data.
+- Extraction with OpenCV, which uses the detector's bounding-box coordinates to crop the advert out of the photo.
+- A Stable Diffusion stage on the Realistic Vision V6.0 checkpoint that regenerates the cropped advert at 1280x1664. ControlNet tile_resample holds the structure of the original, and a denoising strength of 0.4 means only the details change.
+- Ultimate SD Upscale with the 4x-UltraSharp upscaler, working in 512-pixel tiles, while soft inpainting on the masked area gives clean edges.
+- A documented parameter set that covers prompt, negative prompt, sampler, steps, CFG scale, seed and refiner, so the exact output can be reproduced.
 
-## Outcome
-
-A pipeline that takes a street photo in and gives back a clean, higher-resolution recreation of the billboard with the requested changes, as shown in the before-and-after on the cover. Because every generation parameter is recorded, the client can rerun or adjust the result instead of depending on a lucky seed.
+The cover shows the before and after.

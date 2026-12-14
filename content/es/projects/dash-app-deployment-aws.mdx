@@ -1,34 +1,27 @@
 ---
 title: "Despliegue de una app Dash de ML en AWS"
 coverAlt: "Sitio de Jacqueline McShan: cabecera azul con retrato, texto About Me y un menú Simulations"
-summary: "Despliegue de la aplicación Dash Plotly de ML de Jacqueline McShan en AWS. Revisé la documentación, fijé las versiones de los paquetes para que la app se instale de forma reproducible e hice los ajustes necesarios para el alojamiento; después la puse en marcha en una instancia AWS EC2 con Route 53 dirigiendo las peticiones a su dominio propio. El sitio está en producción en jacquelinemcshan.net."
+summary: "Despliegue en AWS de la aplicación Dash Plotly de ML de Jacqueline McShan. Revisé la documentación y fijé las versiones de los paquetes para una instalación reproducible, hice los cambios de código necesarios y la puse en una instancia AWS EC2, con Route 53 dirigiendo las peticiones a su dominio propio. El sitio está en producción en jacquelinemcshan.net."
 description: "Aplicación Dash Plotly puesta en producción en AWS: fijación de dependencias y revisión de la documentación, alojamiento en EC2 y enrutado con Route 53 a un dominio propio."
 outcomes:
-  - "La app pasó de su máquina a una instancia AWS EC2, así que funciona como servicio alojado y no como servidor de desarrollo local."
-  - "Route 53 dirige las peticiones de su dominio propio a la instancia, y el sitio está en producción en jacquelinemcshan.net."
-  - "Las versiones de paquetes fijadas y la documentación revisada permiten reconstruir la configuración a partir de la documentación, no solo en una única máquina."
-metrics:
-  - label: "Dónde se ejecuta la app"
-    before: "Su máquina"
-    value: "AWS EC2"
+  - "Dónde se ejecuta la app: su máquina → una instancia AWS EC2, como servicio alojado."
+  - "En producción en jacquelinemcshan.net con 2 servicios de AWS: EC2 para el alojamiento y Route 53 para su dominio."
+  - "Versiones de paquetes fijadas. El entorno en AWS coincide con el de desarrollo y puede reconstruirse en cualquier momento."
+  - "Documentación revisada. La configuración puede reconstruirse a partir de ella, no solo en una única máquina."
 ---
 
 ## El problema
 
-Jacqueline McShan tenía una aplicación Dash Plotly de ML que funcionaba en su máquina y quería tenerla en la web pública bajo su propio dominio. Pasar de un script local a un servicio alojado implicaba fijar las versiones de las dependencias, documentar cómo se instala y se ejecuta la app, y elegir servicios de AWS que la sirvieran con fiabilidad sin una configuración pesada.
+Jacqueline McShan tenía una aplicación Dash Plotly de ML que funcionaba en su máquina y la quería en la web pública bajo su propio dominio. Pasar de un script local a un servicio alojado exigía tres cosas. Había que fijar las versiones de las dependencias y documentar cómo se instala y se ejecuta la app, y los servicios de AWS tenían que servirla con fiabilidad sin una configuración pesada.
 
 ## Qué construí
 
-- Una documentación revisada que describe cómo instalar, configurar y ejecutar la aplicación en un servidor.
-- Versiones de paquetes fijadas, para que el entorno en AWS coincida con aquel en el que se desarrolló la app y pueda reconstruirse en cualquier momento.
+- Una documentación revisada sobre cómo instalar, configurar y ejecutar la aplicación en un servidor.
+- Versiones de paquetes fijadas, de modo que el entorno en AWS coincide con aquel en el que se desarrolló la app y puede reconstruirse en cualquier momento.
 - Los cambios de código que la aplicación necesitaba para funcionar como servicio alojado y no como servidor de desarrollo local.
 - Una instancia AWS EC2 que aloja la aplicación Dash.
-- La configuración DNS en Route 53 que redirige las peticiones del dominio propio a la instancia.
+- La configuración DNS en Route 53 que envía las peticiones del dominio propio a la instancia.
 
 ## Cómo se entregó
 
-Traté el despliegue como un pequeño trabajo de puesta en producción y no como un copiar y ejecutar. Las dependencias reproducibles y una documentación clara fueron lo primero, porque una app que solo funciona en un portátil no se puede volver a alojar ni arreglar más adelante. Una vez estabilizado el conjunto de paquetes, la instancia EC2 y los registros de Route 53 fueron directos.
-
-## Resultado
-
-La aplicación está alojada en EC2 y accesible en jacquelinemcshan.net a través de Route 53, con documentación y versiones fijadas que hacen reproducible el alojamiento. La clienta tiene una configuración que puede reconstruirse a partir de la documentación, en lugar de una que solo funciona en una única máquina.
+Traté el despliegue como un pequeño trabajo de puesta en producción, no como un copiar y ejecutar. Las dependencias reproducibles y una documentación clara fueron lo primero, porque una app que solo funciona en un portátil no se puede volver a alojar ni arreglar más adelante. Con el conjunto de paquetes ya estable, la instancia EC2 y los registros de Route 53 fueron sencillos.

@@ -4,7 +4,7 @@ date: '2021-04-19'
 lastmod: 2026-10-29
 cover: /images/portfolio/cv-iot.jpg
 coverAlt: "Stock illustration of a white humanoid robot beside a network of blue IoT and industry icons"
-summary: "On-device driver-fatigue detection for a private client: an ONNX face detector and facial-landmark model feed FFT and FFV features from a published facial-motion-entropy method into an XGBoost classifier that reads head position over a 3 to 5 second window, with rule-based yawn and eye-closure alarms. Dockerised and deployed to Raspberry Pi 4 and Jetson Nano."
+summary: "Driver-fatigue detection for a private client that runs on the device itself, with a camera watching the driver. An ONNX face detector and a landmark model feed an XGBoost classifier that reads head position over 3 to 5 seconds, while yawn and closed-eye rules add a second alarm. It runs in Docker on Raspberry Pi 4 and Jetson Nano."
 description: "Driver fatigue detection on the edge: ONNX face and landmark detection, XGBoost over FFT/FFV features, rule-based yawn and eye alarms, Docker on Raspberry Pi 4 and Jetson Nano."
 categories:
   - computer-vision
@@ -27,37 +27,28 @@ stack:
   security: []
 links: {}
 outcomes:
-  - "Fatigue is detected entirely on-device, with no connection to a server, so the warning comes from inside the vehicle."
-  - "The XGBoost model reads head position over the last 3 to 5 seconds, so a driver whose head stays down triggers the alarm while one looking around at traffic does not."
-  - "Rule-based yawn and eye-closure detectors also raise the alarm, as a safety net on top of the model."
-  - "One Docker image deploys to both Raspberry Pi 4 and Jetson Nano, with inference kept within the limits of that hardware."
-metrics:
-  - label: "Server connection needed"
-    value: "None"
-  - label: "Head-motion window per decision"
-    value: "3–5 s"
-  - label: "Edge boards it runs on"
-    value: "Pi 4, Nano"
+  - "Runs fully on the device: 0 server connections needed, so the warning comes from inside the vehicle."
+  - "Each decision reads 3 to 5 seconds of head position, not a single frame. Looking around at traffic does not trigger the alarm."
+  - "1 Docker image runs on 2 edge boards: Raspberry Pi 4 and Jetson Nano."
+  - "Yawn and closed-eye rules also raise the alarm, as a safety net on top of the model."
 featured: false
 ---
 
 ## The problem
 
-A drowsy driver is a safety risk, and the warning has to come from inside the vehicle, in real time, without a connection to a server. The client wanted a system that watches the driver through a camera, decides whether they are fatigued and sounds an alarm, and it had to run on an IoT board such as a Raspberry Pi 4. That hardware constraint ruled out heavy models from the start and shaped every choice that followed.
+A drowsy driver is a safety risk, and the warning has to come from inside the vehicle, in real time and with no connection to a server. The client wanted a system that watches the driver through a camera, decides whether they are fatigued and sounds an alarm. It also had to run on an IoT board such as a Raspberry Pi 4, which ruled out heavy models from the start.
 
 ## What I built
 
-- A research phase that settled on a published method, [A Fatigue Driving Detection Algorithm Based on Facial Motion Information Entropy](https://www.researchgate.net/publication/342193728_A_Fatigue_Driving_Detection_Algorithm_Based_on_Facial_Motion_Information_Entropy), as the basis of the solution.
-- Face detection on the video stream with ONNX, followed by facial-landmark detection for the downstream analysis.
-- Extraction of the FFT and FFV features described in the paper, and an XGBoost model trained on the current value plus the ten previous values of each, using data we labelled ourselves with a simple webcam.
-- A time-aware decision: the model reads head position over roughly the last 3 to 5 seconds, so a driver who keeps their head down without moving triggers the alarm, while one who actively looks around at traffic does not.
+- A research phase that chose a published method as the basis: [A Fatigue Driving Detection Algorithm Based on Facial Motion Information Entropy](https://www.researchgate.net/publication/342193728_A_Fatigue_Driving_Detection_Algorithm_Based_on_Facial_Motion_Information_Entropy).
+- Face detection on the video stream with ONNX, then facial-landmark detection.
+- The FFT and FFV features described in the paper, with an XGBoost model trained on the current value plus the ten previous values of each. We labelled the data ourselves with a simple webcam.
+- A decision that takes time into account, because the model reads head position over roughly the last 3 to 5 seconds. A driver who keeps their head down triggers the alarm, while one who looks around at traffic does not.
 - Separate rule-based detectors that also raise the alarm on yawning or closed eyes.
 - Everything dockerised and deployed to Jetson Nano and Raspberry Pi 4 devices.
 
 ## How it was delivered
 
-Edge deployment was the hard constraint, not an afterthought. Packaging the pipeline as a Docker image meant one build could be deployed to either board, and the combination of a light ONNX detector with a gradient-boosted classifier kept inference within the limits of that hardware.
+Edge deployment was the hard constraint from day one, so the pipeline is packaged as a Docker image and one build deploys to either board. A light ONNX detector and a gradient-boosted classifier keep inference within the limits of that hardware.
 
-## Outcome
-
-The system detects fatigue from head motion over time rather than from a single frame, adds yawn and eye-closure rules as a safety net, and runs entirely on-device, which is what makes it usable in a vehicle. It was one of the most complex projects I have delivered end to end, from paper to edge deployment.
+It was one of the most complex projects I have delivered end to end, from paper to edge deployment.

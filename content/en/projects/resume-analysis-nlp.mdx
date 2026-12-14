@@ -5,7 +5,7 @@ lastmod: 2026-10-29
 client: Alejandra Leibovich
 cover: /images/portfolio/resume_analysis.jpeg
 coverAlt: "Flat illustration of hands holding a magnifying glass over a resume on a desk"
-summary: "NLP and LLM analysis of two groups of CVs, high-value and low-value prospect candidates, to surface the patterns, similarities and differences that are not obvious on a read-through. Starting from a client-labelled set of around 30 CVs, I ran exploratory analysis, engineered features and tuned a high-accuracy classifier in Python."
+summary: "NLP and LLM analysis of two groups of CVs, from high-value and low-value prospect candidates, to surface patterns, similarities and differences that are not obvious on a read-through. Starting from a client-labelled set of around 30 CVs, I ran exploratory analysis, engineered features and tuned a high-accuracy classifier in Python."
 description: "NLP, ChatGPT and machine learning analysis of CVs: EDA on a client-labelled set of around 30 resumes, feature engineering and a high-accuracy classifier separating candidate groups."
 categories:
   - data-science-ml
@@ -26,27 +26,20 @@ stack:
   security: []
 links: {}
 outcomes:
-  - "Differences between high-value and low-value candidates that were not obvious on a read-through are now an explicit picture of patterns, similarities and differences."
-  - "A classifier built with NLP and LLM (ChatGPT) tooling separates the two candidate groups with high accuracy."
-  - "EDA on a client-labelled set of around 30 CVs drove the feature engineering and tuning, making the modelling more reliable than an unlabelled corpus would have."
-metrics:
-  - label: "Group differences"
-    before: "hidden"
-    value: "explicit"
+  - "The classifier separates the 2 candidate groups, high-value and low-value, with high accuracy."
+  - "Tuned on a client-labelled set of around 30 CVs."
+  - "Group differences: hidden on a read-through → an explicit picture of patterns, similarities and differences."
+  - "Built with NLP and LLM (ChatGPT) tooling, with features taken from the exploratory analysis."
 featured: false
 ---
 
 ## The problem
 
-The client had two sets of resumes, high-value prospect candidates and low-value ones, and wanted to know what actually separates them. The differences were not obvious on a read-through, so the brief was to apply NLP and AI tooling to find the hidden patterns, similarities and differences between the two groups and, ideally, to predict which group a new CV belongs to.
+The client had two sets of resumes, from high-value and low-value prospect candidates, and the question was what separates them, since the differences were not obvious on a read-through. The brief was to use NLP and AI tooling to find the hidden patterns, similarities and differences between the two groups. Ideally, the work would also predict which group a new CV belongs to.
 
 ## What I built
 
-- Exploratory data analysis over both groups as the first step, to identify relationships and patterns in the text before touching a model.
-- Feature engineering driven by those EDA insights, turning the CV text into signals the model could learn from.
+- Exploratory data analysis over both groups first, to find relationships and patterns in the text before touching a model.
+- Feature engineering based on those EDA insights, which turns the CV text into signals the model can learn from.
 - A classification model built with NLP and LLM (ChatGPT) tooling that separates high-value from low-value candidates.
-- Parameter tuning against the labelled set to reach high accuracy.
-
-## Outcome
-
-The client provided a labelled set of around 30 CVs, which made the EDA and modelling far more reliable than an unlabelled corpus would have. The insights from that analysis powered the feature engineering and tuning, and the resulting model separates the two candidate groups with high accuracy, giving the client an explicit picture of what distinguishes them.
+- Parameter tuning against the labelled set to reach high accuracy. The client provided around 30 labelled CVs, which made the EDA and modelling far more reliable than an unlabelled corpus would have.

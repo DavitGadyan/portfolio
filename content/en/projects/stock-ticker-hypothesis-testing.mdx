@@ -5,7 +5,7 @@ lastmod: 2026-10-29
 client: Yisroel Weisz
 cover: /images/portfolio/stock-analysis.jpg
 coverAlt: "Stock-market chart with price lines, candlesticks and columns of figures in blue and orange"
-summary: "Statistical test of a client's hypothesis that price changes in similarly named stock tickers affect one another. I assembled the market data, framed the idea as a testable hypothesis and ran the time-series analysis in Python. The result confirmed a measurable relationship; the exact details stay confidential at the client's request."
+summary: "A statistical test of a client's hypothesis that price changes in similarly named stock tickers affect one another. I assembled the market data, framed the idea as a testable hypothesis and ran the time-series analysis in Python, and the result confirmed a measurable relationship. The exact details stay confidential at the client's request."
 description: "Python hypothesis test and time-series analysis of market data, confirming a measurable price relationship between similarly named stock tickers for a private client."
 categories:
   - finance-quant
@@ -23,29 +23,20 @@ stack:
   security: []
 links: {}
 outcomes:
-  - "The client wanted to know whether his hunch was real before building on it, and the analysis confirmed a measurable relationship between price changes in similarly named tickers."
-  - "The idea was framed as a testable hypothesis, so the answer is a statistical result with a write-up of the method and evidence, not an impression taken from a chart."
-  - "That evidence is what the client needed to decide whether the idea was worth pursuing further; the idea, the tickers and the exact method stay confidential."
-metrics:
-  - label: "Client's hypothesis"
-    value: "Confirmed"
-  - label: "Basis for the decision"
-    before: "Impression"
-    value: "Formal test"
+  - "Client's hypothesis confirmed. Price changes in similarly named tickers show a measurable relationship."
+  - "Basis for the decision: an impression from a chart → a formal statistical test."
+  - "The client received a write-up of the method and the evidence, enough to decide whether to pursue the idea."
+  - "The idea, the tickers and the exact method stay confidential at the client's request."
 featured: false
 ---
 
 ## The problem
 
-The client had a hunch about the stock market: that tickers with similar names move together, and that a price change in one shows up in the others. He wanted to know whether the effect was real before building anything on top of it. Because the idea was his, the exact formulation and the tickers involved stay confidential; what I can describe is the shape of the work.
+The client had a hunch about the stock market, namely that tickers with similar names move together and a price change in one shows up in the others. He wanted to know if the effect was real before building anything on it. The idea was his, so the exact formulation and the tickers stay confidential, and what I can describe is the shape of the work.
 
 ## What I built
 
-- A clean dataset of market price data for the groups of similarly named tickers the client was interested in.
-- A formal statement of the client's idea as a testable hypothesis, so the answer would be a statistical result rather than an impression taken from a chart.
+- A clean dataset of market prices for the groups of similarly named tickers the client was interested in.
+- A formal statement of the client's idea as a testable hypothesis, so that the answer would be a statistical result and not an impression taken from a chart.
 - Time-series analysis in Python of how price changes in one ticker relate to price changes in its similarly named counterparts.
 - A short write-up of the method and the evidence behind the result.
-
-## Outcome
-
-The analysis found that there is indeed a measurable relationship between price changes in similarly named tickers. The client received the statistical evidence behind that conclusion, which is what he needed to decide whether the idea was worth pursuing further.
