@@ -1,0 +1,109 @@
+---
+title: "TRIAGE: Ontology AI Platform That Ranks the Next Best Business Action"
+date: 2026-12-18
+cover: /images/portfolio/triage-cover.jpg
+coverVideo: /videos/covers/triage-voice.mp4
+coverAlt: "TRIAGE cover: the label Ontology, Multi-agent, Voice, the title TRIAGE and the line One map of the business. The next best action, with its source, above a real screen of the app where the 3D map of a demo bank (Counterparty, Transaction, Account, Customer, Case, Team and other object types with their counts) sits next to the Ask about the business panel, which has answered by voice that the clearest money risk is fraud exposure and links each point to its source; below, three chips: Voice answer in 6.5 s, Every number has a source, People approve actions"
+summary: "In most companies finance, payments, compliance and case work each sit in their own system, so nobody can say which action matters most this week. I built TRIAGE to put the whole business on one map, let agents and people work from the same facts, and rank the next best actions by their effect on the KPIs, with every number traceable to its source and every sensitive action waiting for a person."
+description: "Ontology AI decision platform: 3D business map, GraphRAG on Neo4j, multi-agent insights, voice assistant with sources, KPI-ranked actions and approvals on FastAPI and PostgreSQL."
+categories:
+  - ai-agents
+  - databases-data-eng
+  - security-compliance
+stack:
+  frontend:
+    - React 18 and TypeScript
+    - three.js 3D business map
+    - TanStack Query, Zustand
+    - Client generated from OpenAPI
+  backend:
+    - Python 3.12, FastAPI
+    - SQLAlchemy 2
+    - Worker on a PostgreSQL job queue
+    - WebSocket voice process
+  ai:
+    - Claude Sonnet and Haiku behind a model registry
+    - GraphRAG (entities, claims, communities)
+    - Multi-agent insights run
+    - Local speech-to-text, Silero VAD, Kokoro TTS
+    - fastembed bge-small local embeddings
+  data:
+    - PostgreSQL 16 (source of truth)
+    - Neo4j (derived graph and vector index)
+    - Connectors for CSV, PostgreSQL, Databricks, Snowflake
+  infra:
+    - Docker Compose
+    - pytest, Vitest, Playwright
+    - Spec-driven delivery with 29 ADRs
+  security:
+    - Server-side default-deny policy engine
+    - Row and field level access control
+    - Append-only audit log
+    - Governed actions with approval
+outcomes:
+  - "A spoken question gets a short answer with clickable sources in 6.5 s in the recorded demo, with no dashboard to search."
+  - "3 of 3 planted problems found by code alone (fraud ring, AML bottleneck, false-positive freezes), and the decoy never reported."
+  - "78 candidate actions dry-run against 5 KPIs, and the 67 that help are ranked by effect, each one waiting for a person's approval."
+  - "Any number not found in a tool result is removed before it is spoken: 3 insights dropped in the recorded demo."
+  - "1,515 API, 492 web and 33 browser tests passed. Personal and restricted rows never reach the model."
+featured: true
+order: 3
+---
+
+## The ask
+
+A bank's managers want one answer every week, which single action would move the numbers most. The facts sit in separate systems for payments, accounts, AML alerts, KYC reviews and cases, and they only meet when people happen to talk.
+
+## What I needed to find out
+
+- **What does "the same facts" mean?** One shared definition of a customer, an account or a case (an ontology), so people, dashboards and agents all count the same thing.
+- **How is a recommendation trusted?** Every number has to come from a tool result with a source link, and the effect of an action is estimated by a dry run on the real KPIs.
+- **Who acts?** Agents only propose. A person approves sensitive actions, and every decision lands in an audit log.
+- **What may the model see?** Personal, restricted and marked rows never go to Claude, embeddings run locally, and access is checked on the server, not in the prompt.
+
+## Finding the real problem
+
+The first idea was a chatbot over the databases, but a chatbot can sound sure while it mixes up definitions or invents a figure. The real gap was a shared model of the business that people and agents both trust, so I built the ontology, the access rules and the KPI functions first and put the agents on top of them.
+
+## The product in use
+
+<Video src="/videos/triage-demo.mp4" poster="/videos/triage-demo.webp" title="TRIAGE demo" caption="The narrated 4-minute demo on the demo bank: the 3D map from data sources through the ontology to the products, a live voice conversation ('Where are we losing the most money?', 'What should we do first this week?') with answers that link to their sources, Best actions opened by voice and ranked by KPI effect, and approvals that keep people in control. All data is generated demo data." />
+
+## What I built
+
+**One map of the business.** A 3D map shows the data sources, business logic, models and actions at the front, the ontology in the middle and the products people use at the back. Clicking anything opens a working window, and there are more than 20 kinds, from the object explorer to lineage and the AML monitor.
+
+![The ontology on the TRIAGE map: Counterparty 68, Transaction 6.0k, Account 329, Alert 7, Decision 8, Case 120, Opportunity 0, CaseEvent 483, Document 34, Customer 206, Employee 14 and Team 4, joined by links such as paid to, involves, assigned to and member of, with actions like Freeze account, Block transaction and Approve KYC review on the links](/images/portfolio/triage-ontology.jpg)
+
+![The products platforms on the map: Best actions, Object explorer, Approvals and KPI board under Analytics and workflows, Ask the business and Insights agents under Agent building, and AML monitoring, KYC, REST API v1, Knowledge index and Lineage under Products and SDKs, all wired to the same ontology objects](/images/portfolio/triage-products.jpg)
+
+**A governed backend.** FastAPI and PostgreSQL hold the business data, the ontology registry, governed actions with approvals and an append-only audit log. Authorization denies by default on the server, so another workspace returns 404 and no count leaks hidden rows.
+
+**A knowledge graph for the documents.** A worker projects the data into Neo4j, embeds document chunks locally and has Claude extract entities and claims, which are linked to business objects and grouped into communities with reports for local and global search. Every graph query is filtered by the caller's access rules.
+
+**Agents that must show their evidence.** "Ask the business" answers with read-only tools and streams the answer with citations and a "show on map" link. A multi-agent insights run sends graph, KPI and process analysts plus an optimisation agent through the data, and code checks every number before a finding is published.
+
+**Voice with sources.** Speech-to-text, voice detection and text-to-speech run locally, and Claude plans the tool calls and writes a short answer. It can open screens on command ("open Best actions") and the person can interrupt it.
+
+![Voice answer next to the map: the clearest money risk is fraud exposure at about 179 thousand, 79 thousand over its 100 thousand target, and the top action is freezing one account; below, the point Fraud exposure is above its target 78,881.18 with source links to the KPI board and Fraud exposure](/images/portfolio/triage-voice-answer.jpg)
+
+![KPI board opened from a source link: fraud exposure €178,881 against a €100,000 target, customer friction 6, active deposits €2,475,914 and open case backlog 39, each with its weight, target, the function that computes it and the objects it reads](/images/portfolio/triage-kpi-source.jpg)
+
+**Actions ranked by their effect.** Each candidate action is applied in a dry run, the five KPIs are recomputed and the change is rolled back, so the ranking shows its estimated effect before anyone acts. After a person approves and runs an action, the real KPI change is measured against the estimate.
+
+![Best actions window: 67 actions would improve the KPIs out of 78 candidates checked, led by Freeze account A00025 (fraud exposure −€16,732, customer friction +1, active deposits −€788, needs approval), then A00019 and A00328, each with its score](/images/portfolio/triage-best-actions.jpg)
+
+## Risks and trade-offs
+
+- All data is a generated demo bank with about 7,400 records and planted patterns, so the found problems prove the method, not a result at a real client.
+- The 6.5 s answer time is from the recorded demo on one laptop, not a load test.
+- Agents only read public and internal data today, which keeps personal data away from the model but also hides confidential context from it.
+- Every model call already goes through one model registry with budgets and usage records, but the full AI gateway with routing and redaction is still on the roadmap.
+
+## How success is measured
+
+Each feature starts from a written spec and ends with tests and evidence in a traceability matrix, and a 25-question golden evaluation scores the agents against expected answers. In use, the signals are the time from question to answer, how many systems a person opens to reach one decision, and how close each action's measured KPI change comes to its estimate.
+
+## What is next
+
+An MCP server for the platform's tools with per-person permissions, agent-to-agent exchanges kept in the audit trail, the AI gateway, lower voice latency with a second language, and production connectors for Databricks, Snowflake and PostgreSQL.

@@ -24,7 +24,7 @@ async function probe(src: string) {
 export async function MdImage({ src, alt }: { src: string; alt: string }) {
   if (src.startsWith('/images/')) {
     const d = await probe(src);
-    if (d) return <Img src={src} alt={alt} width={d.width} height={d.height} sizes="(min-width: 1024px) 720px, 92vw" className="h-auto w-full" loading="lazy" />;
+    if (d) return <Img src={src} alt={alt} width={d.width} height={d.height} sizes="(min-width: 1024px) 920px, 92vw" className="h-auto w-full" loading="lazy" />;
   }
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={src.startsWith('/') ? withBasePath(src) : src} alt={alt} loading="lazy" decoding="async" />;

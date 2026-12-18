@@ -1,0 +1,70 @@
+---
+title: "TRIAGE: plataforma de IA con ontología que prioriza la mejor acción"
+coverAlt: "Portada de TRIAGE: la etiqueta Ontology, Multi-agent, Voice, el título TRIAGE y la frase One map of the business. The next best action, with its source, sobre una pantalla real de la aplicación donde el mapa 3D de un banco de demostración (Counterparty, Transaction, Account, Customer, Case, Team y otros tipos de objeto con sus cifras) aparece junto al panel Ask about the business, que ha respondido por voz que el mayor riesgo de dinero es la exposición al fraude y enlaza cada punto con su fuente; debajo, tres etiquetas: Voice answer in 6.5 s, Every number has a source, People approve actions"
+summary: "En la mayoría de las empresas, finanzas, pagos, cumplimiento y gestión de casos viven cada uno en su propio sistema, así que nadie sabe qué acción importa más esta semana. Construí TRIAGE para poner todo el negocio en un mismo mapa, hacer que agentes y personas trabajen sobre los mismos datos y ordenar las mejores acciones por su efecto en los KPI, con cada cifra ligada a su fuente y cada acción sensible esperando a una persona."
+description: "Plataforma de decisión con ontología: mapa 3D del negocio, GraphRAG en Neo4j, agentes de análisis, asistente de voz con fuentes y acciones ordenadas por KPI con aprobación."
+outcomes:
+  - "Una pregunta hablada recibe una respuesta breve con fuentes en 6,5 s en la demo grabada, sin buscar en ningún panel."
+  - "3 de 3 problemas plantados encontrados solo con código (red de fraude, cuello de botella AML, bloqueos erróneos) y el señuelo nunca aparece."
+  - "78 acciones candidatas simuladas contra 5 KPI, y las 67 que ayudan se ordenan por efecto, cada una a la espera de una aprobación humana."
+  - "Cualquier cifra que no esté en el resultado de una herramienta se elimina antes de decirla: 3 conclusiones retiradas en la demo grabada."
+  - "1.515 pruebas de API, 492 web y 33 de navegador superadas. Las filas personales y restringidas nunca llegan al modelo."
+---
+
+## El encargo
+
+Los responsables de un banco quieren una respuesta cada semana, qué acción concreta movería más los números. Los datos están repartidos entre sistemas de pagos, cuentas, alertas AML, revisiones KYC y casos, y solo se cruzan cuando alguien habla con alguien.
+
+## Lo que tenía que averiguar
+
+- **¿Qué significa "los mismos datos"?** Una única definición compartida de cliente, cuenta o caso (una ontología), para que personas, paneles y agentes cuenten lo mismo.
+- **¿Cómo se confía en una recomendación?** Cada cifra tiene que venir del resultado de una herramienta con un enlace a su fuente, y el efecto de una acción se estima con una simulación sobre los KPI reales.
+- **¿Quién actúa?** Los agentes solo proponen. Una persona aprueba las acciones sensibles y cada decisión queda en un registro de auditoría.
+- **¿Qué puede ver el modelo?** Las filas personales, restringidas o marcadas nunca van a Claude, los embeddings se calculan en local y el acceso se comprueba en el servidor, no en el prompt.
+
+## Dónde estaba el problema de verdad
+
+La primera idea era un chatbot sobre las bases de datos, pero un chatbot puede sonar seguro mientras mezcla definiciones o se inventa una cifra. Lo que faltaba era un modelo compartido del negocio en el que confíen tanto las personas como los agentes, así que construí primero la ontología, las reglas de acceso y las funciones de KPI, y puse los agentes encima.
+
+## El producto en uso
+
+<Video src="/videos/triage-demo.mp4" poster="/videos/triage-demo.webp" title="Demo de TRIAGE" caption="La demo narrada de 4 minutos sobre el banco de demostración (en inglés): el mapa 3D desde las fuentes de datos, pasando por la ontología, hasta los productos, una conversación de voz en directo ('¿Dónde estamos perdiendo más dinero?', '¿Qué hacemos primero esta semana?') con respuestas que enlazan a sus fuentes, Best actions abierto por voz y ordenado por efecto en los KPI, y aprobaciones que dejan el control a las personas. Todos los datos son de demostración generados." />
+
+## Qué construí
+
+**Un mapa del negocio.** Un mapa 3D muestra delante las fuentes de datos, la lógica de negocio, los modelos y las acciones, en el centro la ontología y detrás los productos que usa la gente. Al pulsar cualquier elemento se abre una ventana de trabajo, y hay más de 20 tipos, del explorador de objetos al linaje y el monitor AML.
+
+![La ontología en el mapa de TRIAGE: Counterparty 68, Transaction 6.0k, Account 329, Alert 7, Decision 8, Case 120, Opportunity 0, CaseEvent 483, Document 34, Customer 206, Employee 14 y Team 4, unidos por relaciones como paid to, involves, assigned to y member of, con acciones como Freeze account, Block transaction y Approve KYC review sobre las relaciones](/images/portfolio/triage-ontology.jpg)
+
+![Las plataformas de productos del mapa: Best actions, Object explorer, Approvals y KPI board en Analytics y workflows, Ask the business e Insights agents en Agent building, y AML monitoring, KYC, REST API v1, Knowledge index y Lineage en Products y SDKs, todos conectados a los mismos objetos de la ontología](/images/portfolio/triage-products.jpg)
+
+**Un backend gobernado.** FastAPI y PostgreSQL guardan los datos del negocio, el registro de la ontología, las acciones gobernadas con aprobación y un registro de auditoría de solo escritura. La autorización deniega por defecto en el servidor, así que otro espacio de trabajo devuelve 404 y ningún recuento deja ver filas ocultas.
+
+**Un grafo de conocimiento para los documentos.** Un proceso de fondo proyecta los datos en Neo4j, calcula en local los embeddings de los fragmentos de documentos y hace que Claude extraiga entidades y afirmaciones, que se enlazan con objetos del negocio y se agrupan en comunidades con informes para búsqueda local y global. Cada consulta al grafo se filtra con las reglas de acceso de quien pregunta.
+
+**Agentes que tienen que mostrar sus pruebas.** "Ask the business" responde con herramientas de solo lectura y emite la respuesta con citas y un enlace para verla en el mapa. Una ejecución de análisis con varios agentes recorre los datos con analistas de grafo, de KPI y de procesos más un agente de optimización, y el código comprueba cada cifra antes de publicar una conclusión.
+
+**Voz con fuentes.** El reconocimiento de voz, la detección de habla y la síntesis funcionan en local, y Claude planifica las llamadas a herramientas y redacta una respuesta breve. Puede abrir pantallas a petición ("abre Best actions") y la persona puede interrumpirle.
+
+![Respuesta de voz junto al mapa: el mayor riesgo de dinero es la exposición al fraude, de unos 179 mil, 79 mil por encima de su objetivo de 100 mil, y la acción principal es bloquear una cuenta; debajo, el punto Fraud exposure is above its target 78,881.18 con enlaces a sus fuentes, el KPI board y Fraud exposure](/images/portfolio/triage-voice-answer.jpg)
+
+![KPI board abierto desde un enlace de fuente: exposición al fraude de 178.881 € frente a un objetivo de 100.000 €, fricción de clientes 6, depósitos activos 2.475.914 € y casos abiertos 39, cada uno con su peso, objetivo, la función que lo calcula y los objetos que lee](/images/portfolio/triage-kpi-source.jpg)
+
+**Acciones ordenadas por su efecto.** Cada acción candidata se aplica en una simulación, se recalculan los cinco KPI y el cambio se deshace, así que la clasificación muestra su efecto estimado antes de que nadie actúe. Cuando una persona aprueba y ejecuta una acción, el cambio real del KPI se mide frente a la estimación.
+
+![Ventana Best actions: 67 acciones mejorarían los KPI de 78 candidatas comprobadas, encabezadas por Freeze account A00025 (exposición al fraude −16.732 €, fricción de clientes +1, depósitos activos −788 €, necesita aprobación), luego A00019 y A00328, cada una con su puntuación](/images/portfolio/triage-best-actions.jpg)
+
+## Riesgos y compromisos
+
+- Todos los datos son un banco de demostración generado, con unos 7.400 registros y patrones plantados, así que los problemas encontrados demuestran el método, no un resultado en un cliente real.
+- Los 6,5 s de respuesta son de la demo grabada en un portátil, no de una prueba de carga.
+- Hoy los agentes solo leen datos públicos e internos, lo que mantiene los datos personales lejos del modelo pero también le oculta el contexto confidencial.
+- Cada llamada al modelo ya pasa por un único registro de modelos con presupuestos y registro de uso, pero la pasarela de IA completa, con enrutado y anonimización, sigue en la hoja de ruta.
+
+## Cómo se mide el éxito
+
+Cada funcionalidad empieza con una especificación escrita y termina con pruebas y evidencias en una matriz de trazabilidad, y una evaluación de referencia de 25 preguntas puntúa a los agentes frente a las respuestas esperadas. En el uso diario, las señales son el tiempo de la pregunta a la respuesta, cuántos sistemas abre una persona para llegar a una decisión y cuánto se acerca el cambio medido del KPI de cada acción a su estimación.
+
+## Qué sigue
+
+Un servidor MCP para las herramientas de la plataforma con permisos por persona, intercambios entre agentes guardados en la auditoría, la pasarela de IA, menos latencia de voz con un segundo idioma y conectores de producción para Databricks, Snowflake y PostgreSQL.
