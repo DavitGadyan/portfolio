@@ -1,7 +1,7 @@
 ---
 title: "TRIAGE: plataforma de IA con ontología que prioriza la mejor acción"
-coverAlt: "Portada de TRIAGE: la etiqueta Ontology, Multi-agent, Voice, el título TRIAGE y la frase One map of the business. The next best action, with its source, sobre una pantalla real de la aplicación donde el mapa 3D de un banco de demostración (Counterparty, Transaction, Account, Customer, Case, Team y otros tipos de objeto con sus cifras) aparece junto al panel Ask about the business, que ha respondido por voz que el mayor riesgo de dinero es la exposición al fraude y enlaza cada punto con su fuente; debajo, tres etiquetas: Voice answer in 6.5 s, Every number has a source, People approve actions"
-summary: "En la mayoría de las empresas, finanzas, pagos, cumplimiento y gestión de casos viven cada uno en su propio sistema, así que nadie sabe qué acción importa más esta semana. Construí TRIAGE para poner todo el negocio en un mismo mapa, hacer que agentes y personas trabajen sobre los mismos datos y ordenar las mejores acciones por su efecto en los KPI, con cada cifra ligada a su fuente y cada acción sensible esperando a una persona."
+coverAlt: "Portada de TRIAGE: una pantalla real de la aplicación que ocupa todo el encuadre, el mapa 3D de un banco de demostración (Transaction, Account, Decision, Case, Customer, Team y otros tipos de objeto con sus cifras) junto al panel Ask about the business, que ha respondido por voz que el mayor riesgo de dinero es la exposición al fraude y enlaza cada punto con su fuente; debajo, una franja oscura con el título TRIAGE, la etiqueta Ontology, Multi-agent, Voice, la frase One map of the business. The next best action y tres etiquetas: Voice answer in 6.5 s, Every number has a source, People approve actions"
+summary: "En la mayoría de las empresas, finanzas, pagos, cumplimiento y gestión de casos viven cada uno en su propio sistema, así que nadie sabe qué acción importa más esta semana. Construí TRIAGE para poner todo el negocio en un mismo mapa, hacer que agentes y personas trabajen sobre los mismos datos y ordenar las mejores acciones por su efecto en los KPI, con cada cifra ligada a su fuente y cada acción sensible esperando a una persona. Este caso de uso es bancario: para otro negocio, las fuentes de datos, los objetos, la lógica, la analítica, los agentes y todo el flujo de IA se construyen en torno a sus propias operaciones."
 description: "Plataforma de decisión con ontología: mapa 3D del negocio, GraphRAG en Neo4j, agentes de análisis, asistente de voz con fuentes y acciones ordenadas por KPI con aprobación."
 outcomes:
   - "Una pregunta hablada recibe una respuesta breve con fuentes en 6,5 s en la demo grabada, sin buscar en ningún panel."
@@ -14,6 +14,8 @@ outcomes:
 ## El encargo
 
 Los responsables de un banco quieren una respuesta cada semana, qué acción concreta movería más los números. Los datos están repartidos entre sistemas de pagos, cuentas, alertas AML, revisiones KYC y casos, y solo se cruzan cuando alguien habla con alguien.
+
+Este caso de uso es bancario, así que todo lo que se ve aquí está construido en torno a un banco. La plataforma no está atada a un sector: las fuentes de datos exactas, los objetos de la ontología y su lógica, la analítica y los KPI, los agentes y todo el flujo de componentes de IA dependen del negocio y se diseñan con cada cliente para sus propias operaciones.
 
 ## Lo que tenía que averiguar
 
