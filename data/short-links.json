@@ -5,6 +5,7 @@
     "/GenAI/": "/materials/videos/genai/",
     "/AlgoTrading/": "/materials/videos/algo-trading/",
     "/AIMarketing/": "/materials/videos/ai-marketing/",
-    "/FullStackSaaS/": "/materials/videos/full-stack-saas/"
+    "/FullStackSaaS/": "/materials/videos/full-stack-saas/",
+    "/ipayout-demo/": "/materials/ipayout-demo/"
   }
 }
