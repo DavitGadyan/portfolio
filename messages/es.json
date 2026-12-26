@@ -124,6 +124,8 @@
       "title": "Diseño de arquitectura",
       "hint": "Pasa el cursor o toca un componente para iluminar su recorrido y ver qué hace.",
       "auto": "Generado a partir del stack del proyecto.",
+      "boardHint": "Haz clic en cualquier icono para ver el servicio exacto y por qué está ahí. Los iconos con + se abren y muestran sus partes.",
+      "boardFrame": "Tablero de arquitectura interactivo",
       "expand": "Ampliar",
       "close": "Cerrar la vista ampliada",
       "zoomIn": "Acercar",

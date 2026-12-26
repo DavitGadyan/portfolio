@@ -6,7 +6,7 @@ const out = join(process.cwd(), 'out');
 const html = [];
 (function walk(d) { for (const f of readdirSync(d)) { const p = join(d, f); if (f === "_not-found" || f === "_next") continue; if (statSync(p).isDirectory()) walk(p); else if (f.endsWith('.html')) html.push(p); } })(out);
 
-let errors = 0, redirectPages = 0;
+let errors = 0, redirectPages = 0, boardPages = 0;
 const err = (f, m) => { errors++; console.error(`[verify] ${relative(out, f)}: ${m}`); };
 const sentinels = [' the ', ' and ', ' with ', ' your ', ' projects '];
 
@@ -14,6 +14,15 @@ for (const f of html) {
   const s = readFileSync(f, 'utf8');
   const rel = relative(out, f);
   const isEs = rel === 'es/index.html' || rel.startsWith('es/');
+  if (rel.startsWith('boards/')) { // architecture-design board shown in a project page's iframe (npm run boards), not a site page
+    boardPages++;
+    const want = rel.split('/')[2];
+    const lang = (s.match(/<html[^>]*\blang="([^"]+)"/) ?? [])[1];
+    if (lang !== want) err(f, `board lang should be ${want}, got ${lang}`);
+    if (!/<meta name="robots" content="noindex/i.test(s)) err(f, 'board should be noindex (it is only shown embedded)');
+    if (/fonts\.googleapis\.com/.test(s)) err(f, 'board loads Google Fonts (build it with webfonts: false)');
+    continue;
+  }
   if (/<meta http-equiv="refresh" content="0; url=/.test(s)) { // legacy redirect page (scripts/postbuild.mjs): only needs its canonical
     redirectPages++;
     if (!/<link rel="canonical" href="https?:\/\//.test(s)) err(f, 'redirect page without absolute canonical');
@@ -46,4 +55,4 @@ if (existsSync(sm)) {
   if (alts < urls) err(sm, `sitemap: ${urls} urls but only ${alts} alternates`);
 }
 if (errors) { console.error(`[verify] ${errors} problem(s)`); process.exit(1); }
-console.log(`[verify] ${html.length - redirectPages} html files ok (+ ${redirectPages} legacy redirect pages)`);
+console.log(`[verify] ${html.length - redirectPages - boardPages} html files ok (+ ${redirectPages} legacy redirect pages, ${boardPages} architecture boards)`);

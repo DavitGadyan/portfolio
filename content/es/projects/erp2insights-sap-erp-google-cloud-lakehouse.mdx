@@ -1,0 +1,78 @@
+---
+title: "erp2insights: de SAP ERP a un lakehouse en Google Cloud y consola KPI"
+coverAlt: "Portada de erp2insights sobre una cuadrícula oscura: la etiqueta Data engineering, Google Cloud, Manufacturing, el título SAP ERP to Google Cloud Lakehouse, la frase BigQuery Bronze, Silver and Gold, master data and a KPI Insights Console, tres distintivos (163 data tests, 78 models, €1.95M at stake) y una pantalla de la Insights Console con la tasa de pedidos perfectos en el 86,5 % frente a un objetivo del 90 %, la cascada de dónde se pierden los pedidos perfectos y seis tarjetas de factores"
+summary: "Un fabricante tiene pedidos, producción y finanzas en SAP, los clientes en Salesforce y una filial en Estados Unidos con NetSuite, así que cada informe da una cifra distinta de entregas a tiempo y nadie sabe cuánto cuestan los retrasos. Construí erp2insights para llevar todo a un único lakehouse gobernado en BigQuery, en Google Cloud, y mostrar en una sola página una tasa de pedidos perfectos, sus causas y su coste en euros. Todas las cifras que se ven son datos de demostración generados."
+description: "SAP, Salesforce y NetSuite hacia un lakehouse Bronze, Silver y Gold en BigQuery con Dataflow, Dataform, datos maestros de clientes, 163 tests de datos y una consola de KPI."
+outcomes:
+  - "Tres sistemas con claves propias → una tasa de pedidos perfectos por planta; el 96 % de los perdidos se debe a retrasos (datos de demo)."
+  - "Brechas de KPI sin precio → 1,95 M€ al año en juego, y el simulador valora en 146.000 € al año recuperar 5 puntos de retrasos (datos de demo)."
+  - "Desvíos de proveedores detectados por código: la tasa de retraso de uno pasó del 3,7 % al 66,7 %, con 241.000 € expuestos (datos de demo)."
+  - "Cuadrar cifras a mano → 163 tests de datos en cada ejecución, ingresos a menos del 0,1 % del libro mayor y 0 fallos."
+  - "129 registros de clientes de SAP, Salesforce y NetSuite → 72 clientes maestros con todo su historial de cambios."
+---
+
+## El encargo
+
+Los jefes de planta, los planificadores y los directores financieros de la industria repiten la misma pregunta: ¿entregamos a tiempo y completo, y cuánto nos cuesta cuando no lo hacemos? La respuesta está repartida entre sistemas, porque pedidos, producción, stock y finanzas viven en SAP, los clientes y las reclamaciones en Salesforce, y una planta más pequeña suele usar NetSuite o Dynamics 365.
+
+erp2insights es una plataforma reutilizable para esa situación, y un fabricante nuevo se incorpora con configuración y contratos de datos, no con código nuevo. La empresa de esta página, con plantas en Stuttgart, Chemnitz, Valencia y Charlotte, son datos de demostración generados con los mismos formatos que escriben los extractores reales de SAP, Salesforce y NetSuite.
+
+## Lo que tenía que averiguar
+
+- **¿Con qué cifra debe dirigir la empresa?** Con la tasa de pedidos perfectos, la parte de las líneas de pedido vencidas que llega a tiempo, completa y sin reclamación de calidad, porque ventas, plantas y finanzas la notan por igual.
+- **¿Adónde va un pedido perdido?** Cada línea imperfecta se clasifica como tarde, incompleta, tarde e incompleta o con reclamación, para empezar a corregir donde está la mayor pérdida y no donde más ruido hace.
+- **¿Cuánto vale la brecha?** Cada brecha recibe un coste anual en euros con su base escrita al lado, como un 6 % de coste de fallo sobre el valor de los pedidos imperfectos, y los supuestos viven en un único fichero de ajustes.
+- **¿Se puede confiar en la extracción?** Solo con las interfaces que cada fabricante de software admite, cargas incrementales que se pueden repetir sin riesgo y tests que comparan cada capa con los ficheros de origen y con el libro mayor.
+- **¿El mismo cliente es de verdad el mismo cliente?** SAP, Salesforce y NetSuite tienen cada uno sus propias claves de cliente, así que los registros se cruzan por NIF intracomunitario, referencias cruzadas y una comparación aproximada de nombre y código postal, con todo el historial.
+
+## Dónde estaba el problema de verdad
+
+Lo primero que se pide en un proyecto así suele ser otro panel, pero los paneles ya no coinciden porque cada uno cuenta pedidos, clientes y monedas a su manera. El problema real era un único conjunto de definiciones gobernadas debajo de cada informe, así que construí primero el lakehouse, los datos maestros y los tests, y después puse encima una sola página que muestra una cifra, dónde se pierde y cuánto cuesta.
+
+![Métrica norte de la Insights Console: tasa de pedidos perfectos del 86,5 % frente a un objetivo del 90 %, 0,4 puntos menos, 2.069 de 2.392 líneas vencidas perfectas, una tendencia de 24 meses alrededor del objetivo y los factores 86,8 % a tiempo, 99,7 % completo y 99,8 % sin reclamación; a la derecha, la cascada de dónde se pierde la perfección, donde los retrasos restan 13 puntos, así que el 96 % de la perfección perdida son retrasos (311 líneas)](/images/portfolio/erp2insights-north-star.jpg)
+
+En los datos de demostración la respuesta se ve de un vistazo, porque el 86,5 % de las líneas vencidas son perfectas frente a un objetivo del 90 % y el 96 % de la pérdida son retrasos, no envíos incompletos ni reclamaciones.
+
+## El producto en uso
+
+<Video src="/videos/erp2insights-demo.mp4" poster="/videos/erp2insights-demo.webp" title="Recorrido por erp2insights" caption="El recorrido de 82 segundos con subtítulos en inglés: la arquitectura en Google Cloud, la extracción desde SAP, Salesforce y NetSuite, Dataflow cargando BigQuery, 78 modelos y 163 tests de datos superados, la Insights Console con su tasa de pedidos perfectos, la cascada de pérdidas, el valor en juego y una señal automática de un proveedor, y el despliegue con un solo comando. Todos los datos son de demostración." />
+
+## Qué construí
+
+**Extracción con clientes oficiales.** Los datos de SAP llegan con las bibliotecas cliente de la propia SAP, las API OData publicadas con pyodata, las tablas de configuración por RFC con pyrfc, las vistas CDS con hdbcli donde la licencia lo permite, y SLT con el BigQuery Connector for SAP para las tablas más grandes. Salesforce usa Bulk API 2.0, NetSuite usa SuiteQL y Dynamics 365 usa OData, y cada ejecución lee solo los cambios desde la última marca de agua, con reintentos para los errores temporales.
+
+**Un lakehouse que se puede volver a ejecutar sin riesgo.** Cada lote llega a Cloud Storage en un mismo sobre común y su manifiesto se escribe al final, así que un lote a medio escribir nunca se carga. Dataflow (Apache Beam) comprueba cada registro con su contrato de datos, envía las filas erróneas a una tabla de mensajes fallidos con el motivo y añade el resto a Bronze en BigQuery, y repetir una carga nunca crea duplicados porque Silver guarda solo la última versión de cada registro.
+
+**Silver, datos maestros y Gold en Dataform.** Las tablas de staging se generan a partir de los contratos, y después el SQL une SAP y NetSuite en una misma forma, convierte los dólares a euros del grupo y fusiona los clientes de todos los sistemas con reglas de supervivencia e historial SCD de tipo 2. Gold contiene el esquema en estrella y las tablas de KPI de OTIF, OEE, desechos, retrasos de proveedores, rotación de inventario, DSO y Customer 360, y 163 tests de datos tienen que pasar antes de actualizar Gold.
+
+**La Insights Console.** Una sola página responde a «¿entregamos, y cuánto nos cuesta?» con la métrica norte, seis factores, el valor en juego, las señales y cada planta frente a sus objetivos. Lee las mismas tablas Gold en BigQuery o en la versión local con DuckDB, y sus objetivos y supuestos de coste están en un fichero YAML que el cliente puede cambiar sin tocar el código.
+
+![Valor en juego de 1,95 millones de euros al año, repartido entre pedidos imperfectos 427.000 €, desechos 1,20 millones, exceso de stock 230.000 € y cobros vencidos 85.000 €, junto al panel What if con los controles movidos: recuperar 5 puntos de retrasos vale 146.000 € de coste de fallo al año, reducir los desechos un 20 % vale 241.000 € al año, cobrar 10 días antes libera 1,36 millones de caja una sola vez, y la tasa de pedidos perfectos sube al 91,5 % con 386.000 € al año](/images/portfolio/erp2insights-value-at-stake.jpg)
+
+![Señales detectadas automáticamente, cada una con sus peores tres meses y el valor expuesto: la tasa de retraso del proveedor Giesserei Nord GmbH pasa del 3,7 % al 66,7 % de junio a agosto de 2026, todavía abierta, 241.000 €; el OTIF de Charlotte Assembly pasa del 89,9 % al 78,1 %, todavía abierta, 121.000 €; Planta Valencia del 87,4 % al 74,4 %, 679.000 €; Werk Stuttgart del 89,2 % al 80,6 %, 571.000 €; el proveedor Stahlhandel Ruhr del 4,1 % al 15,4 %; el OTIF de Werk Chemnitz del 91,5 % al 69,2 %; y los desechos en Stuttgart y Valencia](/images/portfolio/erp2insights-signals.jpg)
+
+![Tabla de plantas, cada una frente a los objetivos: Werk Stuttgart con 87,3 % de pedidos perfectos, OTIF 87,7 %, OEE 58,6 %, desecho 3,7 % y proveedores a tiempo 83,5 %; Werk Chemnitz 91,4 %; Planta Valencia 82,5 %, por debajo del objetivo; Charlotte Assembly 88,4 %; y debajo las salvaguardas: margen bruto 33,6 %, DSO de 59 días frente a un objetivo de 45, rotación de inventario de 8,5 e ingresos de 48,7 millones de euros en 12 meses](/images/portfolio/erp2insights-plants.jpg)
+
+**Preparado para aprendizaje automático y preguntas en lenguaje natural.** La misma capa Gold alimenta modelos de BigQuery ML para demanda, pedidos de compra con retraso, segmentos de clientes y anomalías de desecho, una LSTM de PyTorch para los desechos en Vertex AI y un agente de Gemini que convierte una pregunta en SQL de solo lectura. Su guardia solo admite tablas Gold, comprueba el coste con una ejecución en seco y lanza la consulta con los permisos del propio usuario, así que la seguridad por filas se sigue aplicando.
+
+**Operación y gobierno como código.** Terraform crea los buckets, los datasets, los temas de Pub/Sub, las cuentas de servicio, el catálogo de Dataplex, las etiquetas de política para datos personales y la seguridad por filas, y Cloud Composer ejecuta la cadena diaria desde la extracción hasta la conciliación. Un solo comando despliega todo en un proyecto de Google Cloud, y una ejecución en seco muestra antes cada paso.
+
+## Riesgos y compromisos
+
+- Todas las cifras de esta página salen de datos de demostración generados con problemas plantados, como el proveedor que se retrasa, así que demuestran el método y no un resultado en un fabricante real.
+- Toda la canalización funciona de principio a fin en un portátil con DuckDB en lugar de BigQuery, y la parte de Google Cloud es Terraform con ejecución en seco, así que el coste en la nube y los tiempos de carga aún hay que medirlos con volúmenes reales.
+- No se usa ODP por RFC porque la nota de SAP 3255746 no permite que terceros usen esos módulos, así que las tablas más grandes de SAP necesitan SLT y su licencia.
+- Los valores en euros dependen de supuestos de coste como el 6 % de coste de fallo, así que cada cliente fija los suyos en un fichero y cada cifra muestra su base.
+- Los modelos de BigQuery ML, la LSTM de Vertex AI y el agente de Gemini necesitan un proyecto de Google Cloud y no formaron parte de la ejecución en el portátil.
+
+## Cómo se pone en marcha
+
+El primer paso no necesita ninguna cuenta en la nube, porque un solo comando genera 18 meses de datos de SAP, Salesforce y NetSuite, construye todas las capas y pasa todos los tests de datos en un portátil en unos 75 segundos. Después `make deploy-dry-run` muestra cada paso en Google Cloud, `make deploy` crea la instalación, y conectar un sistema real consiste en poner su conexión en un fichero de configuración y su contraseña en Secret Manager, sin cambiar código.
+
+## Cómo se mide el éxito
+
+En la construcción, el éxito son cero tests de datos fallidos, recuentos de registros y totales de importe que coinciden con los manifiestos de origen, e ingresos en Gold a menos del 0,1 % del libro mayor en cada sociedad y cada mes. En el uso, las señales son la tasa de pedidos perfectos frente a su objetivo del 90 %, un valor en juego que baja mes a mes y cuántas señales se cierran en lugar de seguir abiertas.
+
+## Qué sigue
+
+Conectar los primeros sistemas reales de SAP y Salesforce con los mismos contratos, medir el coste de BigQuery y los tiempos de carga con volúmenes reales, y activar el agente de preguntas a SQL con Gemini y las previsiones de demanda para los planificadores.

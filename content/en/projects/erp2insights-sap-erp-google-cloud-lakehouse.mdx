@@ -1,0 +1,113 @@
+---
+title: "erp2insights: SAP ERP to Google Cloud Lakehouse and KPI Console"
+date: 2026-12-26
+cover: /images/portfolio/erp2insights-cover.jpg
+coverAlt: "erp2insights cover on a dark grid: the label Data engineering, Google Cloud, Manufacturing, the title SAP ERP to Google Cloud Lakehouse, the line BigQuery Bronze, Silver and Gold, master data and a KPI Insights Console, three badges (163 data tests, 78 models, €1.95M at stake) and a screen of the Insights Console with the perfect order rate at 86.5% against a 90% target, the waterfall of where perfect orders are lost and six driver cards"
+summary: "A manufacturer keeps orders, production and money in SAP, customers in Salesforce and a US subsidiary in NetSuite, so every report shows a different on-time number and nobody can say what late orders cost. I built erp2insights to bring all of it into one governed BigQuery lakehouse on Google Cloud and to put one perfect order rate, its causes and its cost in euros on a single page. Every figure shown comes from generated demo data."
+description: "SAP, Salesforce and NetSuite into a BigQuery Bronze, Silver and Gold lakehouse with Dataflow, Dataform, customer master data, 163 data tests and a KPI Insights Console."
+categories:
+  - databases-data-eng
+  - cloud-devops-llmops
+  - ai-erp-saas
+stack:
+  frontend:
+    - Insights Console (one static page)
+    - Looker and LookML
+  backend:
+    - Python 3.12 connectors and CLI
+    - Cloud Run Jobs extractors
+    - Google Cloud Dataflow (Apache Beam)
+    - Cloud Composer (Airflow)
+  ai:
+    - BigQuery ML forecasts and risk scores
+    - PyTorch LSTM on Vertex AI
+    - Gemini question-to-SQL with a SQL guard
+  data:
+    - BigQuery Bronze, Silver and Gold
+    - Dataform SQLX with 163 data tests
+    - Google Cloud Storage landing, Pub/Sub events
+    - SAP S/4HANA, Salesforce, NetSuite, Dynamics 365
+    - DuckDB for the laptop run
+  infra:
+    - Terraform
+    - Cloud Build and GitHub Actions CI
+    - pytest, 109 tests
+  security:
+    - Dataplex catalog and lineage
+    - PII policy tags, row-level security
+    - Secret Manager, one service account per component
+outcomes:
+  - "Three systems with their own keys → one perfect order rate per plant, 96% of lost perfect orders traced to late delivery (demo data)."
+  - "Unpriced KPI gaps → €1.95M a year at stake, and the what-if prices a 5-point recovery of late lines at €146k a year (demo data)."
+  - "Supplier drift found by code, not by a report: one supplier's late rate went from 3.7% to 66.7%, with €241k exposed (demo data)."
+  - "Numbers reconciled by hand → 163 data tests on every run, revenue within 0.1% of the general ledger, 0 failures."
+  - "129 customer records from SAP, Salesforce and NetSuite → 72 master customers with their full change history."
+featured: true
+order: 25
+---
+
+## The ask
+
+Plant managers, planners and CFOs in manufacturing keep asking the same question: are we delivering on time and in full, and what does it cost us when we do not. The answer is spread across systems, because orders, production, stock and finance live in SAP, customers and complaints in Salesforce, and a smaller site often runs NetSuite or Dynamics 365.
+
+erp2insights is a reusable platform for that situation, and a new manufacturer is onboarded through configuration and data contracts rather than new code. The company on this page, with plants in Stuttgart, Chemnitz, Valencia and Charlotte, is generated demo data in the exact formats the real SAP, Salesforce and NetSuite extractors write.
+
+## What I needed to find out
+
+- **Which number should management steer by?** The perfect order rate, the share of due order lines delivered on time, in full and without a quality complaint, because sales, the plants and finance all feel it.
+- **Where does a lost order go?** Every imperfect line is split into late, short, late and short, or complaint, so the fix starts where most of the loss is and not where it is loudest.
+- **What is the gap worth?** Each gap gets a yearly cost in euros with its basis written next to it, such as a 6% failure cost on imperfect order value, and the assumptions live in one settings file.
+- **Can the extraction be trusted?** Only with each vendor's supported interfaces, incremental loads that are safe to rerun, and tests that compare every layer with the source files and the general ledger.
+- **Is the same customer really the same customer?** SAP, Salesforce and NetSuite each have their own customer keys, so records are matched by VAT number, cross-references and a fuzzy name and postcode check, with full history.
+
+## Finding the real problem
+
+The first request in a project like this is usually another dashboard, but the dashboards already disagree because each one counts orders, customers and currencies its own way. The real problem was one governed set of definitions under every report, so I built the lakehouse, the master data and the tests first and then put a single page on top that shows one number, where it is lost and what that costs.
+
+![Insights Console north star: perfect order rate 86.5% against a 90% target, down 0.4 points, 2,069 of 2,392 due lines perfect, a 24-month trend around the target line and the factors 86.8% on time, 99.7% in full and 99.8% complaint-free; on the right the waterfall of where perfection is lost, where late delivery costs 13 points, so 96% of lost perfection is late (311 lines)](/images/portfolio/erp2insights-north-star.jpg)
+
+In the demo data the answer is plain at a glance, because 86.5% of due order lines are perfect against a 90% target and 96% of the loss is late delivery, not short shipments or complaints.
+
+## The product in use
+
+<Video src="/videos/erp2insights-demo.mp4" poster="/videos/erp2insights-demo.webp" title="erp2insights walkthrough" caption="The 82-second walkthrough with subtitles: the architecture on Google Cloud, extraction from SAP, Salesforce and NetSuite, Dataflow loading BigQuery, 78 models and 163 passing data tests, the Insights Console with its perfect order rate, loss waterfall, value at stake and an automatic supplier signal, and the one-command deployment. All data is generated demo data." />
+
+## What I built
+
+**Extraction with official clients.** SAP data comes through SAP's own client libraries, released OData APIs with pyodata, configuration tables over RFC with pyrfc, CDS views with hdbcli where licensed, and SLT with the BigQuery Connector for SAP for the largest tables. Salesforce uses Bulk API 2.0, NetSuite uses SuiteQL and Dynamics 365 uses OData, and each run reads only the changes since the last watermark, with retries for temporary errors.
+
+**A lakehouse that is safe to rerun.** Every batch lands in Cloud Storage in one common envelope and its manifest is written last, so a half-written batch is never loaded. Dataflow (Apache Beam) checks each record against its data contract, sends bad rows to a dead-letter table with the reason and appends the rest to BigQuery Bronze, and a rerun never creates duplicates because Silver keeps only the latest version of each record.
+
+**Silver, master data and Gold in Dataform.** Staging tables are generated from the contracts, then SQL joins SAP and NetSuite into one shape, converts US dollars to group euros and merges customers across systems with survivorship rules and SCD Type 2 history. Gold holds the star schema and the KPI tables for OTIF, OEE, scrap, supplier delays, inventory turns, DSO and Customer 360, and 163 data tests must pass before Gold is refreshed.
+
+**The Insights Console.** One page answers "are we delivering, and what does it cost us?" with the north star, six drivers, the value at stake, signals and every plant against its targets. It reads the same Gold tables in BigQuery or in the local DuckDB build, and its targets and cost assumptions sit in one YAML file that a client can change without touching code.
+
+![Value at stake of €1.95M a year, split into imperfect orders €427k, scrap €1.20M, excess stock €230k and overdue cash €85k, next to the What if panel with the sliders moved: recovering 5 points of late lines is worth €146k of failure cost a year, cutting scrap by 20% is worth €241k a year, collecting 10 days faster frees €1.36M of cash once, and the perfect order rate rises to 91.5% with €386k a year](/images/portfolio/erp2insights-value-at-stake.jpg)
+
+![Signals found automatically, each with its worst three months and the value exposed: supplier Giesserei Nord GmbH late rate from 3.7% to 66.7% in June to August 2026, still open, €241k; Charlotte Assembly OTIF from 89.9% to 78.1%, still open, €121k; Planta Valencia OTIF from 87.4% to 74.4%, €679k; Werk Stuttgart OTIF from 89.2% to 80.6%, €571k; supplier Stahlhandel Ruhr from 4.1% to 15.4%; Werk Chemnitz OTIF from 91.5% to 69.2%; and scrap at Stuttgart and Valencia](/images/portfolio/erp2insights-signals.jpg)
+
+![Plants table with each plant against the targets: Werk Stuttgart 87.3% perfect orders, OTIF 87.7%, OEE 58.6%, scrap 3.7%, supplier on time 83.5%; Werk Chemnitz 91.4%; Planta Valencia 82.5%, below target; Charlotte Assembly 88.4%; and the guardrails below it: gross margin 33.6%, DSO 59 days against a 45-day target, inventory turns 8.5 and revenue of €48.7M over 12 months](/images/portfolio/erp2insights-plants.jpg)
+
+**Ready for machine learning and plain-language questions.** The same Gold layer feeds BigQuery ML models for demand, late purchase orders, customer segments and scrap anomalies, a PyTorch LSTM for scrap on Vertex AI, and a Gemini agent that turns a question into read-only SQL. Its guard allows only Gold tables, checks the cost with a dry run and runs the query with the user's own rights, so row-level security still applies.
+
+**Operations and governance as code.** Terraform creates the buckets, datasets, Pub/Sub topics, service accounts, Dataplex catalog, PII policy tags and row-level security, and Cloud Composer runs the daily chain from extraction to reconciliation. One command deploys the setup to a Google Cloud project, and a dry run prints every step first.
+
+## Risks and trade-offs
+
+- Every figure on this page comes from generated demo data with planted problems, such as the late supplier, so it proves the method and not a result at a real manufacturer.
+- The whole pipeline runs end to end on a laptop with DuckDB standing in for BigQuery, and the Google Cloud side is Terraform with a dry run, so cloud cost and load times still have to be measured on real volumes.
+- ODP over RFC is not used because SAP Note 3255746 does not allow third-party use of those modules, so the largest SAP tables need SLT and its licence.
+- The euro values depend on cost assumptions such as the 6% failure cost, so each client sets its own in one file and every figure shows its basis.
+- The BigQuery ML models, the Vertex AI LSTM and the Gemini agent need a Google Cloud project and were not part of the laptop run.
+
+## How it goes live
+
+The first step needs no cloud account, because one command generates 18 months of SAP, Salesforce and NetSuite data, builds every layer and runs all the data tests on a laptop in about 75 seconds. Then `make deploy-dry-run` shows every Google Cloud step, `make deploy` creates the setup, and connecting a real system means putting its connection in a config file and its password in Secret Manager, with no code change.
+
+## How success is measured
+
+In the build, success is zero failed data tests, record counts and amount totals that match the source manifests, and Gold revenue within 0.1% of the general ledger for every company code and month. In use, the signals are the perfect order rate against its 90% target, the value at stake falling month by month, and how many signals are closed rather than still open.
+
+## What is next
+
+Connecting the first live SAP and Salesforce systems through the same contracts, measuring BigQuery cost and load times on real volumes, and switching on the Gemini question-to-SQL agent and the demand forecasts for planners.
