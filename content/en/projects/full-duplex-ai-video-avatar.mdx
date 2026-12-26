@@ -1,0 +1,110 @@
+---
+title: "Full-Duplex AI Video Avatar That Listens While It Speaks"
+date: 2026-12-26
+cover: /images/portfolio/ai-avatar-cover.jpg
+coverAlt: "AI Avatar cover on a light background: the title AI Avatar with the label Full-duplex, voice plus face, one GPU, the line Listens while it speaks (one model hears the caller and moves the voice and the face in every 80 ms step, while Claude supplies the words), four measurable points (mouth matches the real face, correlation 0.70 to 0.95; 7B speech model in 8.6 GB of VRAM with step p95 43 ms of the 80 ms budget; eyes on the camera in 98.75% of rendered frames; interruption decided within 400 ms and cut at a word boundary), a window with the real mock call, a drawn diagnostic face labelled AI-GENERATED next to its live event log with an interruption decided in 340 ms, and a card: one model state for voice and face, hear, speak, move, Claude decides what and the model decides when"
+summary: "Most video avatars are a voice bot with a face on top: they wait for silence, answer late, freeze while you talk and let the lips drift from the voice. I built an AI avatar of one consenting person in which a single speech model hears and speaks in every 80 ms step, a motion head I designed turns that same model state into the face, and Claude supplies the words. The 7B model fits a 16 GB laptop GPU in 4 bits, and the face renderer now follows the real mouth at a correlation of 0.95."
+description: "Full-duplex AI video avatar: PersonaPlex-7B speech model in 4 bits, own 61M motion head, LivePortrait face, Claude for the words, WebRTC, an eval suite and consent-first safety."
+categories:
+  - ai-agents
+  - computer-vision
+  - data-science-ml
+stack:
+  frontend:
+    - WebRTC browser client
+    - Camera consent box
+    - Burnt-in AI label
+  backend:
+    - Python 3.12, aiohttp, aiortc
+    - One session clock for audio and video
+    - Pure state machines for turns and content
+  ai:
+    - NVIDIA PersonaPlex-7B full-duplex speech model
+    - Own 61M motion head in PyTorch
+    - LivePortrait face renderer
+    - Claude for the words (Anthropic API)
+    - Nemotron Speech Streaming recogniser
+    - bitsandbytes NF4 4-bit quantisation
+  data:
+    - JSON Lines event log per call
+    - Teacher-forced hidden-state training shards
+    - MediaPipe Face Landmarker features
+  infra:
+    - RTX 4090 Laptop GPU (16 GB), CUDA graphs
+    - uv, pytest, ruff
+    - Playwright probe in Chrome
+  security:
+    - Consent ledger and identity lock
+    - Outgoing-speech and caller moderation rules
+    - Provenance manifest on saved video
+outcomes:
+  - "Mouth movement follows the real face: correlation with the owner's recording 0.70 → 0.95 after the motion-centring fix."
+  - "The 7B speech model fits a 16 GB laptop GPU: 16.7 GB of weights → 8.56 GB peak VRAM, step p95 43 ms of the 80 ms budget."
+  - "Eyes on the camera in 98.75% of rendered frames, against 54% in the source recording, with 4 of 4 blinks matched."
+  - "A real interruption is decided within 400 ms (limit 500 ms) and cut at a word boundary: 340 ms in the recorded mock call."
+featured: true
+order: 37
+---
+
+## The ask
+
+Build an AI avatar of one consenting person, the owner of the project, that can hold a face-to-face video call in the browser with the owner's own face and voice. It has to feel like talking to a person and not to a walkie-talkie, it must say that it is an AI, and nobody else's face or voice may ever be loaded into it.
+
+## What I needed to find out
+
+- **Who decides when to speak?** A speech model that hears and speaks in the same 80 ms step, so replies, backchannels and pauses come from the model and not from silence timers.
+- **Who decides what to say?** Claude writes the words, and a text injector lets the speech model choose only the moment of each word, never the word itself.
+- **How do voice and face stay together?** Both come from the same model state in the same step, so there is no lip-sync delay line that can drift.
+- **Does it fit one GPU?** The 7B speech model needs 16.7 GB in bf16, more than the 16 GB laptop has, so it had to run in 4 bits inside the 80 ms budget.
+- **How do I prove it feels natural?** An eval suite that measures reply timing, reactions while listening and gaze, next to the figures Nuance Labs published for people and for its Emma avatar.
+
+## Finding the real problem
+
+The usual stack chains speech recognition, a language model, text-to-speech and a face model, and each part waits for the one before it. That is why such avatars answer late, cannot nod while you talk and fall out of sync. A better language model does not fix any of that, so I made timing the job of one full-duplex speech model and kept Claude for the content, with the old cascade kept only as a baseline to measure against.
+
+## The product in use
+
+These screenshots come from the mock mode on the development Mac: a drawn diagnostic face, mock speech and a canned language model, but the real turn controller, transport, pacing and event log. Renders of the owner's real face are measured below but not shown, because the project publishes no identity media before the consent record exists.
+
+![The mock call while listening on the baseline path: a drawn face labelled AI AVATAR (MOCK) and AI-GENERATED under the page label AI AVATAR: not a real person, and the live event log below with a nod and an audible backchannel "right" while the user speaks, a speculative reply request on an end-of-turn hint, a brow raise before speaking and a glance away while thinking](/images/portfolio/ai-avatar-listening.jpg)
+
+![The same call when the user talks over the avatar: the state goes from speak to overlap and then to listen with the reason interruption, the interrupt record says decided_ms 340, the reply request is cancelled and the avatar stops speaking, then blinks and a brow raise follow](/images/portfolio/ai-avatar-interruption.jpg)
+
+![The avatar speaking with its mouth open while the reply is synthesised clause by clause: the last clause arrives, the reply ends, text-to-speech requests and first audio for each clause follow, and the avatar's speech starts](/images/portfolio/ai-avatar-speaking.jpg)
+
+![The duplex path on stand-in models, where the mock renderer only shades the frame by the jaw value: the log shows the user's words arriving, a speculative request to the language model, a glance away while it thinks and a glance back when the first reply word arrives, then the committed user turn and the avatar's speech starting](/images/portfolio/ai-avatar-duplex-path.jpg)
+
+## What I built
+
+**One step for voice and face.** Every 80 ms the duplex session sends the user's audio to NVIDIA PersonaPlex-7B, a full-duplex speech model that hears and speaks at the same time. It returns 80 ms of voice, one text token and its hidden state, and my motion head turns that state into two frames of face motion, so the lips and the voice come from the same moment.
+
+**Claude decides what, the model decides when.** A side recogniser transcribes the user and the thinker asks Claude ahead of time after a 160 ms pause, asking again if the words change. The text injector then offers the speech model only the next word of Claude's reply or a short listener response, so the model picks the timing of every word, backchannel and hesitation while the words stay Claude's.
+
+**A motion head that reacts while listening.** It is a causal transformer of about 61M parameters that reads the speech model's state, the user's face motion from the camera and its own last motion. It writes 73 values per frame for LivePortrait, which moves one identity frame of the owner, and a gaze rule keeps the eyes on the camera at least 80% of the time.
+
+**Fitting a 7B model on a laptop.** The main transformer runs in 4-bit NF4 under CUDA graphs. With random weights on the RTX 4090 Laptop the step takes 43 ms at p95, 47.5 ms with the motion head, out of 80 ms, at 8.56 GB of VRAM.
+
+**Safety in code, not in a policy.** Only the enrolled owner's face and voice load, and only under a recorded consent statement. The avatar says it is an AI at the start of every call and "AI-GENERATED" is drawn into every frame. It never asks for passwords, codes, card details, money or remote access, and on self-harm signals it stays in the call with a crisis line.
+
+**Evals and a fair baseline.** A Playwright probe calls the avatar like a person, records both sides on one clock and scores reply timing, nods, smiles and gaze from a JSON Lines event log. Every eval also runs on a classic cascade with a deterministic turn controller, so any gain is measured and not claimed.
+
+## What went wrong and how I fixed it
+
+- **The first face render barely moved its mouth.** Motion was measured from the median of a talking recording, which removed 83% of the mouth opening. I measured one cause at a time, then took motion from the identity frame and, for training, from each person's resting face, so mouth correlation rose from 0.70 to 0.95.
+- **The eyes were drawn twice.** Expression and gaze both moved them through an uncalibrated gain, so sideways eye movement was 2.7 times the recording's. Now the eyes come from one source with gains fitted for this face, and nine check renders land within 0.1 to 2.6 degrees of the camera.
+- **Upstream code did not do what its name said.** Running the real speech model code on the laptop showed that the hidden-state call returns the transformer's input, and that the text chooser broke CUDA graph capture. I read the state at the text head and rewrote the chooser, and CPU offload, which failed, was replaced by the 4-bit profile.
+
+## Risks and trade-offs
+
+- The speed and memory figures are from random weights. The real weights, the sound quality and how close the voice prompt gets to the owner's voice are not measured yet.
+- The face measurements come from a Mac CPU at 8.8 s per frame, on a frame where the face is only 135 px wide, so real time and sharpness still have to be shown on the GPU.
+- Published work puts this speech model alone at 35% reply-timing overlap with people. Reaching the later 60% gate may need the adapter training planned for a rented GPU.
+- The safety rules are plain rules on English text, so they can miss indirect wording, and the audio watermark and C2PA signing are interfaces until their packages are installed.
+
+## How success is measured
+
+Every call writes a JSON Lines log, so each number can be recomputed. The gates are a reply-timing overlap with human answer latency of at least 35% and then 60%, visual and gaze scores next to the published human figures, frame time p99 at most 40 ms with zero audio underruns over a 30-minute run, and AI disclosure in 100% of calls.
+
+## What is next
+
+Run the real PersonaPlex weights on the laptop in 4 bits and compare them with bf16, record the consent statement and a capture session, train the motion head on video-call conversations and then on the owner's own calls, and run the first full scorecard of the duplex path against the cascade and the published figures.

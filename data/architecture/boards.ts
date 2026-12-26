@@ -16,6 +16,13 @@ export const boards: Record<string, Board> = {
       es: 'Arquitectura de erp2insights en Google Cloud: SAP S/4HANA, Salesforce y NetSuite alimentan extractores en Cloud Run y eventos de cambio en Pub/Sub; los ficheros llegan a un lago en Cloud Storage, Dataflow carga Bronze en BigQuery y Dataform construye Silver, los datos maestros y Gold bajo Cloud Composer; Gold alimenta la Insights Console, Looker, BigQuery ML y Vertex AI, y un agente de Gemini que responde a los usuarios de negocio con SQL protegido; Dataplex, IAM y Secret Manager lo gobiernan y Cloud Monitoring vigila cada ejecución.',
     },
   },
+  'full-duplex-ai-video-avatar': {
+    img: { w: 1408, h: 776 },
+    alt: {
+      en: 'Full-duplex AI video avatar architecture: the caller\'s browser sends microphone and camera over WebRTC to a duplex session that runs every 80 ms; the PersonaPlex-7B speech backbone hears the user and returns the avatar\'s voice and its hidden state, the motion head turns that state into two frames of face motion and the LivePortrait renderer draws the owner\'s enrolled face back to the browser; a thinker with a recogniser asks Claude for the words and a text injector lets the backbone time them; consent and safety gate the identity frame and the voice prompt; an event log feeds the eval suite; the cascade baseline and motion training are shown as optional.',
+      es: 'Arquitectura del avatar de vídeo con IA full-duplex: el navegador envía micrófono y cámara por WebRTC a una sesión dúplex que corre cada 80 ms; el modelo de voz PersonaPlex-7B oye al usuario y devuelve la voz del avatar y su estado oculto, el modelo de gestos convierte ese estado en dos fotogramas de movimiento y el render LivePortrait dibuja la cara inscrita del propietario de vuelta al navegador; un pensador con un reconocedor pide las palabras a Claude y un inyector de texto deja que el modelo de voz marque su momento; el consentimiento y la seguridad controlan el fotograma de identidad y el prompt de voz; un registro de eventos alimenta las evaluaciones; la cascada base y el entrenamiento de gestos aparecen como opcionales.',
+    },
+  },
 };
 
 export const boardSrc = (slug: string, locale: string) => `/boards/${slug}/${locale}/`;

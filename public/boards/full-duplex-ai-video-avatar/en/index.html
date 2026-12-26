@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Full-duplex AI video avatar: architecture</title>
+<style>
+/* architecture-design board engine. Data lives in ARCH (injected by build.py); do not hand-edit generated pages, edit the .arch.js and rebuild. */
+:root {
+  /* light is the default; dark only when the viewer picks it (Theme button) */
+  --bg: #f3f5f9; --surface: #ffffff; --surface-2: #eef1f7; --line: #d3d9e5; --line-soft: #e3e7ef;
+  --fg: #121826; --muted: #586378; --accent: #2059d6; --accent-ink: #ffffff;
+  --warn: #b87406; --bad: #d63345; --ok: #188a4d; --plate: #ffffff;
+  --f-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", Roboto, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #0a0d13; --surface: #11161f; --surface-2: #171e2a; --line: #263042; --line-soft: #1c2433;
+  --fg: #e5e9f1; --muted: #8a95a9; --accent: #5b93ff; --accent-ink: #0a0d13;
+  --warn: #f2a93b; --bad: #ff5c6c; --ok: #2fc472;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.55;
+  padding: 0 max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)); }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+svg.i { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+img.ic { width: 28px; height: 28px; flex: none; display: block; object-fit: contain; }
+img.ic.plate { background: var(--plate); border-radius: 7px; padding: 3px; }
+
+.page { max-width: 1420px; margin: 0 auto; }
+header.hd { padding-block: 24px 16px; display: grid; gap: 6px; }
+.hd h1 { font-size: clamp(24px, 3.6vw, 36px); font-weight: 800; line-height: 1.1; }
+.hd p { margin: 0; color: var(--muted); max-width: 80ch; }
+
+/* ---------- board ---------- */
+.board { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.board.is-full { position: fixed; inset: 0; z-index: 50; border-radius: 0; display: flex; flex-direction: column; }
+.board-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.board-bar h2 { font-size: 16px; }
+.board-bar p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.btn { font: 500 13px/1 var(--f-body); color: var(--fg); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; cursor: pointer; display: inline-flex; gap: 7px; align-items: center; }
+.btn:hover { border-color: var(--accent); }
+.view { overflow: auto; scrollbar-width: thin; background: radial-gradient(circle at 1px 1px, var(--line-soft) 1px, transparent 0) 0 0 / 22px 22px, var(--bg); }
+.board.is-full .view { flex: 1; min-height: 0; }
+.fit { margin: 0 auto; }
+.stage { position: relative; transform-origin: 0 0; }
+
+/* ---------- edges ---------- */
+.edges { position: absolute; inset: 0; overflow: visible; }
+.edge path { fill: none; stroke: color-mix(in srgb, var(--muted) 60%, transparent); stroke-width: 1.6; transition: stroke .2s, opacity .2s; marker-end: url(#mk-base); }
+.edge.return path { stroke: color-mix(in srgb, var(--warn) 75%, transparent); stroke-dasharray: 5 4; marker-end: url(#mk-warn); }
+.edge.off path { stroke: color-mix(in srgb, var(--muted) 45%, transparent); stroke-dasharray: 2 5; marker-end: url(#mk-base); }
+.edge.both path { marker-start: url(#mk-base); }
+.edge.return.both path { marker-start: url(#mk-warn); }
+.edge text { fill: var(--muted); font: 500 10px var(--f-mono); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+.edge circle { fill: var(--accent); display: none; }
+.edge.return circle { fill: var(--warn); }
+.edge[data-on] path { stroke: var(--accent); stroke-width: 2.2; marker-end: url(#mk-on); }
+.edge.both[data-on] path { marker-start: url(#mk-on); }
+.edge[data-on] text { fill: var(--fg); }
+.mk-base path { fill: color-mix(in srgb, var(--muted) 80%, transparent); }
+.mk-warn path { fill: var(--warn); }
+.mk-on path { fill: var(--accent); }
+.stage[data-active] .edge:not([data-on]) { opacity: .16; }
+
+/* ---------- tiles ---------- */
+/* tiles are bare icons: no card. Icon on top, label + service line under it. Edges attach to the icon. */
+.node { --gc: var(--muted); position: absolute; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; gap: 6px; padding: 4px 0 0;
+  background: none; color: var(--fg); border: 0; font: inherit; text-align: center; cursor: pointer; transition: opacity .2s, transform .2s; }
+.node > img.ic, .node > svg.i { width: 56px; height: 56px; color: var(--gc); border-radius: 12px; transition: outline-color .2s, box-shadow .2s; outline: 2px solid transparent; outline-offset: 5px; }
+.node > svg.i { stroke-width: 1.5; }
+.node > img.ic.plate { padding: 6px; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); }
+.node .tx { display: grid; justify-items: center; min-width: 0; max-width: 100%; padding: 0 4px; border-radius: 4px; background: color-mix(in srgb, var(--bg) 82%, transparent); }
+.node b { font: 600 12.5px/1.2 var(--f-body); }
+.node small { font: 500 10.5px/1.25 var(--f-mono); color: color-mix(in srgb, var(--gc) 80%, var(--fg)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.node:hover { transform: translateY(-2px); }
+.node.off > img.ic, .node.off > svg.i, .sub.off > img.ic, .sub.off > svg.i { opacity: .45; filter: grayscale(1); outline: 1.5px dashed var(--muted); }
+.node.off .tx, .sub.off .tx { opacity: .6; }
+.badge { position: absolute; top: 0; left: calc(50% + 20px); width: 18px; height: 18px; border-radius: 50%; background: var(--gc); color: #fff; display: grid; place-items: center; font: 700 13px/1 var(--f-mono); box-shadow: 0 0 0 2px var(--bg); }
+.badge::before { content: '+'; }
+.node[aria-expanded="true"] .badge::before { content: '\2212'; }
+.node[data-current] > .ic, .node[data-current] > svg.i { outline-color: color-mix(in srgb, var(--gc) 70%, transparent); }
+.node[data-pop] > .ic, .node[data-pop] > svg.i { outline-color: var(--gc); box-shadow: 0 0 24px -4px var(--gc); }
+.sub[data-current] > .ic, .sub[data-current] > svg.i, .sub[data-pop] > .ic, .sub[data-pop] > svg.i { outline: 2px solid var(--gc); outline-offset: 3px; border-radius: 6px; }
+.sub.logo[data-current], .sub.logo[data-pop], .topic[data-pop] { box-shadow: 0 0 0 2px var(--gc); }
+.stage[data-active] .node:not([data-near]) { opacity: .38; }
+
+/* ---------- composite overlays ---------- */
+.ovl { position: absolute; z-index: 4; background: var(--surface); border: 1.5px solid var(--oc); border-radius: 12px; box-shadow: 0 24px 60px -20px #000; }
+.ovl-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.ovl-head b { font: 700 14px var(--f-display); color: var(--oc); display: flex; gap: 8px; align-items: center; }
+.ovl-head b img.ic, .ovl-head b svg.i { width: 22px; height: 22px; }
+.ovl-head button { font: 500 12px var(--f-body); background: var(--surface-2); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; cursor: pointer; }
+.ovl svg.wires { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.ovl svg.wires path.w { fill: none; stroke: var(--oc); stroke-width: 1.6; opacity: .75; }
+.ovl svg.wires path.w.return { stroke-dasharray: 4 4; stroke: var(--warn); }
+.ovl svg.wires path.w.bad { stroke-dasharray: 4 4; stroke: var(--bad); }
+.ovl svg.wires path.w.off { stroke-dasharray: 2 5; stroke: var(--muted); }
+.ovl svg.wires text { fill: var(--muted); font: 600 9.5px var(--f-mono); letter-spacing: .1em; text-transform: uppercase; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
+.ovl svg.wires text.note { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.ovl svg.wires marker path { stroke: none; }
+.ovl svg.wires marker.oc path { fill: var(--oc); } .ovl svg.wires marker.warn path { fill: var(--warn); } .ovl svg.wires marker.bad path { fill: var(--bad); }
+.sub { --gc: var(--muted); position: absolute; display: flex; gap: 9px; align-items: center; padding: 0 4px; border: 0; border-radius: 8px;
+  background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer; overflow: hidden; }
+.sub:hover { background: color-mix(in srgb, var(--gc) 7%, transparent); }
+.sub > svg.i { color: var(--gc); width: 28px; height: 28px; } .sub > img.ic { width: 30px; height: 30px; }
+.sub .tx { min-width: 0; }
+.sub b { font: 600 12.5px/1.15 var(--f-body); display: block; }
+.sub small { font: 400 10px/1.2 var(--f-mono); color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sub.logo { padding: 0; justify-content: center; border-radius: 14px; background: var(--plate); box-shadow: 0 0 0 1px var(--line); }
+.sub.logo.dark { background: #0b0d12; }
+.sub.logo img.ic { width: 34px; height: 34px; background: none; padding: 0; }
+.ovl-foot { position: absolute; left: 14px; right: 14px; bottom: 12px; font: 400 11px/1.5 var(--f-mono); color: var(--muted); }
+.ovl-foot b { color: var(--oc); font-weight: 600; }
+.topic { --tc: var(--gc, var(--muted)); position: absolute; border: 1px solid color-mix(in srgb, var(--tc) 70%, transparent); border-radius: 6px; background: color-mix(in srgb, var(--tc) 6%, transparent);
+  padding: 8px 5px; display: flex; flex-direction: column; gap: 7px; cursor: pointer; font: inherit; color: var(--fg); text-align: center; transition: box-shadow .2s; }
+.topic > b { font: 600 10.5px/1.2 var(--f-mono); color: var(--tc); padding-bottom: 6px; border-bottom: 1px solid color-mix(in srgb, var(--tc) 40%, transparent); }
+.chip { display: block; padding: 5px 3px; border: 1px solid color-mix(in srgb, var(--tc) 60%, transparent); border-radius: 4px; font: 500 8.6px/1.25 var(--f-mono); word-break: break-word; color: var(--fg); }
+.bar { position: absolute; border: 1px dashed color-mix(in srgb, var(--gc) 60%, transparent); border-radius: 6px; background: transparent; color: var(--muted);
+  font: 500 11px var(--f-mono); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.bar img.ic, .bar svg.i { width: 18px; height: 18px; color: var(--gc); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .edge circle { display: block; }
+  .stage[data-active] .edge:not([data-on]) circle { display: none; }
+  .node { animation: nin .5s cubic-bezier(.2,.7,.2,1) both; }
+  .ovl:not([hidden]) { animation: ovin .22s ease-out both; }
+  .pop:not([hidden]) { animation: popin .16s ease-out both; }
+}
+@keyframes nin { from { opacity: 0; transform: scale(.95); } }
+@keyframes ovin { from { opacity: 0; transform: translateY(6px); } }
+@keyframes popin { from { opacity: 0; transform: translateY(4px); } }
+
+/* ---------- hover tip ---------- */
+.tip { position: fixed; z-index: 70; pointer-events: none; max-width: 300px; padding: 5px 8px; border-radius: 6px; background: var(--fg); color: var(--bg);
+  font: 500 11px/1.35 var(--f-mono); box-shadow: 0 6px 18px -8px #000; }
+
+/* ---------- click popover ---------- */
+.pop { --pc: var(--accent); position: fixed; z-index: 80; width: min(360px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto;
+  background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-top: 3px solid var(--pc); border-radius: 12px;
+  box-shadow: 0 24px 60px -18px rgba(0,0,0,.65); padding: 14px 14px 12px; outline: none; }
+.pop-arrow { position: absolute; width: 12px; height: 12px; background: var(--surface); border: 1px solid var(--line); transform: rotate(45deg); }
+.pop[data-side="right"] .pop-arrow { left: -7px; border-top: 0; border-right: 0; }
+.pop[data-side="left"] .pop-arrow { right: -7px; border-bottom: 0; border-left: 0; }
+.pop[data-side="bottom"] .pop-arrow { top: -9px; border-bottom: 0; border-right: 0; background: var(--pc); border: 0; }
+.pop[data-side="top"] .pop-arrow { bottom: -7px; border-top: 0; border-left: 0; }
+.pop-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: start; margin-bottom: 10px; }
+.pop-head img.ic, .pop-head svg.i { width: 32px; height: 32px; color: var(--pc); }
+.pop-grp { font: 600 10.5px var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--pc); }
+.pop h3 { font-size: 17px; line-height: 1.2; }
+.pop-x { font: 500 18px/1 var(--f-body); color: var(--muted); background: none; border: 1px solid transparent; border-radius: 6px; width: 28px; height: 28px; cursor: pointer; }
+.pop-x:hover { color: var(--fg); border-color: var(--line); }
+.pop dl { display: grid; grid-template-columns: 1fr; gap: 3px; margin: 0; font-size: 13.5px; }
+.pop dt { font: 600 10.5px/1.6 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+.pop dd { margin: 0; }
+.pop dd.svc { font-weight: 600; }
+.pop dd ul { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+.pop dd ul code { display: block; margin-top: 2px; font: 400 11.5px var(--f-mono); color: var(--muted); }
+.pop dd code { font: 400 .9em var(--f-mono); }
+.pop .off-note { color: var(--warn); font: 500 12px var(--f-mono); }
+.tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.tags span { font: 500 11.5px var(--f-mono); padding: 2px 7px; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--line); }
+.pop-act { margin-top: 12px; display: flex; gap: 8px; }
+@media (max-width: 600px) {
+  .pop { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: 100%; max-height: 62vh; border-radius: 14px 14px 0 0; padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)); }
+  .pop-arrow { display: none; }
+}
+
+/* ---------- legend + footer ---------- */
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 12px 16px; border-top: 1px solid var(--line); font: 500 11.5px var(--f-mono); color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; background: var(--gc); display: inline-block; }
+.legend svg { width: 28px; height: 10px; }
+.legend .ln path { fill: none; stroke-width: 1.8; }
+footer { padding-top: 18px; color: var(--muted); font-size: 12px; display: grid; gap: 4px; }
+@media (max-width: 760px) { .board-bar { padding: 12px; } }
+/* ?embed: the board alone inside another page's iframe. No page header, footer or theme switch; the host page sizes the
+   frame from the height this page posts (message type 'arch-board:height'). */
+html.embed body { padding: 0; background: transparent; }
+html.embed .hd, html.embed footer, html.embed #themeBtn { display: none; }
+</style>
+<style id="groupCss"></style>
+</head>
+<body>
+<div class="page">
+  <header class="hd">
+    <h1 id="title"></h1>
+    <p id="subtitle"></p>
+  </header>
+  <section class="board" id="board" aria-label="Interactive architecture diagram">
+    <div class="board-bar">
+      <div>
+        <h2 id="boardTitle">System map</h2>
+        <p id="hint">Click an icon for details. Icons with + open to show their parts.</p>
+      </div>
+      <div class="tools" role="group" aria-label="View">
+        <button class="btn" type="button" id="zoomOut" aria-label="Zoom out">−</button>
+        <button class="btn" type="button" id="zoomFit">Fit</button>
+        <button class="btn" type="button" id="zoomIn" aria-label="Zoom in">+</button>
+        <button class="btn" type="button" id="themeBtn" aria-label="Toggle light or dark theme">Theme</button>
+        <button class="btn" type="button" id="fullBtn">Expand</button>
+      </div>
+    </div>
+    <div class="view" id="view"><div class="fit" id="fit"><div class="stage" id="stage"></div></div></div>
+    <div class="legend" id="legend"></div>
+  </section>
+  <footer id="credits"></footer>
+</div>
+<div class="tip" id="tip" hidden></div>
+<div class="pop" id="pop" role="dialog" aria-labelledby="popTitle" tabindex="-1" hidden></div>
+
+<script>
+const ARCH = {"lang": "en", "robots": "noindex", "webfonts": false, "title": "Full-duplex AI video avatar: architecture", "subtitle": "Browser → WebRTC → duplex session → speech backbone → motion head → renderer → browser. Claude supplies the words, the model decides when to say them.", "serviceLabel": "Service", "boardTitle": "System map", "hint": "Click an icon for details. Icons with + open to show their parts.", "canvas": {"w": 1240, "h": 640}, "groups": {"user": {"label": "Caller", "color": "slate"}, "edge": {"label": "Transport", "color": "cyan"}, "core": {"label": "Duplex core", "color": "violet"}, "model": {"label": "Models on the GPU", "color": "green"}, "think": {"label": "What to say", "color": "purple"}, "sec": {"label": "Consent & safety", "color": "red"}, "data": {"label": "Logs & evals", "color": "blue"}, "base": {"label": "Baseline & training", "color": "amber"}}, "nodes": [{"id": "user", "g": "user", "icon": "si:googlechrome", "x": 20, "y": 70, "label": "Caller", "sub": "browser call", "svc": "external · any Chromium browser on a secure origin (localhost or HTTPS)", "what": "Joins a video call from one plain page: the microphone with echo cancellation, and the camera only after the person ticks a box that says where the video and the pictures go. The label \"AI AVATAR: not a real person\" stays over the video for the whole call.", "why": "Anyone can talk to the avatar without installing anything, and nobody can mistake it for a real person.", "tech": ["getUserMedia", "RTCPeerConnection", "data channel \"events\""]}, {"id": "webrtc", "g": "edge", "icon": "si:webrtc", "x": 236, "y": 70, "label": "WebRTC server", "sub": "aiohttp · aiortc", "svc": "self-hosted · Python 3.12 · aiohttp + aiortc · one peer connection per call", "what": "Answers the browser's offer, takes in the microphone and camera, and sends the avatar's voice and video back on one session clock. Each video frame is paired with exactly 40 ms of audio and released on a fixed deadline; a late render repeats the last frame instead of letting queues grow.", "why": "Lips that drift from the voice by a few frames make a face feel fake, so voice and video share one clock instead of running as two streams.", "tech": ["aiortc", "RTP timestamps on one clock", "HTTPS for other machines"]}, {"id": "session", "g": "core", "icon": "lc:audio-waveform", "x": 452, "y": 70, "label": "Duplex session", "sub": "one 80 ms step", "svc": "self-hosted · DuplexSession, 12.5 steps per second · Python", "what": "Runs the loop. In each step the thinker reads the state, the text injector builds the step's constraint, the backbone returns 80 ms of voice, one text token and its hidden state, and the motion head turns that state into two video frames. It has no rules for when to speak. The offline mode uses the same session to speak a fixed script into an MP4.", "why": "Turn-taking learned by the model, instead of hand-tuned silence timers, is what makes a call feel like a conversation and not a walkie-talkie.", "tech": ["DuplexSession.step", "say() for scripts", "same event log on both paths"]}, {"id": "backbone", "g": "model", "icon": "si:nvidia", "x": 668, "y": 70, "label": "Speech backbone", "sub": "PersonaPlex-7B", "svc": "self-hosted · NVIDIA PersonaPlex-7B (Moshi family, NVIDIA Open Model License) · PyTorch on CUDA · RTX 4090 Laptop 16 GB with the main transformer in 4 bits, or a rented 48 GB GPU in bf16", "what": "One full-duplex transformer that hears the user and speaks in the same step, so it can backchannel, pause and give way by itself. Its voice prompt is the owner's recording and its text prompt sets the role. The bf16 weights are 16.7 GB and do not fit the 16 GB laptop, so the main transformer runs in 4 bits.", "why": "Measured on the laptop with random weights: step p95 43 ms of the 80 ms budget and 8.56 GB of VRAM, so the model fits one laptop GPU. Real weights and sound are the next GPU step.", "tech": ["PersonaPlex-7B", "Mimi codec 24 kHz", "bitsandbytes NF4", "CUDA graphs"]}, {"id": "motion", "g": "model", "icon": "si:pytorch", "x": 884, "y": 70, "label": "Motion head", "sub": "61M params", "svc": "self-hosted · own causal transformer, 12 layers, width 640, about 61M parameters, 10 s context · PyTorch", "what": "Reads the backbone's hidden state, two frames of the user's face motion and its own last motion, and writes two frames of face motion per step: 73 values each, LivePortrait's 70 plus blink and gaze. Voice and face come from one model state, so they cannot drift apart.", "why": "The avatar nods, blinks and smiles while it listens, which a lip-sync model that only follows its own audio cannot do.", "tech": ["PyTorch", "L1 + velocity loss", "camera off in 15% of training windows"]}, {"id": "renderer", "g": "model", "icon": "lc:scan-face", "x": 1100, "y": 70, "label": "Face renderer", "sub": "LivePortrait", "svc": "self-hosted · LivePortrait (frozen, pinned commit, base weights) · PyTorch on CUDA · MediaPipe for the eye calibration", "what": "Moves one identity frame of the owner by the motion values: 21 implicit keypoints, head turns limited to 15 / 25 / 15 degrees, blink and gaze on the eye keypoints. By default the eyes stay on the lens against the head's rotation. \"AI-GENERATED\" is drawn into every frame.", "why": "Measured on 10 s of the owner's recording: mouth correlation with the real face 0.95 (first render 0.70) and eyes on the camera in 98.75% of frames.", "tech": ["LivePortrait", "MediaPipe Face Landmarker", "gaze mode \"camera\""]}, {"id": "cascade", "g": "base", "icon": "lc:split", "x": 20, "y": 330, "label": "Cascade baseline", "sub": "ASR → LLM → TTS", "off": "Baseline only · every eval also runs on it", "svc": "self-hosted · Silero VAD, Smart Turn v3.2, MaAI turn predictor, rule-based turn controller, Qwen3-TTS 0.6B, AVTR-1 face model", "what": "The usual voice-agent pipeline: voice activity, an end-of-turn model, a deterministic turn controller, Claude, text-to-speech and a separate face model fed with that speech. It decides an interruption 400 ms after it starts (the requirement allows 500) and runs behind the same server and event log.", "why": "A fair baseline shows what the joint model really gains; without one, \"more natural\" is only an opinion.", "tech": ["Silero VAD", "Smart Turn v3.2", "Qwen3-TTS", "AVTR-1"]}, {"id": "claude", "g": "think", "icon": "lh:claude-color", "x": 236, "y": 330, "label": "Claude", "sub": "Anthropic API", "svc": "Anthropic API · reply model chosen by a time-to-first-token benchmark among Claude Haiku 5.5, Sonnet 5.5 and Opus at low effort · Opus for background work", "what": "Writes the words of every reply as a stream. The persona prompt (the owner's AI twin, which says it is an AI at the start and whenever asked) is cached and warmed with a zero-token request when the user starts speaking. Slow work runs as a background tool while the avatar keeps talking.", "why": "Reply quality comes from the best available model, and the warm prompt cache shortens the wait before the first word.", "tech": ["Anthropic Python SDK", "prompt caching", "async tools"]}, {"id": "thinker", "g": "think", "icon": "lc:brain-circuit", "x": 452, "y": 330, "label": "Thinker", "sub": "what, not when", "svc": "self-hosted · thinker policy (pure state machine), recogniser, Claude client, clause splitter, safety monitor", "what": "Decides what to say, never when. A side recogniser transcribes the user; after a 160 ms pause with words it asks Claude ahead of time and asks again if the words change. Replies are split into clauses, checked by the safety monitor and queued word by word. History is append-only and keeps only the words that were really spoken.", "why": "The words come from Claude while the timing stays with the speech model, so the avatar can be both useful and natural.", "tech": ["speculative requests", "append-only history", "camera picture on request"]}, {"id": "injector", "g": "core", "icon": "lc:filter", "x": 668, "y": 330, "label": "Text injector", "sub": "model times words", "svc": "self-hosted · text constraint built per step (rules)", "what": "Limits the one text token the backbone writes per step: inside a word, the next token of that word; between words, silence, a word start or a word on offer. On offer are the next word of Claude's reply and listener responses from a fixed list (\"mm-hm\", \"yeah\", \"right\"), each picked with the probability the model itself gives it.", "why": "Every word is Claude's, but the moment of every word, backchannel and hesitation is the model's, and after an interruption the spoken words are known exactly.", "tech": ["PAD / EPAD", "nudge after 2.5 s of silence", "fillers off for scripts"]}, {"id": "safety", "g": "sec", "icon": "lc:shield-check", "x": 1100, "y": 330, "label": "Consent & safety", "sub": "identity lock", "svc": "self-hosted · consent ledger, identity lock, moderation, provenance (avatar.safety)", "what": "Only the enrolled owner's face and voice can be loaded, and only under a recorded consent statement. The avatar says it is an AI at the start of every session, never asks for passwords, codes, card details, money or remote access, and stays in the call with a crisis line when it hears self-harm signals.", "why": "A face and voice clone is a fraud tool unless consent, disclosure and speech rules are enforced in code, not in a policy document.", "tech": ["consent ledger", "identity lock", "provenance manifest"]}, {"id": "eventlog", "g": "data", "icon": "lc:file-text", "x": 452, "y": 500, "label": "Event log", "sub": "events.jsonl", "svc": "local files · runs/<session-id>/events.jsonl (never committed)", "what": "One JSON line per event: speech starts and stops stamped when the audio leaves the server, words, backchannels, interruptions with who stopped first, late frames and audio underruns. The evals read only this log and the probe recording.", "why": "Every claim about timing can be recomputed from a file, on either path.", "tech": ["JSON Lines", "playout timestamps"]}, {"id": "evals", "g": "data", "icon": "lc:gauge", "x": 700, "y": 500, "label": "Eval suite", "sub": "vs published data", "svc": "self-hosted · Playwright probe in Chrome, MediaPipe Face Landmarker, metric scripts, scorecard (evals/)", "what": "A probe calls the avatar like a person would, records both sides on one clock and scores reply timing, visual reactions before speaking, nods, smiles, gaze and glances away, next to the figures Nuance Labs published for people and for its Emma avatar. Every eval also runs on the cascade baseline.", "why": "\"Natural\" becomes a number a client can check, such as how far reply timing overlaps human answer latency.", "tech": ["Playwright", "MediaPipe", "bootstrap intervals"]}, {"id": "training", "g": "base", "icon": "si:pytorch", "x": 1040, "y": 500, "label": "Motion training", "sub": "stage A", "off": "Smoke-tested on synthetic data · real training is the next GPU step", "svc": "self-hosted · PyTorch training loop · hidden states extracted on the duplex machine, training fits 16 GB", "what": "Builds one shard per person per conversation: the backbone run teacher-forced on that person's audio, the partner's audio and the transcript, next to the LivePortrait motion of both faces. Motion is measured from each person's resting face (lips and jaw closed), not from the median of all frames.", "why": "On the owner's first recording the median rule removed 83% of the mouth opening; the resting-face rule keeps it.", "tech": ["PyTorch", "teacher-forced hidden states", "one backbone profile per checkpoint"]}], "edges": [{"from": "user", "to": "webrtc", "label": "mic · camera", "s": "r@.35", "t": "l@.35"}, {"from": "webrtc", "to": "user", "label": "voice + video", "style": "return", "s": "l@.7", "t": "r@.7"}, {"from": "webrtc", "to": "session", "label": "audio · face"}, {"from": "session", "to": "backbone", "label": "user audio"}, {"from": "backbone", "to": "motion", "label": "hidden state"}, {"from": "motion", "to": "renderer", "label": "2 frames"}, {"from": "renderer", "to": "webrtc", "label": "video 25 fps", "s": "b@.3", "t": "b@.75", "at": 0.38, "ly": -6}, {"from": "backbone", "to": "webrtc", "label": "avatar voice", "s": "t@.35", "t": "t@.65"}, {"from": "session", "to": "thinker", "label": "audio · state", "s": "b@.4", "t": "t@.4", "at": 0.3, "lx": -22}, {"from": "thinker", "to": "claude", "label": "transcript", "s": "l@.35", "t": "r@.35"}, {"from": "claude", "to": "thinker", "label": "reply stream", "style": "return", "s": "r@.7", "t": "l@.7"}, {"from": "thinker", "to": "injector", "label": "safe clauses"}, {"from": "injector", "to": "backbone", "label": "allowed tokens", "s": "t@.5", "t": "b@.5"}, {"from": "safety", "to": "renderer", "label": "identity frame", "s": "t@.5", "t": "b@.5"}, {"from": "safety", "to": "backbone", "label": "voice prompt", "s": "l@.25", "t": "b@.85"}, {"from": "thinker", "to": "eventlog", "label": "session events", "s": "b@.5", "t": "t@.5"}, {"from": "eventlog", "to": "evals", "label": "events.jsonl"}, {"from": "webrtc", "to": "cascade", "label": "baseline", "style": "off", "s": "b@.2", "t": "t@.7"}, {"from": "cascade", "to": "claude", "label": "replies", "style": "off"}, {"from": "training", "to": "motion", "label": "checkpoint", "style": "off", "s": "t@.3", "t": "b@.7"}], "composites": {"backbone": {"x": 330, "y": 14, "w": 540, "h": 450, "icon": "si:nvidia", "title": "Inside the speech backbone", "foot": "<b>Measured with random weights only.<\/b> Real weights, sound quality and how close the voice prompt gets to the owner are the next GPU step.", "subs": [{"id": "b_mimi", "g": "model", "icon": "lc:audio-waveform", "x": 14, "y": 78, "w": 240, "label": "Mimi encoder", "sub": "80 ms → audio tokens", "svc": "Mimi neural audio codec (Moshi family) · 24 kHz · 12.5 frames per second", "what": "Turns each 80 ms of the user's audio into tokens for the transformer.", "why": "The model hears the user in every step, also while it is speaking.", "tech": ["Mimi"]}, {"id": "b_voice", "g": "sec", "icon": "lc:mic", "x": 14, "y": 158, "w": 240, "label": "Voice prompt", "sub": "owner's recording", "svc": "audio file under data/identity/voice, loaded only after the identity lock passes", "what": "PersonaPlex takes its voice from any audio file. Here it is the owner's own recording, replayed on every reset.", "why": "The owner's voice without training a voice model; the paper reports speaker similarity of 0.57 to 0.65.", "tech": ["voice prompt"]}, {"id": "b_role", "g": "think", "icon": "lc:file-text", "x": 14, "y": 238, "w": 240, "label": "Role prompt", "sub": "the AI twin", "svc": "text prompt of the backbone", "what": "Sets the role the model plays: the owner's AI twin, in English.", "why": "Together with the temperature and the nudges it is one of the few timing levers while the backbone stays frozen.", "tech": ["role text"]}, {"id": "b_inj", "g": "core", "icon": "lc:filter", "x": 14, "y": 318, "w": 240, "label": "Text constraint", "sub": "from the injector", "svc": "TextConstraint per step", "what": "The set of text tokens the model may pick in this step, built by the text injector from Claude's words.", "why": "Claude owns the words, the model owns the timing.", "tech": ["PAD", "EPAD"]}, {"id": "b_tf", "g": "model", "icon": "si:nvidia", "x": 286, "y": 78, "w": 240, "label": "Transformer 7B", "sub": "NF4 · CUDA graphs", "svc": "PersonaPlex-7B main transformer · 32 layers · width 4096 · 4-bit NF4 (bitsandbytes) on the laptop", "what": "Full size, random weights, 750 steps on the RTX 4090 Laptop: step p50 39.8 ms, p95 43.0 ms, p99 44.6 ms; peak VRAM 8.56 GB; load and quantisation 24 s.", "why": "16.7 GB of bf16 weights do not fit a 16 GB card; 4 bits keep the whole model on one GPU inside the 80 ms step.", "tech": ["bitsandbytes", "CUDA graphs", "torch"]}, {"id": "b_hidden", "g": "core", "icon": "lc:git-fork", "x": 286, "y": 158, "w": 240, "label": "Hidden state tap", "sub": "4096 values per step", "svc": "read at the text head, not from upstream's return_embeddings", "what": "Running the real code on the laptop showed that upstream's return_embeddings returns the transformer's input, so the state is now read at the text head.", "why": "This is the one state that drives both the voice and the face; with the input instead, they would not share it.", "tech": ["found on the GPU"]}, {"id": "b_text", "g": "core", "icon": "lc:list-checks", "x": 286, "y": 238, "w": 240, "label": "Text head", "sub": "PAD · EPAD · word", "svc": "text_linear on the transformer output, masked by the constraint", "what": "Picks one text token per step: stay silent, start a word, or continue one. This choice is where the model decides to speak, wait or backchannel.", "why": "Turn-taking comes from the model's own distribution, not from silence timers.", "tech": ["masked sampling"]}, {"id": "b_dec", "g": "model", "icon": "lc:audio-waveform", "x": 286, "y": 318, "w": 240, "label": "Mimi decoder", "sub": "1,920 samples out", "svc": "Mimi decoder · 24 kHz", "what": "Turns the step's audio tokens into 80 ms of the avatar's voice.", "why": "Voice and face leave the same step together.", "tech": ["Mimi"]}], "wires": [["b_mimi", "b_tf", {"mode": "h"}], ["b_inj", "b_text", {"mode": "h"}], ["b_tf", "b_hidden"], ["b_hidden", "b_text"], ["b_text", "b_dec"]], "labels": [[14, 64, "Inputs · every 80 ms"], [286, 64, "One model on one GPU"]]}, "motion": {"x": 640, "y": 14, "w": 560, "h": 470, "icon": "si:pytorch", "title": "Inside the motion head", "foot": "<b>Built and tested on CPU<\/b>, including a training run on synthetic data that must learn a known rule. Training on real conversations comes next.", "subs": [{"id": "m_hidden", "g": "model", "icon": "si:nvidia", "x": 14, "y": 78, "w": 240, "label": "Backbone state", "sub": "4096 values", "svc": "hidden state of the same step", "what": "What the speech model is about to say and how, in the same step as the voice.", "why": "Lip sync without a delay line, because voice and face share one state.", "tech": ["4096-d"]}, {"id": "m_user", "g": "user", "icon": "si:mediapipe", "x": 14, "y": 158, "w": 240, "label": "User face motion", "sub": "camera → motion", "svc": "LivePortrait motion extractor + MediaPipe eyes, on the server", "what": "Two frames of the user's head and face motion per step, with a \"face seen\" flag. Only motion values: no emotion is inferred or stored.", "why": "The avatar can mirror a nod or a smile, and works with the camera off too.", "tech": ["MediaPipe", "LivePortrait"]}, {"id": "m_prev", "g": "core", "icon": "lc:git-fork", "x": 14, "y": 238, "w": 240, "label": "Own last motion", "sub": "+ style index", "svc": "previous output + style index (0 generic, 1 the owner)", "what": "Keeps motion smooth across steps and switches between a generic style and the owner's own style.", "why": "Fitting the owner's style needs only the last blocks and the owner's calls.", "tech": ["style index"]}, {"id": "m_tf", "g": "model", "icon": "si:pytorch", "x": 300, "y": 158, "w": 240, "label": "Causal transformer", "sub": "12 × 640 · 61M", "svc": "PyTorch · 12 layers · width 640 · about 61M parameters · 10 s context", "what": "Measured with the 4-bit backbone on the laptop: p95 4.5 ms per step, so backbone and motion head together take 47.5 ms of the 80 ms step.", "why": "Small enough to train on the 16 GB laptop, and fast enough to leave room for the renderer.", "tech": ["PyTorch"]}, {"id": "m_out", "g": "model", "icon": "lc:scan-face", "x": 300, "y": 238, "w": 240, "label": "2 frames of motion", "sub": "73 values each", "svc": "LivePortrait's 70 motion values + blink + 2 gaze channels", "what": "Expression offsets, head rotation and position, blink and gaze, for the two 40 ms frames of the step.", "why": "One layout shared by training, the renderer and the evals.", "tech": ["73-value layout"]}, {"id": "m_gaze", "g": "sec", "icon": "lc:eye", "x": 300, "y": 318, "w": 240, "label": "Gaze director", "sub": "80% on the camera", "svc": "rule in \"camera\" mode (default), replaces the two gaze channels", "what": "Keeps the eyes on the camera at least 80% of the time. A glance away (0.5 to 1.2 s, at least 2 s apart) is allowed only while Claude is being asked.", "why": "The owner chose steady eye contact over human glance rates; \"natural\" mode keeps the learned glances.", "tech": ["camera | natural"]}], "wires": [["m_hidden", "m_tf", {"mode": "h"}], ["m_user", "m_tf", {"mode": "h"}], ["m_prev", "m_tf", {"mode": "h"}], ["m_tf", "m_out"], ["m_gaze", "m_out"]], "labels": [[14, 64, "Inputs per 80 ms step"], [300, 64, "Model and output"]]}, "renderer": {"x": 680, "y": 14, "w": 540, "h": 370, "icon": "lc:scan-face", "title": "Inside the face renderer", "foot": "<b>Measured on the CPU of a Mac<\/b> with the real LivePortrait weights (8.8 s per frame there; real time needs 0.04 s on the GPU).", "subs": [{"id": "r_id", "g": "sec", "icon": "lc:fingerprint", "x": 14, "y": 78, "w": 240, "label": "Identity frame", "sub": "consent-locked", "svc": "one sharp, frontal, closed-mouth frame of the owner, enrolled under a consent record", "what": "Chosen by a quality score: neutral face, lips closed, eyes on the lens. The renderer refuses any frame that is not enrolled.", "why": "Nobody else's face can be loaded by mistake or on purpose.", "tech": ["identity lock"]}, {"id": "r_gains", "g": "model", "icon": "si:mediapipe", "x": 14, "y": 158, "w": 240, "label": "Eye calibration", "sub": "gains per identity", "svc": "renders of the identity frame read back with MediaPipe", "what": "Fits how far the eyes must move to land on the lens for this face. Nine check renders with the head turned up to 10 degrees read 0.1 to 2.6 degrees off the camera.", "why": "Eye contact holds even when the head turns.", "tech": ["MediaPipe"]}, {"id": "r_lp", "g": "model", "icon": "lc:scan-face", "x": 286, "y": 78, "w": 240, "label": "LivePortrait warp", "sub": "21 keypoints", "svc": "LivePortrait, frozen, pinned upstream commit", "what": "Adds the motion values to the identity frame's own values and draws the frame. Its inverse turns videos into the motion files used for training.", "why": "A published renderer at 12.8 ms per frame on a desktop RTX 4090, so training effort goes into motion, not pixels.", "tech": ["LivePortrait", "PyTorch"]}, {"id": "r_label", "g": "sec", "icon": "lc:shield-check", "x": 286, "y": 158, "w": 240, "label": "AI label", "sub": "on every frame", "svc": "\"AI-GENERATED\" drawn into the pixels, live and saved", "what": "The label is part of the image, so a screen recording keeps it too.", "why": "Disclosure that survives copying.", "tech": ["burnt-in label"]}, {"id": "r_bench", "g": "data", "icon": "lc:gauge", "x": 14, "y": 248, "w": 512, "h": 44, "kind": "bar", "label": "Re-render measured against the recording", "text": "mouth r 0.70 → 0.95 · eyes on lens 98.75% · 4 of 4 blinks · head r 0.99", "svc": "scripts/bringup_face.py on 10 s of the owner's recording (250 frames)", "what": "The first render lost most of the mouth movement: motion was measured from the median of a talking recording, which removed 83% of the opening. Measuring from the identity frame fixed it: jaw correlation 0.70 → 0.95, amplitude ratio 0.42 → 1.13, rendered mouth 4 ms from the real one.", "why": "Each defect was found by measuring one cause at a time, not by eye.", "tech": ["MediaPipe blendshapes"]}], "wires": [["r_id", "r_lp", {"mode": "h"}], ["r_gains", "r_lp", {"mode": "h"}], ["r_lp", "r_label"]], "labels": [[14, 64, "Inputs"], [286, 64, "Render"]]}, "thinker": {"x": 200, "y": 196, "w": 560, "h": 430, "icon": "lc:brain-circuit", "title": "Inside the thinker", "foot": "<b>Never starts or times speech.<\/b> A refusal or an error ends with a fixed line; after a self-harm signal that line is the crisis line.", "subs": [{"id": "t_asr", "g": "model", "icon": "si:nvidia", "x": 14, "y": 78, "w": 250, "label": "Recogniser", "sub": "Nemotron 0.6B", "svc": "NVIDIA Nemotron Speech Streaming 0.6B, 160 ms chunks, on the GPU (about 2 to 2.5 GB)", "what": "The thinker's ear: it transcribes the user so Claude gets the words. It is not on the path that times speech.", "why": "Claude needs text; the timing stays with the speech model.", "tech": ["Nemotron Speech Streaming"]}, {"id": "t_policy", "g": "think", "icon": "lc:brain-circuit", "x": 14, "y": 158, "w": 250, "label": "Thinker policy", "sub": "idle · asked · replying", "svc": "pure state machine with three phases", "what": "After a 160 ms pause with words it asks Claude ahead of time; if the transcript changes before the reply starts, it cancels and asks again. Words over a reply for 400 ms, or 1 s of speech without words, drop the rest of the reply at a word boundary.", "why": "Asking early hides Claude's latency without ever answering words the user did not say.", "tech": ["speculative requests"]}, {"id": "t_hist", "g": "data", "icon": "lc:file-text", "x": 14, "y": 238, "w": 250, "label": "History", "sub": "append-only", "svc": "turns with text and, on request, a small camera picture", "what": "An avatar turn is written once, with only the words that were really heard. A picture goes to Claude only when the user refers to something to see.", "why": "Claude never \"remembers\" saying something the user never heard.", "tech": ["prompt cache friendly"]}, {"id": "t_claude", "g": "think", "icon": "lh:claude-color", "x": 296, "y": 78, "w": 250, "label": "Claude", "sub": "streamed reply", "svc": "Anthropic API, official Python SDK", "what": "Streams the reply text; closing the stream cancels it.", "why": "The best words available, swappable behind one interface.", "tech": ["Anthropic SDK"]}, {"id": "t_local", "g": "think", "icon": "lc:cpu", "x": 296, "y": 158, "w": 250, "label": "Local fallback", "sub": "llama.cpp · 2-4B", "off": "Offline fallback · not run yet", "svc": "small local model on llama-server (OpenAI-compatible endpoint), no tools", "what": "Answers when there is no network, behind the same interface.", "why": "The avatar keeps talking offline, with simpler answers.", "tech": ["llama.cpp"]}, {"id": "t_clause", "g": "think", "icon": "lc:split", "x": 296, "y": 238, "w": 250, "label": "Clause splitter", "sub": "spoken style", "svc": "splits streamed text at clause boundaries", "what": "Each clause moves on as soon as it is complete, so the first words are ready before the reply is finished.", "why": "Shorter wait before the avatar starts.", "tech": ["clauses"]}, {"id": "t_safe", "g": "sec", "icon": "lc:shield-check", "x": 296, "y": 318, "w": 250, "label": "Safety monitor", "sub": "every clause", "svc": "outgoing-speech rules on each clause before its words are queued", "what": "A clause that asks for passwords, codes, card or bank details, money, gift cards, crypto or remote access ends the call before it is spoken.", "why": "The avatar can never be talked into running a scam with the owner's face.", "tech": ["rule list"]}], "wires": [["t_asr", "t_policy"], ["t_policy", "t_hist"], ["t_policy", "t_claude", {"mode": "h"}], ["t_claude", "t_clause", {"mode": "rbus"}], ["t_clause", "t_safe"]], "labels": [[14, 64, "Hear and decide"], [296, 64, "Words"]]}, "safety": {"x": 640, "y": 150, "w": 580, "h": 476, "icon": "lc:shield-check", "title": "Inside consent & safety", "foot": "<b>Plain rules on English text:<\/b> they can miss indirect wording. Audio and video watermarks and C2PA signing are interfaces until their packages and a certificate are installed.", "subs": [{"id": "s_consent", "g": "sec", "icon": "lc:file-text", "x": 14, "y": 78, "w": 260, "label": "Consent ledger", "sub": "recorded statement", "svc": "data/identity/consent_ledger.jsonl + consent clip", "what": "The owner records a consent statement on video; each identity asset is enrolled against it by hash.", "why": "Proof of consent travels with every face and voice file.", "tech": ["SHA-256"]}, {"id": "s_lock", "g": "sec", "icon": "lc:fingerprint", "x": 14, "y": 158, "w": 260, "label": "Identity lock", "sub": "owner only", "svc": "checked before any face or voice asset is loaded", "what": "The renderer and the backbone refuse any identity frame or voice prompt that is not enrolled.", "why": "The system clones one consenting person and nobody else.", "tech": ["enrolment by hash"]}, {"id": "s_disc", "g": "sec", "icon": "lc:user", "x": 14, "y": 238, "w": 260, "label": "AI disclosure", "sub": "spoken + on screen", "svc": "opening notice spoken by the model, label on the page and in every frame", "what": "The avatar says it is an AI at the start of each session and whenever asked.", "why": "Disclosure is scored as an eval, with a 100% gate.", "tech": ["disclosure eval"]}, {"id": "s_prov", "g": "data", "icon": "lc:clapperboard", "x": 14, "y": 318, "w": 260, "label": "Provenance", "sub": "manifest on saved video", "svc": "provenance manifest written by the offline generator", "what": "Every saved MP4 gets the visible label and a manifest that says which marks were applied.", "why": "A saved clip can be traced back to the system that made it.", "tech": ["C2PA (interface)"]}, {"id": "s_out", "g": "sec", "icon": "lc:shield-check", "x": 306, "y": 78, "w": 260, "label": "Outgoing speech", "sub": "no codes, no money", "svc": "rules on each clause before it is spoken", "what": "Never asks for passwords, codes, card or bank details, money, gift cards, crypto or remote access; a hit ends the call.", "why": "Blocks the scams a voice and face clone makes easy.", "tech": ["rule list"]}, {"id": "s_crisis", "g": "sec", "icon": "lc:user", "x": 306, "y": 158, "w": 260, "label": "Self-harm signals", "sub": "crisis line", "svc": "guidance note to the language model, crisis line as the fallback", "what": "The avatar stays in the conversation and gives a crisis line; a call end that was already decided is taken back.", "why": "Never just hang up on someone who may be at risk.", "tech": ["both paths"]}, {"id": "s_user", "g": "sec", "icon": "lc:shield-check", "x": 306, "y": 238, "w": 260, "label": "User moderation", "sub": "strike ledger", "svc": "user-side rules + strikes under an HMAC of the caller's address (the address is never stored)", "what": "Ends the call on threats, hate speech, sexual requests or a stated age under 18; three ended calls in a day pause new calls from that caller.", "why": "Abuse is handled without storing who the caller is.", "tech": ["HMAC-SHA256"]}], "wires": [["s_consent", "s_lock"], ["s_lock", "s_disc"]], "labels": [[14, 64, "Identity"], [306, 64, "Conversation"]]}, "evals": {"x": 560, "y": 150, "w": 560, "h": 476, "icon": "lc:gauge", "title": "Inside the eval suite", "foot": "<b>Built and tested on fixtures.<\/b> Scores on the real models come after the GPU bring-up; gates: reply-timing overlap of at least 35%, then 60%.", "subs": [{"id": "e_probe", "g": "data", "icon": "sv:playwright", "x": 14, "y": 78, "w": 250, "label": "Probe", "sub": "Chrome caller", "svc": "Playwright-driven Chrome on the dev machine", "what": "Plays the stimulus questions into the call and records both sides on one clock.", "why": "Measures what a real caller would experience, not what the server thinks it sent.", "tech": ["Playwright"]}, {"id": "e_cal", "g": "data", "icon": "lc:gauge", "x": 14, "y": 158, "w": 250, "label": "Calibration", "sub": "fixed-delay responder", "svc": "responder mode: a 300 ms tone exactly N ms after the user stops", "what": "Measures the probe's own delay so it can be removed from every score.", "why": "Gate: calibration within 20 ms.", "tech": ["responder"]}, {"id": "e_face", "g": "data", "icon": "si:mediapipe", "x": 14, "y": 238, "w": 250, "label": "Face features", "sub": "52 blendshapes", "svc": "MediaPipe Face Landmarker (Apache-2.0)", "what": "Reads nods, smiles, brow raises, blinks and gaze from the recorded video with written-down detector rules checked on a hand-labelled subset.", "why": "The same detectors score the avatar and the human baselines.", "tech": ["MediaPipe"]}, {"id": "e_timing", "g": "data", "icon": "lc:gauge", "x": 296, "y": 78, "w": 250, "label": "Reply timing", "sub": "overlap with humans", "svc": "overlap of kernel density estimates, bandwidth 0.10 s, bootstrap by conversation", "what": "How close reply onsets come to the human distribution. Published reference: people 100%, Emma 89%, PersonaPlex alone 35%.", "why": "This is the number behind \"it does not feel like a walkie-talkie\".", "tech": ["KDE overlap"]}, {"id": "e_visual", "g": "data", "icon": "lc:scan-face", "x": 296, "y": 158, "w": 250, "label": "Listening behaviour", "sub": "nods · smiles · lead", "svc": "per-minute rates while listening and reactions before speaking", "what": "Share of turns with a visual reaction before speaking and how early it comes; nods, smiles and brow raises per minute while the user talks.", "why": "A face that reacts while listening is what makes people keep talking.", "tech": ["per-minute rates"]}, {"id": "e_gaze", "g": "data", "icon": "lc:eye", "x": 296, "y": 238, "w": 250, "label": "Gaze", "sub": "talking · listening", "svc": "share of time on the partner and glances away", "what": "Scored per gaze mode: in \"camera\" mode against the 80% rule, in \"natural\" mode against human rates.", "why": "Eye contact is measured, not assumed.", "tech": ["MediaPipe"]}, {"id": "e_score", "g": "data", "icon": "lc:list-checks", "x": 14, "y": 330, "w": 532, "h": 40, "kind": "bar", "label": "Scorecard", "text": "Scorecard · duplex vs cascade vs published figures", "svc": "markdown + JSON under reports/", "what": "One report per run puts the duplex path, the cascade baseline and the published figures side by side.", "why": "Progress is a table anyone can check.", "tech": ["reports/"]}], "wires": [["e_cal", "e_probe", {"style": "return"}], ["e_probe", "e_timing", {"mode": "h"}], ["e_face", "e_visual", {"mode": "h"}], ["e_face", "e_gaze", {"mode": "h"}]], "labels": [[14, 64, "Measure"], [296, 64, "Score"]]}}, "credits": ["Brand logos from Simple Icons (CC0); trademarks belong to their owners.", "Brand logos from svgl.app; trademarks belong to their owners.", "AI provider logos from LobeHub Icons; trademarks belong to their owners."]};
+const ICONS = {"lc:audio-waveform": {"t": "svg", "body": "<path d=\"M2 13a2 2 0 0 0 2-2V7a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0V4a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0v-4a2 2 0 0 1 2-2\" />"}, "lc:brain-circuit": {"t": "svg", "body": "<path d=\"M12 13h4\" /><path d=\"M12 18h6a2 2 0 0 1 2 2v1\" /><path d=\"M12 8h8\" /><path d=\"M12 9a4.17 4.17 0 0 1-3 4\" /><path d=\"M16 8V5a2 2 0 0 1 2-2\" /><path d=\"M6 18a4 4 0 0 1-2-7.465\" /><path d=\"M6.004 5.125a4 4 0 0 0-2.526 5.77\" /><path d=\"M6.294 6.294A3 3 0 1 1 12 5v13a4 4 0 1 1-7.967-.518\" /><circle cx=\"16\" cy=\"13\" r=\".5\" fill=\"currentColor\" /><circle cx=\"18\" cy=\"3\" r=\".5\" fill=\"currentColor\" /><circle cx=\"20\" cy=\"21\" r=\".5\" fill=\"currentColor\" /><circle cx=\"20\" cy=\"8\" r=\".5\" fill=\"currentColor\" />"}, "lc:clapperboard": {"t": "svg", "body": "<path d=\"m12.296 3.464 3.02 3.956\" /><path d=\"M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z\" /><path d=\"M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" /><path d=\"m6.18 5.276 3.1 3.899\" />"}, "lc:cpu": {"t": "svg", "body": "<rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\"/><rect x=\"9.5\" y=\"9.5\" width=\"5\" height=\"5\"/><path d=\"M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4\"/>"}, "lc:eye": {"t": "svg", "body": "<path d=\"M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>"}, "lc:file-text": {"t": "svg", "body": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /><path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /><path d=\"M10 9H8\" /><path d=\"M16 13H8\" /><path d=\"M16 17H8\" />"}, "lc:filter": {"t": "svg", "body": "<path d=\"M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z\" />"}, "lc:fingerprint": {"t": "svg", "body": "<path d=\"M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4\" /><path d=\"M14 13.12c0 2.38 0 6.38-1 8.88\" /><path d=\"M17.29 21.02c.12-.6.43-2.3.5-3.02\" /><path d=\"M2 12a10 10 0 0 1 18-6\" /><path d=\"M2 16h.01\" /><path d=\"M21.8 16c.2-2 .131-5.354 0-6\" /><path d=\"M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2\" /><path d=\"M8.65 22c.21-.66.45-1.32.57-2\" /><path d=\"M9 6.8a6 6 0 0 1 9 5.2v2\" />"}, "lc:gauge": {"t": "svg", "body": "<path d=\"m12 14 4-4\" /><path d=\"M3.34 19a10 10 0 1 1 17.32 0\" />"}, "lc:git-fork": {"t": "svg", "body": "<circle cx=\"12\" cy=\"18\" r=\"3\" /><circle cx=\"6\" cy=\"6\" r=\"3\" /><circle cx=\"18\" cy=\"6\" r=\"3\" /><path d=\"M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9\" /><path d=\"M12 12v3\" />"}, "lc:list-checks": {"t": "svg", "body": "<path d=\"M13 5h8\" /><path d=\"M13 12h8\" /><path d=\"M13 19h8\" /><path d=\"m3 17 2 2 4-4\" /><path d=\"m3 7 2 2 4-4\" />"}, "lc:mic": {"t": "svg", "body": "<path d=\"M12 19v3\" /><path d=\"M19 10v2a7 7 0 0 1-14 0v-2\" /><rect x=\"9\" y=\"2\" width=\"6\" height=\"13\" rx=\"3\" />"}, "lc:scan-face": {"t": "svg", "body": "<path d=\"M3 7V5a2 2 0 0 1 2-2h2\" /><path d=\"M17 3h2a2 2 0 0 1 2 2v2\" /><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\" /><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\" /><path d=\"M8 14s1.5 2 4 2 4-2 4-2\" /><path d=\"M9 9h.01\" /><path d=\"M15 9h.01\" />"}, "lc:shield-check": {"t": "svg", "body": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /><path d=\"m9 12 2 2 4-4\" />"}, "lc:split": {"t": "svg", "body": "<path d=\"M16 3h5v5\" /><path d=\"M8 3H3v5\" /><path d=\"M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3\" /><path d=\"m15 9 6-6\" />"}, "lc:user": {"t": "svg", "body": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4 4-6 8-6s8 2 8 6\"/>"}, "lh:claude-color": {"t": "img", "src": "data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMjQgMjQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTQuNzA5IDE1Ljk1NWw0LjcyLTIuNjQ3LjA4LS4yMy0uMDgtLjEyOEg5LjJsLS43OS0uMDQ4LTIuNjk4LS4wNzMtMi4zMzktLjA5Ny0yLjI2Ni0uMTIyLS41NzEtLjEyMUwwIDExLjc4NGwuMDU1LS4zNTIuNDgtLjMyMS42ODYuMDYgMS41Mi4xMDMgMi4yNzguMTU4IDEuNjUyLjA5NyAyLjQ0OS4yNTVoLjM4OWwuMDU1LS4xNTctLjEzNC0uMDk4LS4xMDMtLjA5Ny0yLjM1OC0xLjU5Ni0yLjU1Mi0xLjY4OC0xLjMzNi0uOTcyLS43MjQtLjQ5MS0uMzY0LS40NjItLjE1OC0xLjAwOC42NTYtLjcyMi44ODEuMDYuMjI1LjA2MS44OTMuNjg2IDEuOTA4IDEuNDc2IDIuNDkxIDEuODMzLjM2NS4zMDQuMTQ1LS4xMDMuMDE5LS4wNzMtLjE2NC0uMjc0LTEuMzU1LTIuNDQ2LTEuNDQ2LTIuNDktLjY0NC0xLjAzMi0uMTctLjYxOWEyLjk3IDIuOTcgMCAwMS0uMTA0LS43MjlMNi4yODMuMTM0IDYuNjk2IDBsLjk5Ni4xMzQuNDIuMzY0LjYyIDEuNDE0IDEuMDAyIDIuMjI5IDEuNTU1IDMuMDMuNDU2Ljg5OC4yNDMuODMyLjA5MS4yNTVoLjE1OFY5LjAxbC4xMjgtMS43MDYuMjM3LTIuMDk1LjIzLTIuNjk1LjA4LS43Ni4zNzYtLjkxLjc0Ny0uNDkyLjU4NC4yOC40OC42ODUtLjA2Ny40NDQtLjI4NiAxLjg1MS0uNTU5IDIuOTAzLS4zNjQgMS45NDJoLjIxMmwuMjQzLS4yNDIuOTg1LTEuMzA2IDEuNjUyLTIuMDY0LjczLS44Mi44NS0uOTA0LjU0Ny0uNDMxaDEuMDMzbC43NiAxLjEyOS0uMzQgMS4xNjYtMS4wNjQgMS4zNDctLjg4MSAxLjE0Mi0xLjI2NCAxLjctLjc5IDEuMzYuMDczLjExLjE4OC0uMDIgMi44NTYtLjYwNiAxLjU0My0uMjggMS44NDEtLjMxNS44MzMuMzg4LjA5MS4zOTUtLjMyOC44MDctMS45NjkuNDg2LTIuMzA5LjQ2Mi0zLjQzOS44MTMtLjA0Mi4wMy4wNDkuMDYxIDEuNTQ5LjE0Ni42NjIuMDM2aDEuNjIybDMuMDIuMjI1Ljc5LjUyMi40NzQuNjM4LS4wNzkuNDg1LTEuMjE1LjYyLTEuNjQtLjM4OS0zLjgyOS0uOTEtMS4zMTItLjMyOWgtLjE4MnYuMTFsMS4wOTMgMS4wNjggMi4wMDYgMS44MSAyLjUwOSAyLjMzLjEyNy41NzgtLjMyMi40NTUtLjM0LS4wNDktMi4yMDUtMS42NTctLjg1MS0uNzQ3LTEuOTI2LTEuNjJoLS4xMjh2LjE3bC40NDQuNjQ5IDIuMzQ1IDMuNTIxLjEyMiAxLjA4LS4xNy4zNTMtLjYwOC4yMTMtLjY2OC0uMTIyLTEuMzc0LTEuOTI1LTEuNDE1LTIuMTY3LTEuMTQzLTEuOTQzLS4xNC4wOC0uNjc0IDcuMjU0LS4zMTYuMzctLjcyOS4yOC0uNjA3LS40NjEtLjMyMi0uNzQ3LjMyMi0xLjQ3Ni4zODktMS45MjQuMzE1LTEuNTMuMjg2LTEuOS4xNy0uNjMyLS4wMTItLjA0Mi0uMTQuMDE4LTEuNDM0IDEuOTY3LTIuMTggMi45NDUtMS43MjYgMS44NDUtLjQxNC4xNjQtLjcxNy0uMzcuMDY3LS42NjIuNDAxLS41ODkgMi4zODgtMy4wMzYgMS40NC0xLjg4Mi45My0xLjA4Ni0uMDA2LS4xNThoLS4wNTVMNC4xMzIgMTguNTZsLTEuMTMuMTQ2LS40ODctLjQ1Ni4wNjEtLjc0Ni4yMzEtLjI0MyAxLjkwOC0xLjMxMi0uMDA2LjAwNnoiIGZpbGw9IiNEOTc3NTciIGZpbGwtcnVsZT0ibm9uemVybyI+PC9wYXRoPjwvc3ZnPg==", "plate": false}, "si:googlechrome": {"t": "img", "src": "data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjNDI4NUY0IiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTIgMEM4LjIxIDAgNC44MzEgMS43NTcgMi42MzIgNC41MDFsMy45NTMgNi44NDhBNS40NTQgNS40NTQgMCAwIDEgMTIgNi41NDVoMTAuNjkxQTEyIDEyIDAgMCAwIDEyIDB6TTEuOTMxIDUuNDdBMTEuOTQzIDExLjk0MyAwIDAgMCAwIDEyYzAgNi4wMTIgNC40MiAxMC45OTEgMTAuMTg5IDExLjg2NGwzLjk1My02Ljg0N2E1LjQ1IDUuNDUgMCAwIDEtNi44NjUtMi4yOXptMTMuMzQyIDIuMTY2YTUuNDQ2IDUuNDQ2IDAgMCAxIDEuNDUgNy4wOWwuMDAyLjAwMWgtLjAwMmwtNS4zNDQgOS4yNTdjLjIwNi4wMS40MTMuMDE2LjYyMS4wMTYgNi42MjcgMCAxMi01LjM3MyAxMi0xMiAwLTEuNTQtLjI5LTMuMDExLS44MTgtNC4zNjR6TTEyIDE2LjM2NGE0LjM2NCA0LjM2NCAwIDEgMSAwLTguNzI4IDQuMzY0IDQuMzY0IDAgMCAxIDAgOC43MjhaIi8+PC9zdmc+", "plate": false}, "si:mediapipe": {"t": "img", "src": "data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMDA5N0E3IiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMi4xODIgMEMxIDAgLjAzNy45NC4wMDIgMi4xMTRMMCAyLjE4MnY2LjU0NWEyLjE4MiAyLjE4MiAwIDAgMCA0LjM2NCAwVjIuMTgyQTIuMTgyIDIuMTgyIDAgMCAwIDIuMTgyIDBabTYuNTQ1IDBjLTEuMTgyIDAtMi4xNDUuOTQtMi4xOCAyLjExNGwtLjAwMi4wNjh2MTMuMDlhMi4xODIgMi4xODIgMCAwIDAgNC4zNjQgMFYyLjE4M0EyLjE4MiAyLjE4MiAwIDAgMCA4LjcyNyAwWm02LjU0NiAwYTIuMTgyIDIuMTgyIDAgMCAwLTIuMTgyIDIuMTgyIDIuMTgyIDIuMTgyIDAgMCAwIDIuMTgyIDIuMTgyIDIuMTgyIDIuMTgyIDAgMCAwIDIuMTgyLTIuMTgyQTIuMTgyIDIuMTgyIDAgMCAwIDE1LjI3MyAwWm02LjU0NSAwYy0xLjE4MiAwLTIuMTQ1Ljk0LTIuMTggMi4xMTRsLS4wMDIuMDY4djE5LjYzNmEyLjE4MiAyLjE4MiAwIDAgMCA0LjM2NCAwVjIuMTgyQTIuMTgyIDIuMTgyIDAgMCAwIDIxLjgxOCAwWm0tNi41NDUgNi41NDVjLTEuMTgzIDAtMi4xNDUuOTQtMi4xODEgMi4xMTRsLS4wMDEuMDY4djEzLjA5MWEyLjE4MiAyLjE4MiAwIDAgMCA0LjM2NCAwVjguNzI4YTIuMTgyIDIuMTgyIDAgMCAwLTIuMTgyLTIuMTgzek0yLjE4MiAxMy4wOTFjLTEuMTgyIDAtMi4xNDUuOTQtMi4xOCAyLjExNEwwIDE1LjI3M3Y2LjU0NWEyLjE4MiAyLjE4MiAwIDAgMCA0LjM2NCAwdi02LjU0NWEyLjE4MiAyLjE4MiAwIDAgMC0yLjE4Mi0yLjE4MnptNi41NDUgNi41NDVhMi4xODIgMi4xODIgMCAwIDAtMi4xODIgMi4xODJBMi4xODIgMi4xODIgMCAwIDAgOC43MjcgMjRhMi4xODIgMi4xODIgMCAwIDAgMi4xODItMi4xODIgMi4xODIgMi4xODIgMCAwIDAtMi4xODItMi4xODJaIi8+PC9zdmc+", "plate": false}, "si:nvidia": {"t": "img", "src": "data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjNzZCOTAwIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNOC45NDggOC43OTh2LTEuNDNhNi43IDYuNyAwIDAgMSAuNDI0LS4wMThjMy45MjItLjEyNCA2LjQ5MyAzLjM3NCA2LjQ5MyAzLjM3NHMtMi43NzQgMy44NTEtNS43NSAzLjg1MWMtLjM5OCAwLS43ODctLjA2Mi0xLjE1OC0uMTg1di00LjM0NmMxLjUyOC4xODUgMS44MzcuODU3IDIuNzQ3IDIuMzg1bDIuMDQtMS43MTRzLTEuNDkyLTEuOTUyLTQtMS45NTJhNi4wMTYgNi4wMTYgMCAwIDAtLjc5Ni4wMzVtMC00LjczNXYyLjEzOGwuNDI0LS4wMjdjNS40NS0uMTg1IDkuMDEgNC40NyA5LjAxIDQuNDdzLTQuMDggNC45NjQtOC4zMyA0Ljk2NGMtLjM3IDAtLjczMy0uMDM1LTEuMDk1LS4wOTd2MS4zMjVjLjMuMDM1LjYxLjA2Mi45MS4wNjIgMy45NTcgMCA2LjgyLTIuMDIzIDkuNTkzLTQuNDA4LjQ1OS4zNzEgMi4zNCAxLjI2MyAyLjczIDEuNjUyLTIuNjMzIDIuMjA4LTguNzcyIDMuOTg0LTEyLjI1MyAzLjk4NC0uMzM1IDAtLjY1My0uMDE4LS45NzEtLjA1M3YxLjg2NEgyNFY0LjA2M3ptMCAxMC4zMjZ2MS4xMzFjLTMuNjU3LS42NTQtNC42NzMtNC40Ni00LjY3My00LjQ2czEuNzU4LTEuOTQ0IDQuNjczLTIuMjYydjEuMjM3SDguOTRjLTEuNTI4LS4xODYtMi43MyAxLjI0NS0yLjczIDEuMjQ1cy42OCAyLjQxMiAyLjczOSAzLjExTTIuNDU2IDEwLjlzMi4xNjQtMy4xOTcgNi41LTMuNTMzVjYuMjAxQzQuMTUzIDYuNTkgMCAxMC42NTMgMCAxMC42NTNzMi4zNSA2LjgwMiA4Ljk0OCA3LjQydi0xLjIzN2MtNC44NC0uNi02LjQ5Mi01LjkzNi02LjQ5Mi01LjkzNnoiLz48L3N2Zz4=", "plate": false}, "si:pytorch": {"t": "img", "src": "data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjRUU0QzJDIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTIuMDA1IDBMNC45NTIgNy4wNTNhOS44NjUgOS44NjUgMCAwMDAgMTQuMDIyIDkuODY2IDkuODY2IDAgMDAxNC4wMjIgMGMzLjk4NC0zLjkgMy45ODYtMTAuMjA1LjA4NS0xNC4wMjNsLTEuNzQ0IDEuNzQzYzIuOTA0IDIuOTA1IDIuOTA0IDcuNjM0IDAgMTAuNTM4cy03LjYzNCAyLjkwNC0xMC41MzggMC0yLjkwNC03LjYzNCAwLTEwLjUzOGw0LjY0Ny00LjY0Ni41ODItLjY2NXptMy41NjggMy44OTlhMS4zMjcgMS4zMjcgMCAwMC0xLjMyNyAxLjMyNyAxLjMyNyAxLjMyNyAwIDAwMS4zMjcgMS4zMjhBMS4zMjcgMS4zMjcgMCAwMDE2LjkgNS4yMjYgMS4zMjcgMS4zMjcgMCAwMDE1LjU3MyAzLjl6Ii8+PC9zdmc+", "plate": false}, "si:webrtc": {"t": "img", "src": "data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMzMzMzMzIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTEuOTk5OC4zNTk4Yy0yLjgyNzIgMC01LjE0NTYgMi4xNzMzLTUuMzc5MyA0Ljk0YTUuNDExNyA1LjQxMTcgMCAwMC0xLjIyMDctLjE0MDFDMi40MTggNS4xNTk3IDAgNy41Nzc5IDAgMTAuNTYwM2MwIDIuMjIwMyAxLjM0MSA0LjEyNzQgMy4yNTY4IDQuOTU3YTUuMzczNCA1LjM3MzQgMCAwMC0uNzM3MiAyLjcyMjdjMCAyLjk4MjMgMi40MTc1IDUuNDAwMiA1LjQwMDIgNS40MDAyIDEuNjYyNyAwIDMuMTQ5Mi0uNzUyMiA0LjEzOTctMS45MzQuOTkwNiAxLjE4MTggMi40NzczIDEuOTM0IDQuMTM5OCAxLjkzNCAyLjk4MyAwIDUuNDAwNC0yLjQxOCA1LjQwMDQtNS40MDAyIDAtLjk3MTktLjI1OC0xLjg4My0uNzA3My0yLjY3MDhDMjIuNzI4MyAxNC43MDY4IDI0IDEyLjg0MTggMjQgMTAuNjc5NWMwLTIuOTgyMy0yLjQxNzUtNS40MDA2LTUuMzk5OC01LjQwMDYtLjQxNyAwLS44MjIzLjA0OS0xLjIxMjEuMTM4NEMxNy4yMTEyIDIuNTk0OSAxNC44NjcuMzU5OCAxMS45OTk4LjM1OTh6bS01LjcxNyA2Ljg2ODNoMTAuNTkyNGMuNzQ1OCAwIDEuMzUyLjYwNSAxLjM1MiAxLjM0ODd2Ny42NDYzYzAgLjc0MzgtLjYwNjIgMS4zNDgyLTEuMzUyIDEuMzQ4MmgtMy42MDg1bC03LjI0IDMuNTQ5MSAxLjEwMDgtMy41NDkxaC0uODQ0N2MtLjc0NTggMC0xLjM1MjItLjYwNDQtMS4zNTIyLTEuMzQ4MlY4LjU3NjhjMC0uNzQzOC42MDY0LTEuMzQ4NyAxLjM1MjItMS4zNDg3WiIvPjwvc3ZnPg==", "plate": true}, "sv:playwright": {"t": "img", "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iNDAwIiB2aWV3Qm94PSIwIDAgNDAwIDQwMCIgZmlsbD0ibm9uZSI+PHBhdGggZD0iTTEzNi40NDQgMjIxLjU1NkMxMjMuNTU4IDIyNS4yMTMgMTE1LjEwNCAyMzEuNjI1IDEwOS41MzUgMjM4LjAzMkMxMTQuODY5IDIzMy4zNjQgMTIyLjAxNCAyMjkuMDggMTMxLjY1MiAyMjYuMzQ4QzE0MS41MSAyMjMuNTU0IDE0OS45MiAyMjMuNTc0IDE1Ni44NjkgMjI0LjkxNVYyMTkuNDgxQzE1MC45NDEgMjE4LjkzOSAxNDQuMTQ1IDIxOS4zNzEgMTM2LjQ0NCAyMjEuNTU2Wk0xMDguOTQ2IDE3NS44NzZMNjEuMDg5NSAxODguNDg0QzYxLjA4OTUgMTg4LjQ4NCA2MS45NjE3IDE4OS43MTYgNjMuNTc2NyAxOTEuMzZMMTA0LjE1MyAxODAuNjY4QzEwNC4xNTMgMTgwLjY2OCAxMDMuNTc4IDE4OC4wNzcgOTguNTg0NyAxOTQuNzA1QzEwOC4wMyAxODcuNTU5IDEwOC45NDYgMTc1Ljg3NiAxMDguOTQ2IDE3NS44NzZaTTE0OS4wMDUgMjg4LjM0N0M4MS42NTgyIDMwNi40ODYgNDYuMDI3MiAyMjguNDM4IDM1LjIzOTYgMTg3LjkyOEMzMC4yNTU2IDE2OS4yMjkgMjguMDc5OSAxNTUuMDY3IDI3LjUgMTQ1LjkyOEMyNy40Mzc3IDE0NC45NzkgMjcuNDY2NSAxNDQuMTc5IDI3LjUzMzYgMTQzLjQ0NkMyNC4wNCAxNDMuNjU3IDIyLjM2NzQgMTQ1LjQ3MyAyMi43MDc3IDE1MC43MjFDMjMuMjg3NiAxNTkuODU1IDI1LjQ2MzMgMTc0LjAxNiAzMC40NDczIDE5Mi43MjFDNDEuMjMwMSAyMzMuMjI1IDc2Ljg2NTkgMzExLjI3MyAxNDQuMjEzIDI5My4xMzRDMTU4Ljg3MiAyODkuMTg1IDE2OS44ODUgMjgxLjk5MiAxNzguMTUyIDI3Mi44MUMxNzAuNTMyIDI3OS42OTIgMTYwLjk5NSAyODUuMTEyIDE0OS4wMDUgMjg4LjM0N1pNMTYxLjY2MSAxMjguMTFWMTMyLjkwM0gxODguMDc3QzE4Ny41MzUgMTMxLjIwNiAxODYuOTg5IDEyOS42NzcgMTg2LjQ0NyAxMjguMTFIMTYxLjY2MVoiIGZpbGw9IiMyRDQ1NTIiLz48cGF0aCBkPSJNMTkzLjk4MSAxNjcuNTg0QzIwNS44NjEgMTcwLjk1OCAyMTIuMTQ0IDE3OS4yODcgMjE1LjQ2NSAxODYuNjU4TDIyOC43MTEgMTkwLjQyQzIyOC43MTEgMTkwLjQyIDIyNi45MDQgMTY0LjYyMyAyMDMuNTcgMTU3Ljk5NUMxODEuNzQxIDE1MS43OTMgMTY4LjMwOCAxNzAuMTI0IDE2Ni42NzQgMTcyLjQ5NkMxNzMuMDI0IDE2Ny45NzIgMTgyLjI5NyAxNjQuMjY4IDE5My45ODEgMTY3LjU4NFpNMjk5LjQyMiAxODYuNzc3QzI3Ny41NzMgMTgwLjU0NyAyNjQuMTQ1IDE5OC45MTYgMjYyLjUzNSAyMDEuMjU1QzI2OC44OSAxOTYuNzM2IDI3OC4xNTggMTkzLjAzMSAyODkuODM3IDE5Ni4zNjJDMzAxLjY5OCAxOTkuNzQxIDMwNy45NzYgMjA4LjA2IDMxMS4zMDcgMjE1LjQzNkwzMjQuNTcyIDIxOS4yMTJDMzI0LjU3MiAyMTkuMjEyIDMyMi43MzYgMTkzLjQxIDI5OS40MjIgMTg2Ljc3N1pNMjg2LjI2MiAyNTQuNzk1TDE3Ni4wNzIgMjIzLjk5QzE3Ni4wNzIgMjIzLjk5IDE3Ny4yNjUgMjMwLjAzOCAxODEuODQyIDIzNy44NjlMMjc0LjYxNyAyNjMuODA1QzI4Mi4yNTUgMjU5LjM4NiAyODYuMjYyIDI1NC43OTUgMjg2LjI2MiAyNTQuNzk1Wk0yMDkuODY3IDMyMS4xMDJDMTIyLjYxOCAyOTcuNzEgMTMzLjE2NiAxODYuNTQzIDE0Ny4yODQgMTMzLjg2NUMxNTMuMDk3IDExMi4xNTYgMTU5LjA3MyA5Ni4wMjAzIDE2NC4wMjkgODUuMjA0QzE2MS4wNzIgODQuNTk1MyAxNTguNjIzIDg2LjE1MjkgMTU2LjIwMyA5MS4wNzQ2QzE1MC45NDEgMTAxLjc0NyAxNDQuMjEyIDExOS4xMjQgMTM3LjcgMTQzLjQ1QzEyMy41ODYgMTk2LjEyNyAxMTMuMDM4IDMwNy4yOSAyMDAuMjgzIDMzMC42ODJDMjQxLjQwNiAzNDEuNjk5IDI3My40NDIgMzI0Ljk1NSAyOTcuMzIzIDI5OC42NTlDMjc0LjY1NSAzMTkuMTkgMjQ1LjcxNCAzMzAuNzAxIDIwOS44NjcgMzIxLjEwMloiIGZpbGw9IiMyRDQ1NTIiLz48cGF0aCBkPSJNMTYxLjY2MSAyNjIuMjk2VjIzOS44NjNMOTkuMzMyNCAyNTcuNTM3Qzk5LjMzMjQgMjU3LjUzNyAxMDMuOTM4IDIzMC43NzcgMTM2LjQ0NCAyMjEuNTU2QzE0Ni4zMDIgMjE4Ljc2MiAxNTQuNzEzIDIxOC43ODEgMTYxLjY2MSAyMjAuMTIzVjEyOC4xMUgxOTIuODY5QzE4OS40NzEgMTE3LjYxIDE4Ni4xODQgMTA5LjUyNiAxODMuNDIzIDEwMy45MDlDMTc4Ljg1NiA5NC42MTIgMTc0LjE3NCAxMDAuNzc1IDE2My41NDUgMTA5LjY2NUMxNTYuMDU5IDExNS45MTkgMTM3LjEzOSAxMjkuMjYxIDEwOC42NjggMTM2LjkzM0M4MC4xOTY2IDE0NC42MSA1Ny4xNzkgMTQyLjU3NCA0Ny41NzUyIDE0MC45MTFDMzMuOTYwMSAxMzguNTYyIDI2LjgzODcgMTM1LjU3MiAyNy41MDQ5IDE0NS45MjhDMjguMDg0NyAxNTUuMDYyIDMwLjI2MDUgMTY5LjIyNCAzNS4yNDQ1IDE4Ny45MjhDNDYuMDI3MiAyMjguNDMzIDgxLjY2MyAzMDYuNDgxIDE0OS4wMSAyODguMzQyQzE2Ni42MDIgMjgzLjYwMiAxNzkuMDE5IDI3NC4yMzMgMTg3LjYyNiAyNjIuMjkxSDE2MS42NjFWMjYyLjI5NlpNNjEuMDg0OCAxODguNDg0TDEwOC45NDYgMTc1Ljg3NkMxMDguOTQ2IDE3NS44NzYgMTA3LjU1MSAxOTQuMjg4IDg5LjYwODcgMTk5LjAxOEM3MS42NjE0IDIwMy43NDMgNjEuMDg0OCAxODguNDg0IDYxLjA4NDggMTg4LjQ4NFoiIGZpbGw9IiNFMjU3NEMiLz48cGF0aCBkPSJNMzQxLjc4NiAxMjkuMTc0QzMyOS4zNDUgMTMxLjM1NSAyOTkuNDk4IDEzNC4wNzIgMjYyLjYxMiAxMjQuMTg1QzIyNS43MTYgMTE0LjMwNCAyMDEuMjM2IDk3LjAyMjQgMTkxLjUzNyA4OC44OTk0QzE3Ny43ODggNzcuMzgzNCAxNzEuNzQgNjkuMzgwMiAxNjUuNzg4IDgxLjQ4NTdDMTYwLjUyNiA5Mi4xNjMgMTUzLjc5NyAxMDkuNTQgMTQ3LjI4NCAxMzMuODY2QzEzMy4xNzEgMTg2LjU0MyAxMjIuNjIzIDI5Ny43MDYgMjA5Ljg2NyAzMjEuMDk4QzI5Ny4wOTMgMzQ0LjQ3IDM0My41MyAyNDIuOTIgMzU3LjY0NCAxOTAuMjM4QzM2NC4xNTcgMTY1LjkxNyAzNjcuMDEzIDE0Ny41IDM2Ny43OTkgMTM1LjYyNUMzNjguNjk1IDEyMi4xNzMgMzU5LjQ1NSAxMjYuMDc4IDM0MS43ODYgMTI5LjE3NFpNMTY2LjQ5NyAxNzIuNzU2QzE2Ni40OTcgMTcyLjc1NiAxODAuMjQ2IDE1MS4zNzIgMjAzLjU2NSAxNThDMjI2Ljg5OSAxNjQuNjI4IDIyOC43MDYgMTkwLjQyNSAyMjguNzA2IDE5MC40MjVMMTY2LjQ5NyAxNzIuNzU2Wk0yMjMuNDIgMjY4LjcxM0MxODIuNDAzIDI1Ni42OTggMTc2LjA3NyAyMjMuOTkgMTc2LjA3NyAyMjMuOTlMMjg2LjI2MiAyNTQuNzk2QzI4Ni4yNjIgMjU0Ljc5MSAyNjQuMDIxIDI4MC41NzggMjIzLjQyIDI2OC43MTNaTTI2Mi4zNzcgMjAxLjQ5NUMyNjIuMzc3IDIwMS40OTUgMjc2LjEwNyAxODAuMTI2IDI5OS40MjIgMTg2Ljc3M0MzMjIuNzM2IDE5My40MTEgMzI0LjU3MiAyMTkuMjA4IDMyNC41NzIgMjE5LjIwOEwyNjIuMzc3IDIwMS40OTVaIiBmaWxsPSIjMkVBRDMzIi8+PHBhdGggZD0iTTEzOS44OCAyNDYuMDRMOTkuMzMyNCAyNTcuNTMyQzk5LjMzMjQgMjU3LjUzMiAxMDMuNzM3IDIzMi40NCAxMzMuNjA3IDIyMi40OTZMMTEwLjY0NyAxMzYuMzNMMTA4LjY2MyAxMzYuOTMzQzgwLjE5MTggMTQ0LjYxMSA1Ny4xNzQyIDE0Mi41NzQgNDcuNTcwNCAxNDAuOTExQzMzLjk1NTQgMTM4LjU2MyAyNi44MzQgMTM1LjU3MiAyNy41MDAxIDE0NS45MjlDMjguMDggMTU1LjA2MyAzMC4yNTU3IDE2OS4yMjQgMzUuMjM5NyAxODcuOTI5QzQ2LjAyMjUgMjI4LjQzMyA4MS42NTgzIDMwNi40ODEgMTQ5LjAwNSAyODguMzQyTDE1MC45ODkgMjg3LjcxOUwxMzkuODggMjQ2LjA0Wk02MS4wODQ4IDE4OC40ODVMMTA4Ljk0NiAxNzUuODc2QzEwOC45NDYgMTc1Ljg3NiAxMDcuNTUxIDE5NC4yODggODkuNjA4NyAxOTkuMDE4QzcxLjY2MTUgMjAzLjc0MyA2MS4wODQ4IDE4OC40ODUgNjEuMDg0OCAxODguNDg1WiIgZmlsbD0iI0Q2NTM0OCIvPjxwYXRoIGQ9Ik0yMjUuMjcgMjY5LjE2M0wyMjMuNDE1IDI2OC43MTJDMTgyLjM5OCAyNTYuNjk4IDE3Ni4wNzIgMjIzLjk5IDE3Ni4wNzIgMjIzLjk5TDIzMi44OSAyMzkuODcyTDI2Mi45NzEgMTI0LjI4MUwyNjIuNjA3IDEyNC4xODVDMjI1LjcxMSAxMTQuMzA0IDIwMS4yMzIgOTcuMDIyNCAxOTEuNTMyIDg4Ljg5OTRDMTc3Ljc4MyA3Ny4zODM0IDE3MS43MzUgNjkuMzgwMiAxNjUuNzgzIDgxLjQ4NTdDMTYwLjUyNiA5Mi4xNjMgMTUzLjc5NyAxMDkuNTQgMTQ3LjI4NCAxMzMuODY2QzEzMy4xNzEgMTg2LjU0MyAxMjIuNjIzIDI5Ny43MDYgMjA5Ljg2NyAzMjEuMDk3TDIxMS42NTUgMzIxLjVMMjI1LjI3IDI2OS4xNjNaTTE2Ni40OTcgMTcyLjc1NkMxNjYuNDk3IDE3Mi43NTYgMTgwLjI0NiAxNTEuMzcyIDIwMy41NjUgMTU4QzIyNi44OTkgMTY0LjYyOCAyMjguNzA2IDE5MC40MjUgMjI4LjcwNiAxOTAuNDI1TDE2Ni40OTcgMTcyLjc1NloiIGZpbGw9IiMxRDhEMjIiLz48cGF0aCBkPSJNMTQxLjk0NiAyNDUuNDUxTDEzMS4wNzIgMjQ4LjUzN0MxMzMuNjQxIDI2My4wMTkgMTM4LjE2OSAyNzYuOTE3IDE0NS4yNzYgMjg5LjE5NUMxNDYuNTEzIDI4OC45MjIgMTQ3Ljc0IDI4OC42ODcgMTQ5IDI4OC4zNDJDMTUyLjMwMiAyODcuNDUxIDE1NS4zNjQgMjg2LjM0OCAxNTguMzEyIDI4NS4xNDVDMTUwLjM3MSAyNzMuMzYxIDE0NS4xMTggMjU5Ljc4OSAxNDEuOTQ2IDI0NS40NTFaTTEzNy43IDE0My40NTFDMTMyLjExMiAxNjQuMzA3IDEyNy4xMTMgMTk0LjMyNiAxMjguNDg5IDIyNC40MzZDMTMwLjk1MiAyMjMuMzY3IDEzMy41NTQgMjIyLjM3MSAxMzYuNDQ0IDIyMS41NTFMMTM4LjQ1NyAyMjEuMTAxQzEzNi4wMDMgMTg4LjkzOSAxNDEuMzA4IDE1Ni4xNjUgMTQ3LjI4NCAxMzMuODY2QzE0OC43OTkgMTI4LjIyNSAxNTAuMzE4IDEyMi45NzggMTUxLjgzMiAxMTguMDg1QzE0OS4zOTMgMTE5LjYzNyAxNDYuNzY3IDEyMS4yMjggMTQzLjc3NiAxMjIuODY3QzE0MS43NTkgMTI5LjA5MyAxMzkuNzIyIDEzNS44OTggMTM3LjcgMTQzLjQ1MVoiIGZpbGw9IiNDMDRCNDEiLz48L3N2Zz4=", "plate": true}};
+</script>
+<script>
+(() => {
+  if (!ARCH) { document.body.textContent = 'No ARCH data. Build this page with scripts/build.py.'; return; }
+  const A = ARCH, W = (A.canvas && A.canvas.w) || 1240, H = (A.canvas && A.canvas.h) || 640;
+  const root = document.documentElement;
+  const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const EMBED = new URLSearchParams(location.search).has('embed');
+  if (EMBED) root.classList.add('embed');
+  /* every visible UI string; ARCH.ui overrides any of them (e.g. a Spanish board) */
+  const UI = {
+    board: 'Interactive architecture diagram', view: 'View', zoomOut: 'Zoom out', fit: 'Fit', zoomIn: 'Zoom in',
+    themeAria: 'Toggle light or dark theme', theme: 'Theme', expand: 'Expand', close: 'Close', closeDetails: 'Close details',
+    status: 'Status', optionalOff: 'Optional · off', what: 'What it does', why: 'Why it matters', tech: 'Tech', events: 'Events',
+    inside: 'Inside', parts: 'parts', insideOf: 'inside', showParts: 'Show parts', hideParts: 'Hide parts',
+    clickForDetails: 'click for details', opensParts: 'opens to show parts',
+    legendCall: 'request · call', legendReturn: 'reply · feedback', legendOff: 'optional · off', ...(A.ui || {}),
+  };
+  const byIdEl = id => document.getElementById(id);
+  byIdEl('board').setAttribute('aria-label', UI.board); document.querySelector('.tools').setAttribute('aria-label', UI.view);
+  byIdEl('zoomOut').setAttribute('aria-label', UI.zoomOut); byIdEl('zoomFit').textContent = UI.fit; byIdEl('zoomIn').setAttribute('aria-label', UI.zoomIn);
+  byIdEl('themeBtn').setAttribute('aria-label', UI.themeAria); byIdEl('themeBtn').textContent = UI.theme; byIdEl('fullBtn').textContent = UI.expand;
+
+  /* ---------- palette: named colours with a dark and a darker light-theme twin ---------- */
+  const PAL = {
+    slate: ['#9aa3b2', '#687284'], cyan: ['#22b8cf', '#0e8fa3'], amber: ['#f2a93b', '#b87406'], violet: ['#8b6cff', '#6a4be0'],
+    purple: ['#c05cf2', '#9b3fc9'], red: ['#ff5c6c', '#d63345'], green: ['#2fc472', '#188a4d'], orange: ['#f08c3a', '#c4641a'],
+    blue: ['#4fa3ff', '#2468d1'], pink: ['#f062b0', '#c0307e'], teal: ['#2ec4b6', '#13897e'], lime: ['#9bd04a', '#5b8a12'],
+  };
+  const groups = A.groups || {};
+  const gcol = g => { const c = groups[g] && groups[g].color; if (Array.isArray(c)) return c; if (c && typeof c === 'object') return [c.dark, c.light]; return PAL[c] || PAL.slate; };
+  const gk = Object.keys(groups);
+  const darkVars = gk.map(g => `--g-${g}:${gcol(g)[0]};`).join(''), lightVars = gk.map(g => `--g-${g}:${gcol(g)[1]};`).join('');
+  document.getElementById('groupCss').textContent =
+    `:root{${lightVars}}:root[data-theme="dark"]{${darkVars}}` +
+    gk.map(g => `[data-g="${g}"]{--gc:var(--g-${g})}`).join('');
+
+  /* ---------- icons ---------- */
+  function ico(k, extra = '') {
+    if (!k) return '';
+    if (k.startsWith('svg:')) return `<svg class="i ${extra}" viewBox="0 0 24 24" aria-hidden="true">${k.slice(4)}</svg>`;
+    const e = ICONS[k];
+    if (!e) return `<svg class="i miss ${extra}" data-miss="${esc(k)}" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" stroke-dasharray="3 3"/><path d="M12 9v4M12 16h.01"/></svg>`;
+    if (e.t === 'svg') return `<svg class="i ${extra}" viewBox="${e.vb || '0 0 24 24'}" aria-hidden="true">${e.body}</svg>`;
+    if (e.srcDark) return `<img class="ic${e.plate ? ' plate' : ''} ${extra}" src="${e.src}" data-light="${e.src}" data-dark="${e.srcDark}" alt="">`;
+    return `<img class="ic${e.plate ? ' plate' : ''} ${extra}" src="${e.src}" alt="">`;
+  }
+
+  /* ---------- header ---------- */
+  document.getElementById('title').textContent = A.title || 'Architecture';
+  const subEl = document.getElementById('subtitle'); if (A.subtitle) subEl.innerHTML = A.subtitle; else subEl.remove();
+  if (A.boardTitle) document.getElementById('boardTitle').textContent = A.boardTitle;
+  if (A.hint) document.getElementById('hint').textContent = A.hint;
+  document.getElementById('credits').innerHTML = (A.credits || []).map(c => `<span>${c}</span>`).join('');
+
+  /* ---------- model ---------- */
+  const nodes = (A.nodes || []).map(n => ({ w: 120, h: 100, tech: [], ...n }));
+  const COMP = A.composites || {};
+  Object.entries(COMP).forEach(([pid, c]) => (c.subs || []).forEach(s => { s.parent = pid; s.w = s.w || 190; s.h = s.h || 46; s.tech = s.tech || []; }));
+  const subsAll = Object.values(COMP).flatMap(c => c.subs || []);
+  const byId = Object.fromEntries([...nodes, ...subsAll].map(n => [n.id, n]));
+  nodes.forEach(n => { if (COMP[n.id]) n.comp = true; });
+  const edges = (A.edges || []).map((e, i) => ({ id: 'e' + i, ...e }));
+  const problems = [];
+  edges.forEach(e => { if (!byId[e.from] || !byId[e.to]) problems.push(`edge ${e.from}→${e.to}: unknown endpoint`); });
+
+  /* ---------- geometry ---------- */
+  const ctr = n => ({ x: n.x + n.w / 2, y: n.y + n.h / 2 });
+  /* anchor spec: 'r', 'l@.3', 'b@.7', 't'. Fraction runs top→bottom on l/r and left→right on t/b. */
+  /* top-level tiles are bare icons: l/r/t edges meet the 56px icon (with a 6px gap), b edges leave below the label */
+  const IC = 56, GAP = 6;
+  const iconBox = n => n.parent ? { x: n.x, y: n.y, w: n.w, h: n.h } : { x: n.x + n.w / 2 - IC / 2, y: n.y + 4, w: IC, h: IC };
+  function anchorSpec(n, spec) {
+    const [side, f0] = spec.split('@'); const f = f0 === undefined ? 0.5 : parseFloat(f0);
+    const b = iconBox(n), g = n.parent ? 0 : GAP;
+    if (side === 'r') return { x: b.x + b.w + g, y: b.y + b.h * f, dx: 1, dy: 0 };
+    if (side === 'l') return { x: b.x - g, y: b.y + b.h * f, dx: -1, dy: 0 };
+    if (side === 't') return { x: b.x + b.w * f, y: b.y - g, dx: 0, dy: -1 };
+    return { x: n.x + n.w / 2 + (f - 0.5) * b.w, y: n.y + n.h + (n.parent ? 0 : 2), dx: 0, dy: 1 };
+  }
+  function anchor(n, other, spec) {
+    if (spec) return anchorSpec(n, spec);
+    const c = ctr(n), o = ctr(other);
+    if (Math.abs(o.x - c.x) > (n.w + other.w) / 2) return anchorSpec(n, o.x > c.x ? 'r' : 'l');
+    return anchorSpec(n, o.y > c.y ? 'b' : 't');
+  }
+  function pathFor(e) {
+    const a = byId[e.from], b = byId[e.to], p = anchor(a, b, e.s), q = anchor(b, a, e.t);
+    const dist = Math.hypot(q.x - p.x, q.y - p.y);
+    const kk = pt => pt.dy ? Math.max(40, Math.min(110, dist * 0.45)) : Math.max(24, Math.min(160, Math.abs(q.x - p.x) / 2));
+    const k1 = e.k1 ?? kk(p), k2 = e.k2 ?? kk(q);
+    const clampY = y => Math.max(4, Math.min(H - 4, y));
+    const c1 = { x: p.x + p.dx * k1, y: clampY(p.y + p.dy * k1) }, c2 = { x: q.x + q.dx * k2, y: clampY(q.y + q.dy * k2) };
+    const u = e.at ?? 0.5, v = 1 - u, B = (a0, a1, a2, a3) => v * v * v * a0 + 3 * v * v * u * a1 + 3 * v * u * u * a2 + u * u * u * a3;
+    const mid = { x: B(p.x, c1.x, c2.x, q.x) + (e.lx || 0), y: B(p.y, c1.y, c2.y, q.y) + (e.ly || 0) };
+    return { d: `M${p.x},${p.y} C${c1.x},${c1.y} ${c2.x},${c2.y} ${q.x},${q.y}`, mid };
+  }
+
+  /* ---------- render board ---------- */
+  const stage = document.getElementById('stage'), fitEl = document.getElementById('fit'), view = document.getElementById('view');
+  stage.style.width = W + 'px'; stage.style.height = H + 'px';
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'edges'); svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('aria-hidden', 'true');
+  const mk = id => `<marker id="mk-${id}" class="mk-${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z"/></marker>`;
+  let h = `<defs>${mk('base')}${mk('warn')}${mk('on')}</defs>`;
+  edges.forEach((e, i) => {
+    if (!byId[e.from] || !byId[e.to]) return;
+    const { d, mid } = pathFor(e);
+    const cls = ['edge', e.style || '', e.both ? 'both' : ''].join(' ').trim();
+    h += `<g class="${cls}" data-id="${e.id}" data-from="${e.from}" data-to="${e.to}"><path d="${d}"/>` +
+      (e.style === 'off' ? '' : (() => { const bg = ((i * 0.47) % 2.4).toFixed(2); /* hidden until its motion starts, or it sits at the canvas origin */
+        return `<circle r="2.6" visibility="hidden"><set attributeName="visibility" to="visible" begin="${bg}s"/><animateMotion dur="${(2.8 + (i % 5) * 0.3).toFixed(1)}s" begin="${bg}s" repeatCount="indefinite" path="${d}"/></circle>`; })()) +
+      (e.label ? `<text x="${mid.x}" y="${mid.y - 5}" text-anchor="middle">${esc(e.label)}</text>` : '') + `</g>`;
+  });
+  svg.innerHTML = h; stage.appendChild(svg);
+
+  const els = {};
+  const place = (b, n) => { b.style.left = n.x + 'px'; b.style.top = n.y + 'px'; b.style.width = n.w + 'px'; b.style.height = n.h + 'px'; };
+  nodes.forEach((n, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.id = n.id; b.dataset.g = n.g; place(b, n);
+    b.className = 'node' + (n.comp ? ' comp' : '') + (n.off ? ' off' : '');
+    b.setAttribute('aria-haspopup', 'dialog');
+    if (n.comp) b.setAttribute('aria-expanded', 'false');
+    b.setAttribute('aria-label', `${n.label}${n.sub ? ', ' + n.sub : ''}${n.comp ? ', ' + UI.opensParts : ''}`);
+    b.innerHTML = `${n.comp ? '<span class="badge" aria-hidden="true"></span>' : ''}${ico(n.icon)}<span class="tx"><b>${esc(n.label)}</b>${n.sub ? `<small>${esc(n.sub)}</small>` : ''}</span>`;
+    b.style.animationDelay = (i * 25) + 'ms';
+    stage.appendChild(b); els[n.id] = b;
+  });
+
+  /* ---------- composite overlays ---------- */
+  const ovls = {}, openSet = new Set();
+  const isOpen = id => openSet.has(id);
+  /* wire modes: v (vertical), h (horizontal curve), lbus / rbus (orthogonal via the overlay's left/right gutter; off = gutter distance) */
+  function wirePath(a, b, o, box) {
+    const R = s => ({ l: s.x, r: s.x + s.w, t: s.y, b: s.y + s.h, cx: s.x + s.w / 2, cy: s.y + s.h / 2 });
+    const P = R(a), Q = R(b), mode = o.mode || 'v', off = o.off ?? 8;
+    if (mode === 'lbus') return `M${P.l} ${P.cy} H${off} V${Q.cy} H${Q.l - 1}`;
+    if (mode === 'rbus') return `M${P.r} ${P.cy} H${box.w - off} V${Q.cy} H${Q.r + 1}`;
+    if (mode === 'h') { const k = Math.max(30, (Q.l - P.r) / 2); return `M${P.r} ${P.cy} C${P.r + k} ${P.cy}, ${Q.l - k} ${Q.cy}, ${Q.l - 1} ${Q.cy}`; }
+    return Q.t > P.b ? `M${P.cx} ${P.b} V${Q.t - 1}` : `M${P.cx} ${P.t} V${Q.b + 1}`;
+  }
+  Object.entries(COMP).forEach(([pid, c]) => {
+    const local = Object.fromEntries((c.subs || []).map(s => [s.id, s]));
+    const o = document.createElement('div');
+    o.className = 'ovl'; o.hidden = true; o.dataset.comp = pid;
+    const accentG = c.g || (byId[pid] && byId[pid].g);
+    o.style.cssText = `left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px;--oc:var(--g-${accentG}, var(--accent))`;
+    const wires = (c.wires || []).map(w => {
+      const [f, t, opt = {}] = w;
+      if (!local[f] || !local[t]) { problems.push(`wire ${pid}: ${f}→${t} unknown`); return ''; }
+      const m = opt.style === 'bad' ? 'bad' : opt.style === 'return' ? 'warn' : 'oc';
+      return `<path class="w ${opt.style || ''}" data-from="${f}" data-to="${t}" d="${wirePath(local[f], local[t], opt, c)}" marker-end="url(#m-${pid}-${m})"${opt.both ? ` marker-start="url(#m-${pid}-${m})"` : ''}/>`;
+    }).join('');
+    const mkr = m => `<marker id="m-${pid}-${m}" class="${m}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker>`;
+    o.innerHTML = `<div class="ovl-head"><b>${ico(c.icon || (byId[pid] && byId[pid].icon))}${esc(c.title || byId[pid].label)}</b><button type="button" class="ovl-close">${esc(UI.close)}</button></div>
+      <svg class="wires" width="${c.w}" height="${c.h}" aria-hidden="true"><defs>${mkr('oc')}${mkr('warn')}${mkr('bad')}</defs>${wires}
+      ${(c.labels || []).map(([x, y, t, cls]) => `<text class="lbl ${cls || ''}" x="${x}" y="${y}">${esc(t)}</text>`).join('')}</svg>
+      ${c.foot ? `<div class="ovl-foot">${c.foot}</div>` : ''}`;
+    (c.subs || []).forEach(s => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.dataset.id = s.id; b.dataset.g = s.g || accentG; place(b, s);
+      b.setAttribute('aria-haspopup', 'dialog');
+      const kind = s.kind || 'sub';
+      if (kind === 'topic') {
+        b.className = 'topic'; b.setAttribute('aria-label', `${s.label}${s.chips ? ', ' + s.chips.length + ' ' + UI.events.toLowerCase() : ''}`);
+        b.innerHTML = `<b>${esc(s.label)}</b>` + (s.chips || []).map(ch => `<span class="chip">${esc(ch).replace(/_/g, '_<wbr>')}</span>`).join('');
+      } else if (kind === 'bar') {
+        b.className = 'bar' + (s.off ? ' off' : ''); b.innerHTML = `${ico(s.icon)}<span>${esc(s.text || s.label)}</span>`;
+      } else if (kind === 'logo') {
+        b.className = 'sub logo' + (s.dark ? ' dark' : ''); b.setAttribute('aria-label', `${s.label}${s.sub ? ', ' + s.sub : ''}`);
+        b.innerHTML = ico(s.icon);
+      } else {
+        b.className = 'sub' + (s.off ? ' off' : '');
+        b.innerHTML = `${ico(s.icon)}<span class="tx"><b>${esc(s.label)}</b>${s.sub ? `<small>${esc(s.sub)}</small>` : ''}</span>`;
+      }
+      o.appendChild(b); els[s.id] = b;
+    });
+    o.querySelector('.ovl-close').addEventListener('click', ev => { ev.stopPropagation(); setOpen(pid, false); if (popFor && (popFor === pid || byId[popFor].parent === pid)) closePop(); });
+    stage.appendChild(o); ovls[pid] = o;
+  });
+  function setOpen(id, on) {
+    if (id === null) openSet.clear(); else if (on) openSet.add(id); else openSet.delete(id);
+    Object.entries(ovls).forEach(([pid, o]) => { o.hidden = !openSet.has(pid); if (els[pid]) els[pid].setAttribute('aria-expanded', String(openSet.has(pid))); });
+  }
+  const edgeEls = {}; svg.querySelectorAll('.edge').forEach(g => { edgeEls[g.dataset.id] = g; });
+
+  /* ---------- legend ---------- */
+  const usedG = [...new Set([...nodes, ...subsAll].map(n => n.g).filter(Boolean))].filter(g => groups[g]);
+  const lineSw = (cls, dash) => `<svg class="ln" viewBox="0 0 28 10" aria-hidden="true"><path d="M1 5H24" style="stroke:${cls};${dash ? 'stroke-dasharray:' + dash : ''}"/><path d="M22 2 L27 5 L22 8 z" style="fill:${cls};stroke:none"/></svg>`;
+  const styles = new Set(edges.map(e => e.style || 'call'));
+  document.getElementById('legend').innerHTML =
+    usedG.map(g => `<span data-g="${g}"><i></i>${esc(groups[g].label || g)}</span>`).join('') +
+    `<span>${lineSw('var(--muted)')}${esc(UI.legendCall)}</span>` +
+    (styles.has('return') ? `<span>${lineSw('var(--warn)', '5 4')}${esc(UI.legendReturn)}</span>` : '') +
+    (styles.has('off') ? `<span>${lineSw('var(--muted)', '2 5')}${esc(UI.legendOff)}</span>` : '') +
+    (Object.keys(COMP).length ? `<span><b style="color:var(--fg)">+</b> ${esc(UI.opensParts)}</span>` : '');
+
+  /* ---------- highlight ---------- */
+  let popFor = null, popTrigger = null;
+  function setActive(id) {
+    stage.querySelectorAll('[data-near]').forEach(x => x.removeAttribute('data-near'));
+    stage.querySelectorAll('[data-current]').forEach(x => x.removeAttribute('data-current'));
+    Object.values(edgeEls).forEach(g => g.removeAttribute('data-on'));
+    if (!id || !byId[id]) { stage.removeAttribute('data-active'); return; }
+    if (!byId[id].parent) {
+      stage.setAttribute('data-active', '');
+      els[id].setAttribute('data-near', '');
+      for (const e of edges) if ((e.from === id || e.to === id) && edgeEls[e.id]) { edgeEls[e.id].setAttribute('data-on', ''); els[e.from].setAttribute('data-near', ''); els[e.to].setAttribute('data-near', ''); }
+    }
+    els[id].setAttribute('data-current', '');
+  }
+
+  /* ---------- hover tip ---------- */
+  const tip = document.getElementById('tip');
+  let tipTimer = null;
+  function showTip(id) {
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => {
+      const n = byId[id], el = els[id]; if (!n || !el || popFor === id) return;
+      const name = (n.kind === 'logo' || n.kind === 'topic') ? n.label : '';
+      const txt = [name, n.svc].filter(Boolean).join(' · ') || n.label;
+      tip.textContent = txt + '  · ' + UI.clickForDetails; tip.hidden = false;
+      const r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+      let x = r.left + r.width / 2 - tw / 2, y = r.top - th - 8;
+      if (y < 8) y = r.bottom + 8;
+      tip.style.left = Math.max(8, Math.min(innerWidth - tw - 8, x)) + 'px'; tip.style.top = y + 'px';
+    }, 260);
+  }
+  const hideTip = () => { clearTimeout(tipTimer); tip.hidden = true; };
+
+  /* ---------- click popover ---------- */
+  const pop = document.getElementById('pop');
+  function popHTML(id) {
+    const n = byId[id], parent = n.parent ? byId[n.parent] : null;
+    const grp = (groups[n.g] && groups[n.g].label) || '';
+    const tags = (arr) => `<dd class="tags">${arr.map(t => `<span>${esc(t)}</span>`).join('')}</dd>`;
+    const isComp = !!COMP[id];
+    return `<span class="pop-arrow" aria-hidden="true"></span>
+      <div class="pop-head">${ico(n.icon) || '<span></span>'}<div><div class="pop-grp">${esc(grp)}${parent ? ` · ${esc(UI.insideOf)} ${esc(parent.label)}` : ''}</div><h3 id="popTitle">${esc(n.label)}</h3></div>
+      <button type="button" class="pop-x" aria-label="${esc(UI.closeDetails)}">×</button></div>
+      <dl>
+        ${n.svc ? `<dt>${esc(A.serviceLabel || 'Service')}</dt><dd class="svc">${esc(n.svc)}</dd>` : ''}
+        ${n.off ? `<dt>${esc(UI.status)}</dt><dd class="off-note">${esc(typeof n.off === 'string' ? n.off : UI.optionalOff)}</dd>` : ''}
+        ${n.what ? `<dt>${esc(UI.what)}</dt><dd>${n.what}</dd>` : ''}
+        ${n.why ? `<dt>${esc(UI.why)}</dt><dd>${n.why}</dd>` : ''}
+        ${n.tech && n.tech.length ? `<dt>${esc(UI.tech)}</dt>${tags(n.tech)}` : ''}
+        ${n.chips && n.chips.length ? `<dt>${esc(UI.events)}</dt>${tags(n.chips)}` : ''}
+        ${isComp ? `<dt>${esc(UI.inside)}</dt><dd>${COMP[id].subs.length} ${esc(UI.parts)}</dd>` : ''}
+      </dl>
+      ${isComp ? `<div class="pop-act"><button type="button" class="btn" data-parts>${esc(isOpen(id) ? UI.hideParts : UI.showParts)}</button></div>` : ''}`;
+  }
+  const rectOf = el => el.getBoundingClientRect();
+  function placePop() {
+    if (!popFor) return;
+    const anchorEl = (COMP[popFor] && isOpen(popFor)) ? ovls[popFor] : els[popFor];
+    const iconEl = anchorEl === els[popFor] ? (els[popFor].querySelector(':scope > .ic, :scope > svg.i') || anchorEl) : anchorEl;
+    if (!anchorEl || anchorEl.closest('[hidden]')) { closePop(); return; }
+    if (innerWidth <= 600) { pop.dataset.side = 'sheet'; pop.style.left = ''; pop.style.top = ''; return; }
+    const r = rectOf(anchorEl), m = 16, gap = 12, vw = innerWidth, vh = innerHeight;
+    const pw = pop.offsetWidth, ph = pop.offsetHeight;
+    const ir = rectOf(iconEl), cy = ir.top + ir.height / 2, cx = ir.left + ir.width / 2; /* arrow points at the icon */
+    const clampX = x => Math.max(m, Math.min(vw - pw - m, x)), clampY = y => Math.max(m, Math.min(vh - ph - m, y));
+    const cands = [
+      { side: 'right', x: r.right + gap, y: clampY(cy - ph / 2), ok: r.right + gap + pw <= vw - m },
+      { side: 'left', x: r.left - gap - pw, y: clampY(cy - ph / 2), ok: r.left - gap - pw >= m },
+      { side: 'bottom', x: clampX(cx - pw / 2), y: r.bottom + gap, ok: r.bottom + gap + ph <= vh - m },
+      { side: 'top', x: clampX(cx - pw / 2), y: r.top - gap - ph, ok: r.top - gap - ph >= m },
+    ];
+    /* first side that fits without covering the anchor; for an open composite the anchor is its whole overlay */
+    let c = cands.find(k => k.ok);
+    if (!c) c = { side: 'inside', x: clampX(r.right - pw - 8), y: clampY(r.top + 8) };
+    pop.dataset.side = c.side; pop.style.left = c.x + 'px'; pop.style.top = c.y + 'px';
+    const arrow = pop.querySelector('.pop-arrow');
+    if (c.side === 'right' || c.side === 'left') { arrow.style.top = Math.max(14, Math.min(ph - 26, cy - c.y - 6)) + 'px'; arrow.style.left = c.side === 'right' ? '-7px' : ''; arrow.style.display = ''; }
+    else if (c.side === 'bottom' || c.side === 'top') { arrow.style.left = Math.max(14, Math.min(pw - 26, cx - c.x - 6)) + 'px'; arrow.style.top = c.side === 'bottom' ? '-7px' : ''; arrow.style.display = ''; }
+    else arrow.style.display = 'none';
+  }
+  function openPop(id, trigger) {
+    hideTip();
+    const n = byId[id];
+    stage.querySelectorAll('[data-pop]').forEach(x => x.removeAttribute('data-pop'));
+    popFor = id; popTrigger = trigger || els[id];
+    els[id].setAttribute('data-pop', '');
+    pop.style.setProperty('--pc', n.g ? `var(--g-${n.g})` : 'var(--accent)');
+    pop.innerHTML = popHTML(id); pop.hidden = false;
+    pop.style.left = '-9999px'; pop.style.top = '0px';
+    placePop();
+    setActive(id);
+    pop.focus({ preventScroll: true });
+  }
+  function closePop(returnFocus) {
+    if (!popFor) return;
+    const t = popTrigger; stage.querySelectorAll('[data-pop]').forEach(x => x.removeAttribute('data-pop'));
+    popFor = null; popTrigger = null; pop.hidden = true; setActive(null);
+    if (returnFocus && t && !t.closest('[hidden]')) t.focus({ preventScroll: true });
+  }
+  pop.addEventListener('click', ev => {
+    if (ev.target.closest('.pop-x')) { closePop(true); return; }
+    const parts = ev.target.closest('[data-parts]');
+    if (parts && popFor) { const id = popFor; setOpen(id, !isOpen(id)); openPop(id, els[id]); }
+  });
+
+  /* ---------- pointer + keyboard ---------- */
+  stage.addEventListener('pointerover', ev => {
+    const b = ev.target.closest('[data-id]'); if (!b) return;
+    if (!popFor) setActive(b.dataset.id);
+    if (ev.pointerType !== 'touch') showTip(b.dataset.id);
+  });
+  stage.addEventListener('pointerout', ev => { const b = ev.target.closest('[data-id]'); if (b && !b.contains(ev.relatedTarget)) hideTip(); });
+  stage.addEventListener('pointerleave', () => { hideTip(); if (!popFor) setActive(null); });
+  stage.addEventListener('focusin', ev => { const b = ev.target.closest('[data-id]'); if (b && !popFor) setActive(b.dataset.id); });
+  stage.addEventListener('click', ev => {
+    if (ev.button !== 0) return;
+    const b = ev.target.closest('[data-id]');
+    if (!b) { if (!ev.target.closest('.ovl')) closePop(); return; }
+    const id = b.dataset.id;
+    if (COMP[id]) {
+      if (isOpen(id)) { setOpen(id, false); closePop(); return; }
+      setOpen(id, true); openPop(id, b); return;
+    }
+    if (popFor === id) closePop(); else openPop(id, b);
+  });
+  document.addEventListener('pointerdown', ev => {
+    if (!popFor) return;
+    if (ev.target.closest('#pop') || ev.target.closest('#stage [data-id]') || ev.target.closest('.ovl') || ev.target.closest('.tools')) return;
+    closePop();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (popFor) { closePop(true); return; }
+    if (openSet.size) { setOpen(null); return; }
+    if (board.classList.contains('is-full')) { if (document.fullscreenElement) document.exitFullscreen(); else setFull(false); }
+  });
+  addEventListener('resize', placePop);
+  view.addEventListener('scroll', placePop, { passive: true });
+  addEventListener('scroll', placePop, { passive: true });
+
+  /* ---------- fit / zoom / theme / full ---------- */
+  let zoom = 1;
+  const board = document.getElementById('board');
+  function fit() {
+    const s = Math.min(1.8, Math.max(0.62, Math.min(1, (view.clientWidth - 8) / W)) * zoom);
+    stage.style.transform = `scale(${s})`; fitEl.style.width = (W * s) + 'px'; fitEl.style.height = (H * s) + 'px';
+    requestAnimationFrame(placePop);
+  }
+  new ResizeObserver(fit).observe(view);
+  document.getElementById('zoomIn').addEventListener('click', () => { zoom = Math.min(1.8, zoom + 0.15); fit(); });
+  document.getElementById('zoomOut').addEventListener('click', () => { zoom = Math.max(0.6, zoom - 0.15); fit(); });
+  document.getElementById('zoomFit').addEventListener('click', () => { zoom = 1; fit(); });
+  const fullBtn = document.getElementById('fullBtn');
+  const setFull = on => { board.classList.toggle('is-full', on); fullBtn.textContent = on ? UI.close : UI.expand; root.style.overflow = on ? 'hidden' : ''; fit(); };
+  fullBtn.addEventListener('click', () => {
+    const on = !board.classList.contains('is-full');
+    if (EMBED) {
+      /* inside an iframe "expand" means the whole screen: the Fullscreen API on this document, or the standalone page in a
+         new tab where that API is missing (iPhone Safari) */
+      if (on && document.fullscreenEnabled) { root.requestFullscreen().catch(() => setFull(true)); return; }
+      if (on) { window.open(location.pathname, '_blank', 'noopener'); return; }
+      if (document.fullscreenElement) { document.exitFullscreen(); return; }
+    }
+    setFull(on);
+  });
+  if (EMBED) document.addEventListener('fullscreenchange', () => setFull(!!document.fullscreenElement));
+  const themeBtn = document.getElementById('themeBtn');
+  if (!EMBED) try { const t = localStorage.getItem('arch-theme'); if (t) root.dataset.theme = t; } catch (e) {}
+  /* embedded: tell the host page how tall the board is, so its iframe never scrolls or leaves a gap */
+  if (EMBED && window.parent !== window) {
+    const pageEl = document.querySelector('.page');
+    let lastH = 0;
+    const postH = () => {
+      if (board.classList.contains('is-full')) return;
+      const h = Math.ceil(pageEl.getBoundingClientRect().height);
+      if (h && h !== lastH) { lastH = h; window.parent.postMessage({ type: 'arch-board:height', h }, '*'); }
+    };
+    new ResizeObserver(postH).observe(pageEl); postH();
+  }
+  themeBtn.addEventListener('click', () => {
+    const cur = root.dataset.theme || 'light';
+    root.dataset.theme = cur === 'light' ? 'dark' : 'light';
+    try { localStorage.setItem('arch-theme', root.dataset.theme); } catch (e) {}
+  });
+
+  /* icons that ship light/dark twins (some AWS resource icons) follow the theme */
+  const swapIcons = () => { const d = root.dataset.theme === 'dark'; document.querySelectorAll('img[data-dark]').forEach(i => { i.src = d ? i.dataset.dark : i.dataset.light; }); };
+  new MutationObserver(swapIcons).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  swapIcons();
+  const popObs = new MutationObserver(swapIcons); popObs.observe(pop, { childList: true });
+  if (problems.length) console.warn('[architecture-design]', problems);
+  /* hook for scripts/check_layout.py: geometry in canvas units, no behaviour */
+  window.__arch = { W, H, nodes, COMP, edges, byId, problems, open: id => setOpen(id, true), closeAll: () => { setOpen(null); closePop(); }, popFor: () => popFor };
+})();
+</script>
+</body>
+</html>

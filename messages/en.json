@@ -124,7 +124,7 @@
       "title": "Architecture design",
       "hint": "Hover or tap a component to light its path and see what it does.",
       "auto": "Built from this project's stack.",
-      "boardHint": "Click any icon for the exact cloud service and why it is there. Icons with + open to show their parts.",
+      "boardHint": "Click any icon for the exact service and why it is there. Icons with + open to show their parts.",
       "boardFrame": "Interactive architecture board",
       "expand": "Expand",
       "close": "Close the expanded view",

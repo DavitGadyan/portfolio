@@ -1,0 +1,74 @@
+---
+title: "Avatar de vídeo con IA full-duplex que escucha mientras habla"
+coverAlt: "Portada de AI Avatar sobre fondo claro: el título AI Avatar con la etiqueta Full-duplex, voice plus face, one GPU, la frase Listens while it speaks (un modelo oye a quien llama y mueve la voz y la cara en cada paso de 80 ms, mientras Claude pone las palabras), cuatro puntos medibles (la boca sigue a la cara real, correlación de 0,70 a 0,95; modelo de voz de 7B en 8,6 GB de VRAM con un paso p95 de 43 ms sobre 80 ms; ojos en la cámara en el 98,75% de los fotogramas; interrupción decidida en 400 ms y cortada en un límite de palabra), una ventana con la llamada simulada real, una cara de diagnóstico dibujada con la etiqueta AI-GENERATED junto a su registro de eventos con una interrupción decidida en 340 ms, y una tarjeta: un único estado del modelo para voz y cara, oír, hablar, moverse, Claude decide qué y el modelo decide cuándo"
+summary: "La mayoría de los avatares de vídeo son un bot de voz con una cara encima: esperan al silencio, responden tarde, se quedan quietos mientras hablas y los labios se desfasan de la voz. Construí un avatar con IA de una persona que da su consentimiento, en el que un único modelo de voz oye y habla en cada paso de 80 ms, un modelo de gestos que diseñé convierte ese mismo estado del modelo en la cara, y Claude pone las palabras. El modelo de 7B cabe en la GPU de 16 GB de un portátil con 4 bits, y el render de la cara sigue ahora la boca real con una correlación de 0,95."
+description: "Avatar de vídeo con IA full-duplex: modelo de voz PersonaPlex-7B en 4 bits, modelo de gestos propio de 61M, cara con LivePortrait, Claude para las palabras, WebRTC y seguridad."
+outcomes:
+  - "La boca sigue a la cara real: correlación con la grabación del propietario de 0,70 → 0,95 tras corregir el centrado del movimiento."
+  - "El modelo de voz de 7B cabe en una GPU de 16 GB: 16,7 GB de pesos → 8,56 GB de VRAM máxima, paso p95 de 43 ms sobre 80 ms."
+  - "Ojos en la cámara en el 98,75% de los fotogramas, frente al 54% en la grabación original, con 4 de 4 parpadeos iguales."
+  - "Una interrupción real se decide en 400 ms (límite 500 ms) y se corta en un límite de palabra: 340 ms en la llamada simulada."
+---
+
+## El encargo
+
+Construir un avatar con IA de una persona que da su consentimiento, el propietario del proyecto, capaz de mantener una videollamada cara a cara en el navegador con su propia cara y su propia voz. Tiene que sentirse como hablar con una persona y no con un walkie-talkie, debe decir que es una IA, y nunca se puede cargar en él la cara ni la voz de nadie más.
+
+## Lo que tenía que averiguar
+
+- **¿Quién decide cuándo hablar?** Un modelo de voz que oye y habla en el mismo paso de 80 ms, para que las respuestas, los asentimientos y las pausas salgan del modelo y no de temporizadores de silencio.
+- **¿Quién decide qué decir?** Claude escribe las palabras, y un inyector de texto deja que el modelo de voz elija solo el momento de cada palabra, nunca la palabra.
+- **¿Cómo se mantienen juntas la voz y la cara?** Las dos salen del mismo estado del modelo en el mismo paso, así que no hay una línea de retardo de lip-sync que se pueda desfasar.
+- **¿Cabe en una GPU?** El modelo de voz de 7B necesita 16,7 GB en bf16, más de los 16 GB del portátil, así que tenía que correr en 4 bits dentro del presupuesto de 80 ms.
+- **¿Cómo demuestro que parece natural?** Con un conjunto de evaluaciones que mide el momento de respuesta, las reacciones mientras escucha y la mirada, junto a las cifras que Nuance Labs publicó para personas y para su avatar Emma.
+
+## Dónde estaba el problema de verdad
+
+El stack habitual encadena reconocimiento de voz, un modelo de lenguaje, texto a voz y un modelo de cara, y cada parte espera a la anterior. Por eso esos avatares responden tarde, no pueden asentir mientras hablas y se desincronizan. Un modelo de lenguaje mejor no arregla nada de eso, así que el ritmo pasó a ser trabajo de un único modelo de voz full-duplex y Claude se quedó con el contenido, con la cascada clásica guardada solo como base para medir.
+
+## El producto en uso
+
+Estas capturas salen del modo simulado en el Mac de desarrollo: una cara de diagnóstico dibujada, voz simulada y un modelo de lenguaje con respuestas fijas, pero con el controlador de turnos, el transporte, el ritmo y el registro de eventos reales. Los renders de la cara real del propietario se miden más abajo pero no se muestran, porque el proyecto no publica material de identidad antes de que exista el registro de consentimiento.
+
+![La llamada simulada mientras escucha en el camino base: una cara dibujada con las etiquetas AI AVATAR (MOCK) y AI-GENERATED bajo la etiqueta de la página AI AVATAR: not a real person, y debajo el registro de eventos en directo con un asentimiento y un "right" audible mientras habla el usuario, una petición especulativa de respuesta ante un indicio de fin de turno, una ceja levantada antes de hablar y una mirada fuera mientras piensa](/images/portfolio/ai-avatar-listening.jpg)
+
+![La misma llamada cuando el usuario habla encima del avatar: el estado pasa de hablar a solapamiento y luego a escuchar con el motivo interruption, el registro interrupt dice decided_ms 340, la petición de respuesta se cancela y el avatar deja de hablar, y después siguen parpadeos y una ceja levantada](/images/portfolio/ai-avatar-interruption.jpg)
+
+![El avatar hablando con la boca abierta mientras la respuesta se sintetiza cláusula a cláusula: llega la última cláusula, termina la respuesta, siguen las peticiones de texto a voz y el primer audio de cada cláusula, y empieza el habla del avatar](/images/portfolio/ai-avatar-speaking.jpg)
+
+![El camino dúplex con modelos de prueba, donde el render simulado solo sombrea el fotograma según la mandíbula: el registro muestra las palabras del usuario, una petición especulativa al modelo de lenguaje, una mirada fuera mientras piensa y la vuelta de la mirada cuando llega la primera palabra, después el turno del usuario confirmado y el inicio del habla del avatar](/images/portfolio/ai-avatar-duplex-path.jpg)
+
+## Qué construí
+
+**Un paso para la voz y la cara.** Cada 80 ms la sesión dúplex envía el audio del usuario a NVIDIA PersonaPlex-7B, un modelo de voz full-duplex que oye y habla a la vez. Devuelve 80 ms de voz, un token de texto y su estado oculto, y mi modelo de gestos convierte ese estado en dos fotogramas de movimiento de la cara, así que los labios y la voz salen del mismo instante.
+
+**Claude decide qué, el modelo decide cuándo.** Un reconocedor lateral transcribe al usuario y el pensador pregunta a Claude por adelantado tras una pausa de 160 ms, y vuelve a preguntar si cambian las palabras. Después el inyector de texto ofrece al modelo de voz solo la siguiente palabra de la respuesta de Claude o una breve respuesta de escucha, así el modelo elige el momento de cada palabra, asentimiento y duda mientras las palabras siguen siendo de Claude.
+
+**Un modelo de gestos que reacciona mientras escucha.** Es un transformer causal de unos 61M parámetros que lee el estado del modelo de voz, el movimiento de la cara del usuario desde la cámara y su propio último movimiento. Escribe 73 valores por fotograma para LivePortrait, que mueve un único fotograma de identidad del propietario, y una regla de mirada mantiene los ojos en la cámara al menos el 80% del tiempo.
+
+**Un modelo de 7B en un portátil.** El transformer principal corre en NF4 de 4 bits con CUDA graphs. Con pesos aleatorios en la RTX 4090 Laptop el paso tarda 43 ms en p95, 47,5 ms con el modelo de gestos, sobre 80 ms, con 8,56 GB de VRAM.
+
+**Seguridad en el código, no en un documento.** Solo se cargan la cara y la voz del propietario inscrito, y solo con una declaración de consentimiento grabada. El avatar dice que es una IA al empezar cada llamada y "AI-GENERATED" va dibujado en cada fotograma. Nunca pide contraseñas, códigos, datos de tarjeta, dinero ni acceso remoto, y ante señales de autolesión se queda en la llamada con una línea de crisis.
+
+**Evaluaciones y una base justa.** Una sonda de Playwright llama al avatar como una persona, graba ambos lados con un mismo reloj y puntúa el momento de respuesta, los asentimientos, las sonrisas y la mirada a partir de un registro de eventos en JSON Lines. Cada evaluación también corre en una cascada clásica con un controlador de turnos determinista, así cualquier mejora se mide y no se proclama.
+
+## Qué falló y cómo lo arreglé
+
+- **El primer render de la cara apenas movía la boca.** El movimiento se medía desde la mediana de una grabación hablando, lo que quitaba el 83% de la apertura de la boca. Medí una causa cada vez, tomé el movimiento desde el fotograma de identidad y, para el entrenamiento, desde la cara en reposo de cada persona, y la correlación de la boca subió de 0,70 a 0,95.
+- **Los ojos se dibujaban dos veces.** La expresión y la mirada los movían con una ganancia sin calibrar, así que el movimiento lateral era 2,7 veces el de la grabación. Ahora los ojos salen de una sola fuente con ganancias ajustadas a esta cara, y nueve renders de control quedan a entre 0,1 y 2,6 grados de la cámara.
+- **El código original no hacía lo que decía su nombre.** Al ejecutar el código real del modelo de voz en el portátil se vio que la llamada del estado oculto devuelve la entrada del transformer y que el selector de texto rompía la captura de CUDA graphs. Leí el estado en la cabeza de texto y reescribí el selector, y la descarga a CPU, que falló, se sustituyó por el perfil de 4 bits.
+
+## Riesgos y compromisos
+
+- Las cifras de velocidad y memoria son con pesos aleatorios. Los pesos reales, la calidad del sonido y el parecido del prompt de voz con la voz del propietario aún no están medidos.
+- Las medidas de la cara vienen de la CPU de un Mac a 8,8 s por fotograma, sobre un fotograma donde la cara mide solo 135 px, así que el tiempo real y la nitidez aún hay que demostrarlos en la GPU.
+- Los trabajos publicados sitúan a este modelo de voz solo en un 35% de solapamiento del momento de respuesta con personas. Llegar al umbral posterior del 60% puede requerir el entrenamiento de adaptadores previsto en una GPU alquilada.
+- Las reglas de seguridad son reglas simples sobre texto en inglés, así que pueden fallar con frases indirectas, y la marca de agua de audio y la firma C2PA son interfaces hasta instalar sus paquetes.
+
+## Cómo se mide el éxito
+
+Cada llamada escribe un registro en JSON Lines, así que cada cifra se puede recalcular. Los umbrales son un solapamiento del momento de respuesta con la latencia humana de al menos el 35% y después el 60%, puntuaciones visuales y de mirada junto a las cifras humanas publicadas, un tiempo de fotograma p99 de como mucho 40 ms sin cortes de audio en una prueba de 30 minutos, y el aviso de IA en el 100% de las llamadas.
+
+## Qué sigue
+
+Ejecutar los pesos reales de PersonaPlex en el portátil en 4 bits y compararlos con bf16, grabar la declaración de consentimiento y una sesión de captura, entrenar el modelo de gestos con conversaciones de videollamada y después con las llamadas del propio propietario, y sacar el primer informe completo del camino dúplex frente a la cascada y a las cifras publicadas.
