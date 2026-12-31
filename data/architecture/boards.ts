@@ -23,6 +23,13 @@ export const boards: Record<string, Board> = {
       es: 'Arquitectura del avatar de vídeo con IA full-duplex: el navegador envía micrófono y cámara por WebRTC a una sesión dúplex que corre cada 80 ms; el modelo de voz PersonaPlex-7B oye al usuario y devuelve la voz del avatar y su estado oculto, el modelo de gestos convierte ese estado en dos fotogramas de movimiento y el render LivePortrait dibuja la cara inscrita del propietario de vuelta al navegador; un pensador con un reconocedor pide las palabras a Claude y un inyector de texto deja que el modelo de voz marque su momento; el consentimiento y la seguridad controlan el fotograma de identidad y el prompt de voz; un registro de eventos alimenta las evaluaciones; la cascada base y el entrenamiento de gestos aparecen como opcionales.',
     },
   },
+  'triage-ontology-ai-decision-platform': {
+    img: { w: 1408, h: 754 },
+    alt: {
+      en: 'TRIAGE architecture: a business user works in a React and three.js web shell that calls one FastAPI service; the API checks every permission (default deny), writes PostgreSQL through governed actions, reads Neo4j through fixed templates and never calls a model; three worker processes take jobs from a PostgreSQL queue, project the data into Neo4j, pull rows from Databricks, Snowflake, PostgreSQL, Palantir Foundry and CSV, and run the agents (Ask the business, the insights run and the Decision Triage agent) with an evidence ledger and an answer checker; agents call Claude through a model registry with budgets; a separate voice process runs local speech models and 18 product tools over a WebSocket; MCP, A2A and the AI gateway are shown as roadmap.',
+      es: 'Arquitectura de TRIAGE: una persona de negocio trabaja en una interfaz web con React y three.js que llama a un único servicio FastAPI; la API comprueba cada permiso (denegar por defecto), escribe en PostgreSQL mediante acciones gobernadas, lee Neo4j con plantillas fijas y nunca llama a un modelo; tres procesos de fondo toman trabajos de una cola en PostgreSQL, proyectan los datos en Neo4j, traen filas de Databricks, Snowflake, PostgreSQL, Palantir Foundry y CSV, y ejecutan los agentes (Ask the business, el análisis multiagente y el agente Decision Triage) con un registro de pruebas y un verificador de respuestas; los agentes llaman a Claude a través de un registro de modelos con presupuestos; un proceso de voz aparte ejecuta modelos de voz locales y 18 herramientas del producto por WebSocket; MCP, A2A y la pasarela de IA aparecen como hoja de ruta.',
+    },
+  },
 };
 
 export const boardSrc = (slug: string, locale: string) => `/boards/${slug}/${locale}/`;

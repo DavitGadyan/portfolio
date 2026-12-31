@@ -4,8 +4,8 @@ date: 2026-12-18
 cover: /images/portfolio/triage-cover.jpg
 coverVideo: /videos/covers/triage-voice.mp4
 coverAlt: "TRIAGE cover on a light background: the TRIAGE mark and title with the label Ontology, Multi-agent, Voice, the line One centralized AI platform for the whole business (finance, payments, compliance and cases on one map, with the next best action ranked by its effect on the KPIs), four measurable points (voice answer with sources in 6.5 s; 67 of 78 candidate actions improve KPIs, ranked by effect; 3 of 3 planted problems found, the decoy never reported; unsourced numbers removed before they are spoken), a window with a real screen of the app, the 3D map of a demo bank next to the voice answer with its sources, and a panel: one platform instead of silos, ask, answer, action, agents and people work from the same facts, 1,515 API, 492 web and 33 browser tests passed"
-summary: "In most companies finance, payments, compliance and case work each sit in their own system, so nobody can say which action matters most this week. I built TRIAGE to put the whole business on one map, let agents and people work from the same facts, and rank the next best actions by their effect on the KPIs, with every number traceable to its source and every sensitive action waiting for a person. This use case is banking: for another business the data sources, objects, logic, analytics, agents and the whole AI workflow are built around its own operations."
-description: "Ontology AI decision platform: 3D business map, GraphRAG on Neo4j, multi-agent insights, voice assistant with sources, KPI-ranked actions and approvals on FastAPI and PostgreSQL."
+summary: "Every company is a set of castles: finance, payments, compliance and case work each run their own system, so nobody can say which action matters most this week, or why. I built TRIAGE to put the whole business on one map, let agents and people work from the same facts, and rank the next best actions by their effect on the KPIs, with every number traceable to its source and every sensitive action waiting for a person. A Decision Triage agent turns a problem, a KPI or an Opportunity into a checked decision brief. This use case is banking: for another business the data sources, objects, logic, analytics, agents and the whole AI workflow are built around its own operations."
+description: "Ontology AI decision platform: 3D business map, GraphRAG on Neo4j, multi-agent insights, a Decision Triage agent, voice with sources and KPI-ranked actions on FastAPI and PostgreSQL."
 categories:
   - ai-agents
   - databases-data-eng
@@ -22,7 +22,8 @@ stack:
     - Worker on a PostgreSQL job queue
     - WebSocket voice process
   ai:
-    - Claude Sonnet and Haiku behind a model registry
+    - Claude Sonnet, Haiku and Opus behind a model registry
+    - Decision Triage agent with code-checked briefs
     - GraphRAG (entities, claims, communities)
     - Multi-agent insights run
     - Local speech-to-text, Silero VAD, Kokoro TTS
@@ -30,11 +31,11 @@ stack:
   data:
     - PostgreSQL 16 (source of truth)
     - Neo4j (derived graph and vector index)
-    - Connectors for CSV, PostgreSQL, Databricks, Snowflake
+    - Connectors for CSV, PostgreSQL, Databricks, Snowflake, Palantir Foundry
   infra:
     - Docker Compose
     - pytest, Vitest, Playwright
-    - Spec-driven delivery with 29 ADRs
+    - Spec-driven delivery with 30 ADRs
   security:
     - Server-side default-deny policy engine
     - Row and field level access control
@@ -45,14 +46,14 @@ outcomes:
   - "3 of 3 planted problems found by code alone (fraud ring, AML bottleneck, false-positive freezes), and the decoy never reported."
   - "78 candidate actions dry-run against 5 KPIs, and the 67 that help are ranked by effect, each one waiting for a person's approval."
   - "Any number not found in a tool result is removed before it is spoken: 3 insights dropped in the recorded demo."
-  - "1,515 API, 492 web and 33 browser tests passed. Personal and restricted rows never reach the model."
+  - "1,515 API, 492 web and 33 browser tests passed, and the Decision Triage rules pass 10 of 10 scripted decision cases."
 featured: true
 order: 3
 ---
 
 ## The ask
 
-A bank's managers want one answer every week, which single action would move the numbers most. The facts sit in separate systems for payments, accounts, AML alerts, KYC reviews and cases, and they only meet when people happen to talk.
+A bank's managers want one answer every week, which single action would move the numbers most. The facts sit in separate systems for payments, accounts, AML alerts, KYC reviews and cases, and they only meet when people happen to talk. When a KPI moves, they also need to know what kind of problem it is, whether to decide now, run a pilot or escalate, and who owns the next step.
 
 This use case is banking, so everything shown here is built around a bank. The platform is not tied to one industry: the exact data sources, the ontology objects and their logic, the analytics and KPIs, the agents and the whole workflow of AI components depend on the business and are designed with each client for its own operations.
 
@@ -62,6 +63,7 @@ This use case is banking, so everything shown here is built around a bank. The p
 - **How is a recommendation trusted?** Every number has to come from a tool result with a source link, and the effect of an action is estimated by a dry run on the real KPIs.
 - **Who acts?** Agents only propose. A person approves sensitive actions, and every decision lands in an audit log.
 - **What may the model see?** Personal, restricted and marked rows never go to Claude, embeddings run locally, and access is checked on the server, not in the prompt.
+- **When should a decision wait?** A recommendation has to say how urgent and how reversible it is, whether it needs escalation and whether the evidence is enough to decide now. Rules like these belong in code, not in a prompt.
 
 ## Finding the real problem
 
@@ -70,6 +72,8 @@ The first idea was a chatbot over the databases, but a chatbot can sound sure wh
 ## The product in use
 
 <Video src="/videos/triage-demo.mp4" poster="/videos/triage-demo.webp" title="TRIAGE demo" caption="The narrated 4-minute demo on the demo bank: the 3D map from data sources through the ontology to the products, a live voice conversation ('Where are we losing the most money?', 'What should we do first this week?') with answers that link to their sources, Best actions opened by voice and ranked by KPI effect, and approvals that keep people in control. All data is generated demo data." />
+
+The Decision Triage agent came after this recording; the architecture design below includes it.
 
 ## What I built
 
@@ -85,7 +89,9 @@ The first idea was a chatbot over the databases, but a chatbot can sound sure wh
 
 **Agents that must show their evidence.** "Ask the business" answers with read-only tools and streams the answer with citations and a "show on map" link. A multi-agent insights run sends graph, KPI and process analysts plus an optimisation agent through the data, and code checks every number before a finding is published.
 
-**Voice with sources.** Speech-to-text, voice detection and text-to-speech run locally, and Claude plans the tool calls and writes a short answer. It can open screens on command ("open Best actions") and the person can interrupt it.
+**A Decision Triage agent for the questions managers ask.** Give it a problem, a KPI or an Opportunity and it returns a typed decision brief, written the way a COO would. The brief holds a category from A to E, the urgency, the reversibility and whether to escalate, an 80/20 drill-down into real KPIs and analytics results, and the binding constraint. It ends with one recommended decision and an action plan with owner roles, deadlines and KPIs. Code, not the model, enforces the escalation rules and the 40/70 rule on how much information a decision needs, removes any statement whose number is not in the evidence and computes the confidence. The agent is set up for Claude Opus 5.5 with read tools only and sees only what the person may see, capped at internal data. It cannot act or propose, and it opens from its own window, from an Opportunity or by voice.
+
+**Voice with sources.** Speech-to-text, voice detection and text-to-speech run locally, and Claude plans calls to 18 product tools and writes a short answer. It can open screens on command ("open Best actions") and the person can interrupt it.
 
 ![Voice answer next to the map: the clearest money risk is fraud exposure at about 179 thousand, 79 thousand over its 100 thousand target, and the top action is freezing one account; below, the point Fraud exposure is above its target 78,881.18 with source links to the KPI board and Fraud exposure](/images/portfolio/triage-voice-answer.jpg)
 
@@ -101,11 +107,12 @@ The first idea was a chatbot over the databases, but a chatbot can sound sure wh
 - The 6.5 s answer time is from the recorded demo on one laptop, not a load test.
 - Agents only read public and internal data today, which keeps personal data away from the model but also hides confidential context from it.
 - Every model call already goes through one model registry with budgets and usage records, but the full AI gateway with routing and redaction is still on the roadmap.
+- The Decision Triage rules are checked by a deterministic suite of 10 scripted briefs. Its live run on Opus 5.5 is still to come, so its recommendations are not yet measured on the real model.
 
 ## How success is measured
 
-Each feature starts from a written spec and ends with tests and evidence in a traceability matrix, and a 25-question golden evaluation scores the agents against expected answers. In use, the signals are the time from question to answer, how many systems a person opens to reach one decision, and how close each action's measured KPI change comes to its estimate.
+Each feature starts from a written spec and ends with tests and evidence in a traceability matrix, and a 25-question golden evaluation scores the agents against expected answers. In use, the signals are the time from question to answer, how many systems a person opens to reach one decision, and how close each action's measured KPI change comes to its estimate. The Decision Triage brief is built to be graded: its category, urgency, escalation, decision mode, owners and KPIs are typed fields, so a regression suite of decisions can show whether a change makes recommendations better or worse.
 
 ## What is next
 
-An MCP server for the platform's tools with per-person permissions, agent-to-agent exchanges kept in the audit trail, the AI gateway, lower voice latency with a second language, and production connectors for Databricks, Snowflake and PostgreSQL.
+An agent harness that runs agent plans in a controlled loop and scores each decision with checks that code can verify (RLVR-style rewards), against a regression suite of decisions. Then an MCP server for the platform's tools with per-person permissions, agent-to-agent exchanges kept in the audit trail and the AI gateway as one controlled path for every model call. Voice gets lower latency, a second language and a measure of answer quality, and the connectors become production-ready, with two more.

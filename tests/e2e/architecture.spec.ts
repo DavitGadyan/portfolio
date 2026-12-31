@@ -130,4 +130,23 @@ test.describe('architecture design on project pages', () => {
     await expect(p.locator('.archb__img')).toHaveAttribute('alt', /PersonaPlex-7B/);
     await ctx.close();
   });
+
+  test('the TRIAGE board replaces the flow diagram, a click explains the API, and the Spanish page gets the Spanish board', async ({ page }) => {
+    await page.goto('/portfolio/triage-ontology-ai-decision-platform/');
+    const sec = page.locator('.archb');
+    await expect(sec).toHaveCount(1);
+    await expect(page.locator('.arch')).toHaveCount(0);
+    await sec.scrollIntoViewIfNeeded();
+    const board = page.frameLocator('.archb__frame');
+    await expect(board.locator('html')).toHaveAttribute('lang', 'en');
+    await board.locator('.node[data-id="api"]').click();
+    const pop = board.locator('#pop');
+    await expect(pop).toBeVisible();
+    await expect(pop).toContainText('never calls a model');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+    await page.goto('/es/portfolio/triage-ontology-ai-decision-platform/');
+    await expect(page.locator('.archb h2')).toHaveText('Diseño de arquitectura');
+    await page.locator('.archb').scrollIntoViewIfNeeded();
+    await expect(page.frameLocator('.archb__frame').locator('html')).toHaveAttribute('lang', 'es');
+  });
 });
